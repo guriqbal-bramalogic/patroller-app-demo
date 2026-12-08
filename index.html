@@ -2,20 +2,42 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Precise ParkLink design previews</title>
 <style>
-*{box-sizing:border-box}html,body{min-height:100%;margin:0}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#003B5D;font:16px/1.4 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10222e;padding:24px}
-main{width:100%;max-width:560px}
-h1{color:#fff;font-size:24px;margin:0 0 4px}p.lead{color:#c8d8e2;margin:0 0 22px;font-size:15px}
-a.card{display:flex;gap:16px;align-items:center;background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:14px;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(0,0,0,.22);transition:transform .12s}
-a.card:hover,a.card:focus-visible{transform:translateY(-2px);outline:3px solid #1D8773;outline-offset:2px}
-.ic{flex:none;width:52px;height:52px;border-radius:14px;background:#e6f2ef;color:#1D8773;display:flex;align-items:center;justify-content:center}
-.ic svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.gr{flex:1;min-width:0}b{display:block;font-size:17px}span.s{display:block;color:#5b6b76;font-size:14px;margin-top:2px}
-.go{flex:none;color:#003B5D;font-weight:700;font-size:20px}
-.note{color:#9db6c5;font-size:13px;margin-top:18px;text-align:center}
-</style></head><body><main>
-<h1>Precise ParkLink</h1><p class="lead">Enforcement design previews. Each one asks for the password you were given.</p>
-<a class="card" href="mobile-design-share/site/"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span class="gr"><b>Patroller app</b><span class="s">Mobile: check plates, issue tickets, chalk, tow</span></span><span class="go">&rsaquo;</span></a>
-<a class="card" href="web-design-share/site/"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span class="gr"><b>Back-office console</b><span class="s">Web: violations, disputes, tow, payments, reports</span></span><span class="go">&rsaquo;</span></a>
-<div class="note">Design prototypes with sample data only.</div>
-</main></body></html>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#003B5D;font:16px/1.4 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10222e;padding:20px}
+.card{background:#fff;border-radius:20px;padding:28px 26px;width:100%;max-width:380px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.mk{width:48px;height:48px;border-radius:14px;background:#003B5D;color:#fff;display:flex;align-items:center;justify-content:center;font:800 26px/1 system-ui;margin-bottom:14px}
+h1{font-size:21px;margin:0 0 4px}p{margin:0 0 18px;color:#5b6b76;font-size:14px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.pw{display:flex;gap:8px}input{flex:1;min-width:0;height:48px;border:1.5px solid #c9d3da;border-radius:12px;padding:0 14px;font:inherit;outline:0}
+input:focus{border-color:#1D8773;box-shadow:0 0 0 3px rgba(29,135,115,.18)}
+.show{flex:none;width:48px;height:48px;border:1.5px solid #c9d3da;border-radius:12px;background:#fff;cursor:pointer;font-size:12px;color:#003B5D;font-weight:600}
+button.go{width:100%;height:50px;margin-top:14px;border:0;border-radius:14px;background:#003B5D;color:#fff;font:700 16px/1 inherit;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:default}
+.err{color:#b42318;font-size:13px;min-height:18px;margin-top:10px}
+.foot{margin-top:14px;font-size:12px;color:#7a8791;text-align:center}
+</style></head><body>
+<form class="card" id="f" autocomplete="off"><div class="mk">P</div><h1>Precise ParkLink</h1><p>This design preview is private. Enter the password you were given.</p>
+<label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" autofocus aria-describedby="e"><button type="button" class="show" id="sh" aria-label="Show password">Show</button></div>
+<div class="err" id="e" role="alert"></div><button class="go" id="go" type="submit">Open</button><div class="foot">Design prototype with sample data only.</div></form>
+<script>
+(function(){ /* wrapped so no names leak into the page that replaces this one */
+const D={"n":250000,"s":"Yvg8eQk7zl88f41Se68wTQ==","i":"RioR//z69wzc/dFb","c":"C1QnaH4BfbcIsNS13UfV9CNTM3J7tkoek5d6rnAx9fmeN8+q9q6+V1jd376BbCspbVvomkD+v/1MkN5JkwPsoyfo2QIF3eoN2fHFZo0pYkBVEMenMvycCE9WTEnZnAdLX1Z0xyHSmfP7ve8UF+tcEQat2c3l+uv699LtizT0Zcp9/w+h2CsfddTV2r0c0NMtweE7juygxMbRpxjAFo/sqVariBAAq+53gXi0oWidhNphnJ7Q99jKm3AW5MZ/MAs1kqslpUsli86+ohHksbGRMMbOjWSej81MyYVjI8hYhwrE2hfATdiVl4NeIeH+LU64MK5xK5bEkEggSpe5qzR93wLwzjU5+VSTAs1Xtql3oi1UQr0VMuqvvqz0tFfsB/5uuxT/SbPf2m2bPW1tQYcJDfkVjf6QG2VZ+GKyPztWteyRkwzy4H30zo0h5Wp7q5q4d8zp7JuDZIA7fP7ISk8JuSFROikR/a4RygEa40gbXIBdq9+1dBiD1xkdjaKW4LviryScz+7NlLTXie1I4p23riWGH9hu2kzBcuB6x1mulrr/JIqpbvNvjPycKcCzUHFAWovSQu9UQ5Lpc+nJJJ0LLUU6vl+1BxaNvokfkwNxAzsWSmL2N7TWZk59vMazuQ9Wroj+g1CBc9KHdaQxGoPJvdpMWStClLStrPQNvQhqL4eKEgHYAl8CaoArwK4HpttkW7aBeTi1itgX00oz2BiG1FGJ2bkRStjXAcDG2cu+d/nKIcO8sXpqmlRKc2x9RcqUQ++PP33MMJr1Hfwx37/XBwjxB55nMFualUqtCN21FtT1etP3hTz89Bwc4r2VXo9a8AutRkfodtnY2i7VcAHxoodab0e6rX8Vsa03Jx2zVgdTGngpW6nK4KTXqs/A9rG32QOpbv01z9duSpXN/T/m9gwexssKEoLpx2tz9gfhvDs7/dhb96C93Z/ZrBxMJfX3Kv/qX4szFAeyXCq7c6VWonfVje7KatDH5BIWnVYDxXW0cduwpmXuod2PFHFSeGG3A0NUD4T98xFcGDTFCPvTdje8fw42nXCnAiXbUmTC9NcCM5hkLc9PSw8AnjlKLjAYYMgL5TA8NFezOjySrltdbvIfoiXOXnEosaZc/N+7NsvBSk/Mc6NS/Z5tC2qjAq4Ub3a56Agicf07YUcdJ2C0tMPn6/AJy09xJd4jxV00JF/iRmNBtfcbQxKGsH8AZf35y8ArLYYxhDNjJ2l4ayIP9gPuQZDylg2wJPKNeQiBJ90d3M4av6R6BpqFL+Gc+2P9Nl1UKA8b2A+1onT8HOdhMv7VSInY9oDzMlL3k6aprNd0emjSZ7C07IbtwgeUgsP9MkiECiWudZ/uJTU1VzxAviXRAtmsxvWRACuzcYRB/V+GrXMpU2Y/KlFUdcfayY44a7o9Db+tn2Z1zEcXQly0ueGJTmfcOdcloiKhghmPbFftrYiAQgMBPG8X0xwfrM3BI+y2zC/wkURxkNcxhfAGwtQNBw0MR+zkDe4kEpAbPF++tQV51wjO9rmTFcsQH7bROZU2oTOZLJryCVkVM/3CdORtRvVkl8Dju/EzEedfTLEUfqidzarhL1LAyaeGYcsPw9bT79JB/HvO6m1yJ2E23QLajQ9Rwc/c99Lsu1HeFJvNsfBfJUeRYh45QfgYo8qqqa8BzQdYg8pcO6m6A3RTHF0y5uBFPYjJUcWSSf7fqND2Xj4nc4KJwXO8LpD6EMFJKVkJ+OsouDG4q9XWnNbvQ7+PkGGwgnvzhbRmyQCjj9KhRHPQPeeA0ku4At9FsS4ynphA6TBKC8wb7xC+mzJpwZizrEh3mZ437tvejy1WzGQwZA/snPolR4O3MxgECLOBAyLJqxYvDfu5Vly7qNH8tdPE8Z52fn8Qcakk7KVGRIvcjzYgXEx1WE9sx11hqBkGfm1XBxVJHDlcL0WV0aIcjT8N0KwN3vuAH8GMOhgAkRXZEpuGE7Zw4JgO9Di0Pm+efGlotIt9iomb8yZ8eI36UvHyoFRi3aqvqgRJJ8kC/qzUEsWWR+FvuZrcSDNw6J7flSbXq2BABCvJQM5OxrBvCODs880GPyY401bQBcRVh0uPYTUDvEWO4gTFZCLAiMIryFVW3Mpzx24PnNbR+UhN6ZKDqKK0orJZAy9AhrjJg2nBNZEXPyClJVp0zIUby/SnPxiouJaxzbf8dUeIvYH5YIoDXlwSPLrhcnfFJmoCkMtQVLsv4pwyolAPhOCPAgL6Wm2+P4nOkMnLgFxa2OfhQeq7ucuYwszx1TFLAkAVCh/Hv3vWQifJ3NOcw+dCWMWYoS9XjX7OkWqpcH7X4k9929Ccblr1ONGap9HJd8ESbIYMc5MkyWSBoKQCGME2KyyPlc7HaAaAkNXwZ8QCGeL+UZNORVWfszStHJqVi/fvT/Ek2gH0t4YS3C5Lxe3Ahg61FRhpKkM9tfXFFfAMu/8/MiH7I57FBQ7bn1rHy7oq2pudp1MrnPxgMVe9/tpPGuUtLAuv+28Oc731dOzDM+eMBm1f6BhJt5vLk7nFIGzV0L1IoriX7fsOXwbGWuy2b8X+4ollJISzOFg/GwgCnyeUQYMHQDfUMt2elqF5NFMqCWtQOzC/vQxU7KZjOqNnHP5O+EpbmLoa9AQDiuPO+nb1Gu1hI56dp1zstrLZAvrVFY4aoUqM0r11QvBh4cykguOGnzGvUga0oRmdZSkxNG6iX1zvwo0V5CPDfAKKKwgjlqzEcCqz9R4afEAxVns9LyGZXiU3Y366efFchdxeRNLb2MK+thzs19oE5drKpG5zu6YYoMFVQf9EgU/fbM0MSwljNACYsWdUDR2C7HY0lhdKUiPT0GMGaKMCzeEfV/bxH8E30pX2ufI3YdY3L83PpHsCGdJvJkpFv9U4jdhBSTclSHv/IgH3QbFHwPnEQrW2K5tAs1CgMa9HPSMRKhp00DqBDnPDvbboPjDiDHRn+FQvJmPrCI54wsIuGCECja2+XfqP2u5zZ1s5IefdySGKqlqPrgoVSog5eaNedhSD9/q4xcddUyuSpPZh5tRINhQ4o2oJKjlXK32k4b8bu+lvoQNegSy1Knmlv2YZ/+Yd8gyC1pGLYkbEf4WBWze8YLFLFxLhBG/BM3QEiDWlvzLCGT3qwg=="};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(D.s),iterations:D.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(D.i)},key,b64(D.c));
+  return new TextDecoder().decode(pt);
+}
+const $=id=>document.getElementById(id);
+async function tryOpen(pw,quiet){
+  if(!window.crypto||!crypto.subtle){$("e").textContent="This page needs a secure (https) link to open.";return}
+  $("go").disabled=true;$("go").textContent="Opening…";$("e").textContent="";
+  try{const html=await unlock(pw);sessionStorage.setItem("pl_gate",pw);document.open();document.write(html);document.close();}
+  catch(x){sessionStorage.removeItem("pl_gate");if(!quiet){await new Promise(r=>setTimeout(r,900));$("e").textContent="That password is not right. Try again.";$("pw").select();}$("go").disabled=false;$("go").textContent="Open";}
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();if($("pw").value)tryOpen($("pw").value,false)});
+$("sh").addEventListener("click",()=>{const p=$("pw");const s=p.type==="password";p.type=s?"text":"password";$("sh").textContent=s?"Hide":"Show"});
+const saved=sessionStorage.getItem("pl_gate");if(saved)tryOpen(saved,true);
+})();
+</script></body></html>
