@@ -32,7 +32,7 @@ PAGES.dashboard = () => {
 PAGES.plate = () => {
   const p = W.params.id;
   const search = `<div class="card pad"><div class="row"><div class="gr"><input data-bind="plateq" value="${esc(W.plateq || "")}" placeholder="Plate number or violation number. Part of a plate is fine." style="font-size:16px;min-height:44px" autofocus></div><button class="btn" data-act="lookup" style="min-height:44px">${ic("search", 18)} Look up</button></div>
-    <div class="chips" style="margin-top:10px"><span class="muted small">Recent</span>${W.recent.map(r => `<button class="chip" data-act="plate" data-v="${r}">${r}</button>`).join("")}</div></div>`;
+    <div class="chips" style="margin-top:10px"><span class="muted small">Recent</span>${W.recent.map(r => `<button class="chip" data-act="plate" data-v="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>`;
   if (!p) return pageHead("Plate lookup", "Find a plate or a violation number and see everything on it.") + search + `<p class="muted" style="margin-top:14px">Try <b>A720WP</b> (five violations, a dispute), <b>TOW555</b> (tow eligible), <b>VIP777</b> or <b>STF204</b> (do-not-ticket lists).</p>`;
   const vs = baseV().filter(v => v.plate === p), kind = plateKind(p), meta = PLATE_META[p], tow = TOWS.filter(t => t.plate === p && t.status !== "Released")[0];
   if (!vs.length && !kind) { const part = [...new Set(V.map(v => v.plate))].filter(x => x.includes(p) && x !== p); return pageHead("Plate lookup", "") + search + `<div class="card" style="margin-top:14px">${empty("No violations for " + esc(p), part.length ? "Did you mean " + part.map(x => `<a href="#/plate/${x}">${x}</a>`).join(", ") + "?" : "This plate has no tickets, sessions or alerts on record.")}</div>`; }

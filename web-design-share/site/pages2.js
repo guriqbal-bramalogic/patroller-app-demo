@@ -66,10 +66,10 @@ function reportData(name) {
   }
 }
 PAGES.reports = () => {
-  const name = W.params.id;
+  const known = REPORTS.flatMap(([, l]) => l.map(([n]) => n)), name = known.includes(W.params.id) ? W.params.id : "";
   if (!name) return `${pageHead("Reports", "Pick a report. Each opens with filters and exports to CSV.")}${REPORTS.map(([g, list]) => `<div class="sec"><h2>${g}</h2></div><div class="tiles" style="grid-template-columns:repeat(3,1fr)">${list.map(([n, d]) => `<a class="tile" style="text-decoration:none;color:inherit" href="#/reports/${encodeURIComponent(n)}"><div class="row"><b class="gr">${n}</b>${ic("chevR", 16)}</div><div class="s" style="margin-top:6px">${d}</div></a>`).join("")}</div>`).join("")}`;
   const [head, rows] = reportData(name);
-  return `${pageHead(name, `<a href="#/reports">All reports</a> · ${W.scope} · last 90 days`, `<button class="btn sec" data-act="savereport">Save view</button><button class="btn" data-act="exportreport" data-v="${esc(name)}">${ic("download", 16)} Export CSV</button>`)}
+  return `${pageHead(esc(name), `<a href="#/reports">All reports</a> · ${esc(W.scope)} · last 90 days`, `<button class="btn sec" data-act="savereport">Save view</button><button class="btn" data-act="exportreport" data-v="${esc(name)}">${ic("download", 16)} Export CSV</button>`)}
   <div class="card"><div class="fbar"><div class="fld"><label><span>Group</span></label>${sel("scope", ["All groups", ...GROUPS])}</div><div class="fld"><label><span>Date range</span></label>${sel("rr", [["90d", "Last 90 days"], ["30d", "Last 30 days"], ["7d", "Last 7 days"]])}</div><span class="muted small" style="padding-bottom:10px">${rows.length} rows</span></div>
   <div class="tw"><table class="tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${head.length}">${empty("No data", "Nothing in this period.")}</td></tr>`}</tbody></table></div></div>`;
 };
@@ -77,7 +77,7 @@ PAGES.reports = () => {
 /* ===== Settings ===== */
 const SET = [["ORGANISATION", [["company", "Company details"], ["groups", "Groups"], ["sites", "Sites"]]], ["PEOPLE", [["users", "Users"], ["roles", "Roles and permissions"]]], ["VIOLATIONS", [["types", "Violation types and fees"]]], ["SYSTEM", [["integrations", "Integrations"], ["security", "Security and audit"]]]];
 PAGES.settings = () => {
-  const s = W.params.id || "company";
+  const s = SETP[W.params.id] ? W.params.id : "company";
   const nav = `<div class="sub-nav">${SET.map(([g, l]) => `<div class="gh">${g}</div>${l.map(([k, n]) => `<button class="${s === k ? "on" : ""}" data-act="setsec" data-v="${k}">${n}</button>`).join("")}`).join("")}</div>`;
   return `${pageHead("Settings", "Set up the organisation, people, fees and integrations.")}<div class="row" style="align-items:flex-start;gap:24px">${nav}<div class="gr">${SETP[s]()}</div></div>`;
 };

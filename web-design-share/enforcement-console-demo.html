@@ -327,7 +327,7 @@ const openDrawer = (k, id) => { W.drawer = { k, id }; W.dtab = "Overview"; W.men
 const NAVS = [["WORK", [["dashboard", "Dashboard", "dash"], ["plate", "Plate lookup", "plate"], ["violations", "Violations", "doc"], ["disputes", "Disputes and collections", "gavel"], ["tow", "Tow and boot", "tow"]]], ["MONEY", [["payments", "Payments", "card"], ["sessions", "Sessions and lists", "clock"]]], ["INSIGHT", [["reports", "Reports", "chart"]]], ["ADMIN", [["settings", "Settings", "cog"]]]];
 const badge = k => k === "disputes" ? DISPUTES.filter(d => d.stage !== "Decided").length : k === "tow" ? TOWS.filter(t => t.status === "Requested" || t.status === "Lock fitted").length : 0;
 function navigate(route, params, replace) { W.route = route; W.params = params || {}; W.drawer = null; W.modal = null; W.menu = null; const h = "#/" + route + (params && params.id ? "/" + encodeURIComponent(params.id) : ""); if (location.hash !== h) { W.lh = h; replace ? history.replaceState(null, "", h) : (location.hash = h, 0); } render(); const pg = document.querySelector(".page"); if (pg) pg.scrollTop = 0; }
-function fromHash() { const m = location.hash.replace(/^#\//, "").split("/"); if (m[0] && PAGES[m[0]]) { W.route = m[0]; W.params = m[1] ? { id: decodeURIComponent(m[1]) } : {}; } }
+function fromHash() { const m = location.hash.replace(/^#\//, "").split("/"); if (m[0] && PAGES[m[0]]) { W.route = m[0]; let id = ""; try { id = m[1] ? decodeURIComponent(m[1]) : ""; } catch (e) { id = ""; } W.params = id && (m[0] === "reports" || /^[A-Za-z0-9 _.\-]{1,40}$/.test(id)) ? { id } : {}; } }
 window.addEventListener("hashchange", () => { if (W.lh && location.hash === W.lh) { W.lh = null; return; } W.lh = null; fromHash(); W.drawer = null; W.modal = null; render(); });
 
 /* ---------- render ---------- */
@@ -427,7 +427,7 @@ PAGES.dashboard = () => {
 PAGES.plate = () => {
   const p = W.params.id;
   const search = `<div class="card pad"><div class="row"><div class="gr"><input data-bind="plateq" value="${esc(W.plateq || "")}" placeholder="Plate number or violation number. Part of a plate is fine." style="font-size:16px;min-height:44px" autofocus></div><button class="btn" data-act="lookup" style="min-height:44px">${ic("search", 18)} Look up</button></div>
-    <div class="chips" style="margin-top:10px"><span class="muted small">Recent</span>${W.recent.map(r => `<button class="chip" data-act="plate" data-v="${r}">${r}</button>`).join("")}</div></div>`;
+    <div class="chips" style="margin-top:10px"><span class="muted small">Recent</span>${W.recent.map(r => `<button class="chip" data-act="plate" data-v="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>`;
   if (!p) return pageHead("Plate lookup", "Find a plate or a violation number and see everything on it.") + search + `<p class="muted" style="margin-top:14px">Try <b>A720WP</b> (five violations, a dispute), <b>TOW555</b> (tow eligible), <b>VIP777</b> or <b>STF204</b> (do-not-ticket lists).</p>`;
   const vs = baseV().filter(v => v.plate === p), kind = plateKind(p), meta = PLATE_META[p], tow = TOWS.filter(t => t.plate === p && t.status !== "Released")[0];
   if (!vs.length && !kind) { const part = [...new Set(V.map(v => v.plate))].filter(x => x.includes(p) && x !== p); return pageHead("Plate lookup", "") + search + `<div class="card" style="margin-top:14px">${empty("No violations for " + esc(p), part.length ? "Did you mean " + part.map(x => `<a href="#/plate/${x}">${x}</a>`).join(", ") + "?" : "This plate has no tickets, sessions or alerts on record.")}</div>`; }
@@ -562,10 +562,10 @@ function reportData(name) {
   }
 }
 PAGES.reports = () => {
-  const name = W.params.id;
+  const known = REPORTS.flatMap(([, l]) => l.map(([n]) => n)), name = known.includes(W.params.id) ? W.params.id : "";
   if (!name) return `${pageHead("Reports", "Pick a report. Each opens with filters and exports to CSV.")}${REPORTS.map(([g, list]) => `<div class="sec"><h2>${g}</h2></div><div class="tiles" style="grid-template-columns:repeat(3,1fr)">${list.map(([n, d]) => `<a class="tile" style="text-decoration:none;color:inherit" href="#/reports/${encodeURIComponent(n)}"><div class="row"><b class="gr">${n}</b>${ic("chevR", 16)}</div><div class="s" style="margin-top:6px">${d}</div></a>`).join("")}</div>`).join("")}`;
   const [head, rows] = reportData(name);
-  return `${pageHead(name, `<a href="#/reports">All reports</a> · ${W.scope} · last 90 days`, `<button class="btn sec" data-act="savereport">Save view</button><button class="btn" data-act="exportreport" data-v="${esc(name)}">${ic("download", 16)} Export CSV</button>`)}
+  return `${pageHead(esc(name), `<a href="#/reports">All reports</a> · ${esc(W.scope)} · last 90 days`, `<button class="btn sec" data-act="savereport">Save view</button><button class="btn" data-act="exportreport" data-v="${esc(name)}">${ic("download", 16)} Export CSV</button>`)}
   <div class="card"><div class="fbar"><div class="fld"><label><span>Group</span></label>${sel("scope", ["All groups", ...GROUPS])}</div><div class="fld"><label><span>Date range</span></label>${sel("rr", [["90d", "Last 90 days"], ["30d", "Last 30 days"], ["7d", "Last 7 days"]])}</div><span class="muted small" style="padding-bottom:10px">${rows.length} rows</span></div>
   <div class="tw"><table class="tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${head.length}">${empty("No data", "Nothing in this period.")}</td></tr>`}</tbody></table></div></div>`;
 };
@@ -573,7 +573,7 @@ PAGES.reports = () => {
 /* ===== Settings ===== */
 const SET = [["ORGANISATION", [["company", "Company details"], ["groups", "Groups"], ["sites", "Sites"]]], ["PEOPLE", [["users", "Users"], ["roles", "Roles and permissions"]]], ["VIOLATIONS", [["types", "Violation types and fees"]]], ["SYSTEM", [["integrations", "Integrations"], ["security", "Security and audit"]]]];
 PAGES.settings = () => {
-  const s = W.params.id || "company";
+  const s = SETP[W.params.id] ? W.params.id : "company";
   const nav = `<div class="sub-nav">${SET.map(([g, l]) => `<div class="gh">${g}</div>${l.map(([k, n]) => `<button class="${s === k ? "on" : ""}" data-act="setsec" data-v="${k}">${n}</button>`).join("")}`).join("")}</div>`;
   return `${pageHead("Settings", "Set up the organisation, people, fees and integrations.")}<div class="row" style="align-items:flex-start;gap:24px">${nav}<div class="gr">${SETP[s]()}</div></div>`;
 };
