@@ -476,6 +476,18 @@ small, .fld label em { font-size: 12px; }
 .phone * { scrollbar-width: none; -ms-overflow-style: none; }
 .phone *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .chip.sm { min-width: 56px; justify-content: center; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+
+/* Check tab: Scan and Type sit together in one highlighted card, clearly apart from the alerts and the list below */
+.chk { margin: 0 0 22px; }
+.chk .cam-ph { margin-bottom: 0; } .chk .cam-v { margin-bottom: 0; }
+.chk .orline { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--ink-3); font: 600 13px var(--font); }
+.chk .orline::before, .chk .orline::after { content: ""; flex: 1; height: 1px; background: var(--grey); }
+.chk .typed { margin-top: 0; }
+.chk .search { min-height: 56px; background: var(--field); border: 2px solid var(--grey); color: var(--ink); } .chk .search:focus-within { border-color: var(--navy-t); }
+.chk .search input { font: 700 20px var(--font); letter-spacing: .06em; text-transform: uppercase; } .chk .search input::placeholder { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.chk .provchip { height: 56px; border: 2px solid var(--grey); } .chk .btn.go { width: 56px; min-width: 56px; height: 56px; }
+.chk .search svg { display: none; } .chk .search { padding: 0 16px; } .chk .search input::placeholder { font-size: 17px; }
 
 </style>
 </head>
@@ -540,10 +552,12 @@ const NOW = () => fmt(nowMin());
 const hm = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 
 /* ---------------- sample data ---------------- */
+/* Each lot carries the rule the back office set: how many overdue unpaid violations lead to which action. The app only shows it. */
+const LADDER = [[3, "lock"], [5, "tow"]];
 const SITES = [
-  { id: "1042", name: "Burrard Plaza", addr: "800 Burrard St, Vancouver, BC", dist: "40 m", note: "Go inside the lobby and check the manual validation log at the front desk before you ticket. (Sample note.)" },
-  { id: "1051", name: "Burrard North", addr: "777 Burrard St, Vancouver, BC", dist: "85 m" },
-  { id: "2208", name: "Grimmer Street Lot", addr: "5390 Grimmer St, Burnaby, BC", dist: "11.4 km" },
+  { id: "1042", ladder: LADDER, name: "Burrard Plaza", addr: "800 Burrard St, Vancouver, BC", dist: "40 m", note: "Go inside the lobby and check the manual validation log at the front desk before you ticket. (Sample note.)" },
+  { id: "1051", ladder: LADDER, name: "Burrard North", addr: "777 Burrard St, Vancouver, BC", dist: "85 m" },
+  { id: "2208", ladder: LADDER, name: "Grimmer Street Lot", addr: "5390 Grimmer St, Burnaby, BC", dist: "11.4 km" },
 ];
 const PROVS = ["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU", "WA", "OR", "CA", "Other"];
 /* Fees are sample values for the design; the fee schedule is set by the client. */
@@ -563,18 +577,22 @@ const MAKES = ["Toyota", "Honda", "Ford", "Chevrolet", "Hyundai", "Kia", "Nissan
 const COLOURS = ["Black", "White", "Silver", "Grey", "Blue", "Dark blue", "Red", "Green", "None specified"];
 /* The sample vehicles that "drive past" the camera */
 const DB = {
-  ABC123: { veh: ["Toyota", "Corolla", "Dark blue"], viol: [{ no: "PL-099871", d: "Yesterday", site: "Burrard Plaza", type: "Expired payment", amt: 100 }] },
+  ABC123: { veh: ["Toyota", "Corolla", "Dark blue"], viol: [{ no: "PL-099871", d: "Yesterday", st: "window", site: "Burrard Plaza", type: "Expired payment", amt: 100 }] },
   PAID88: { veh: ["Honda", "Civic", "Silver"], sess: [{ src: "ParkedIn", start: "10:00", end: "14:30", recv: "10:12", stall: "B-14", st: "valid" }] },
   GRACE1: { veh: ["Ford", "Escape", "White"], sess: [{ src: "Pay-by-plate machine", start: "08:30", end: "10:40", recv: "08:31", st: "grace" }] },
   VIP777: { veh: ["Mercedes", "Sprinter", "White"], alerts: [{ t: "dnt", kind: "VIP", reason: "Hotel fleet vehicle", by: "Office", until: "until year end" }] },
   HOTEL9: { veh: ["BMW", "X3", "Black"], alerts: [{ t: "hotel", reason: "Checking with the hotel before any tow", by: "Office" }] },
   TOW555: { veh: ["Chevrolet", "Malibu", "Black"], viol: [
-    { no: "PL-091204", d: "12 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-093377", d: "8 days ago", site: "Burrard North", type: "Expired payment", amt: 175 },
-    { no: "PL-096015", d: "3 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { count: 3, need: 3, rule: "Tow only at this site", kind: "tow", src: [{ t: "office", by: "Site operator", at: "08:40", note: "Repeat offender. The owner was told twice." }, { t: "rule" }] } },
+    { no: "PL-088530", d: "30 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-089942", d: "21 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 },
+    { no: "PL-091204", d: "16 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-093377", d: "12 days ago", st: "overdue", site: "Burrard North", type: "Expired payment", amt: 175 },
+    { no: "PL-094118", d: "8 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-096015", d: "3 days ago", st: "window", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { kind: "tow", src: [{ t: "office", by: "Site operator", at: "08:40", note: "Repeat offender. The owner was told twice." }, { t: "rule" }] } },
   LOCK77: { veh: ["Subaru", "Impreza", "Green"], viol: [
-    { no: "PL-090118", d: "14 days ago", site: "Burrard North", type: "No valid payment", amt: 175 }, { no: "PL-092790", d: "9 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 175 },
-    { no: "PL-095502", d: "4 days ago", site: "Burrard Plaza", type: "Expired payment", amt: 100 }], tow: { count: 3, need: 3, rule: "Wheel-lock first at this site", kind: "lock", src: [{ t: "rule" }] } },
-  OPR404: { veh: ["Ford", "F-150", "White"], viol: [{ no: "PL-097240", d: "2 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { count: 1, need: 3, rule: "Flagged by the site operator", kind: "tow", src: [{ t: "office", by: "Site operator", at: "10:12", note: "Left here for 5 days. The owner cannot be reached." }] } },
+    { no: "PL-090118", d: "21 days ago", st: "overdue", site: "Burrard North", type: "No valid payment", amt: 175 }, { no: "PL-092790", d: "14 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 },
+    { no: "PL-093804", d: "9 days ago", st: "overdue", site: "Burrard Plaza", type: "Expired payment", amt: 175 }, { no: "PL-095502", d: "4 days ago", st: "window", site: "Burrard Plaza", type: "Expired payment", amt: 100 }], tow: { kind: "lock", src: [{ t: "rule" }] } },
+  OPR404: { veh: ["Ford", "F-150", "White"], viol: [{ no: "PL-097240", d: "2 days ago", st: "window", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { kind: "tow", src: [{ t: "office", by: "Site operator", at: "10:12", note: "Left here for 5 days. The owner cannot be reached." }] } },
+  DISP33: { veh: ["Toyota", "Tacoma", "Grey"], viol: [
+    { no: "PL-091877", d: "20 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-093051", d: "13 days ago", st: "overdue", site: "Burrard Plaza", type: "Expired payment", amt: 175 },
+    { no: "PL-094660", d: "10 days ago", st: "dispute", site: "Burrard North", type: "No valid payment", amt: 175 }], dispute: { no: "PL-094660", since: "2 days ago" } },
   STF204: { veh: ["Honda", "CR-V", "Grey"], alerts: [{ t: "dnt", kind: "Staff", reason: "On the staff parking list for this lot", by: "Office", until: "while employed" }] },
   CHALK1: { veh: ["Kia", "Soul", "Red"] }, EVCAR1: { veh: ["Tesla", "Model 3", "White"] },
   LATE99: { veh: ["Nissan", "Rogue", "Grey"], feed: true },
@@ -584,7 +602,7 @@ const DB = {
 /* [plate shown on the car, confidence of the read] */
 const CAMERA_CARS = [["ABC123", 96], ["PAID88", 98], ["GRACE1", 94], ["TOW555", 97], ["CHALK1", 95], ["WM0460", 61], ["VIP777", 97], ["STF204", 95], ["NEW777", 92], ["LOCK77", 96], ["EVCAR1", 98], ["LATE99", 95], ["HOTEL9", 93], ["OPR404", 94]];
 const CAR_COLOURS = { ABC123: "#27405a", PAID88: "#aeb7bd", GRACE1: "#e6e8ea", TOW555: "#1c1f22", CHALK1: "#a33a3a", WM0460: "#3b5f91", VIP777: "#e6e8ea", NEW777: "#6f7d68", LOCK77: "#456b4a", EVCAR1: "#e8eaec", LATE99: "#7a8287", HOTEL9: "#222", OPR404: "#d9dde0", STF204: "#8a9096" };
-const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
+const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "DISP33", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
 
 /* Demo rows. A new session starts with none of these. ensureDemo() adds them only for the review-list screens that cannot show without one. */
 const demoTickets = () => [
@@ -656,7 +674,7 @@ function verdict(r) {
   const off = S.net === "offline", dnt = (r.alerts || []).find(a => a.t === "dnt"), hotel = (r.alerts || []).find(a => a.t === "hotel"), rec = openRecord(r.key), ch = openChalk(r.key), s = ses(r);
   if (dnt) return { c: "dnt", i: "ban", t: (dnt.kind || "VIP") + " plate: do not ticket", s: dnt.reason + ", set by " + dnt.by + (dnt.until ? ", " + dnt.until : "") };
   if (rec) return rec.kind === "lock" ? { c: "stop", i: "lock", t: rec.status === "Lock fitted" ? "Wheel-lock fitted" : "Wheel-lock " + rec.status.toLowerCase(), s: `Recorded ${fmt(rec.at)} · ${rec.id}` } : { c: "stop", i: "tow", t: rec.status === "Requested" ? "Tow requested" : rec.status === "Towed" ? "Vehicle towed" : "Tow " + rec.status.toLowerCase(), s: `${rec.company || "Tow company"} · ${rec.id}` };
-  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Wheel-lock vehicle" : "Tow vehicle", s: towSummary(r.tow) };
+  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Wheel-lock vehicle" : "Tow vehicle", s: towSummary(r) };
   if (hotel) return { c: "wait", i: "clock", t: "Pending with hotel", s: hotel.reason };
   if (s && s.st === "valid") return { c: "paid", i: "check", t: "Paid", s: `Until ${s.end} · ${s.src}` };
   if (s) return { c: "grace", i: "clock", t: "In grace period", s: "Expired 2 min ago, within the 5 min grace" };
@@ -668,7 +686,10 @@ const listKind = r => { const a = (r.alerts || []).find(x => x.t === "dnt"); ret
 const listTag = k => k ? `<span class="ltag ${k.toLowerCase()}">${ic("star", 13)}${k.toUpperCase()}</span>` : "";
 const DNT_REASONS = ["The vehicle is no longer covered", "Serious safety issue", "Office told me to ticket", "Other"];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const towSummary = t => { const o = (t.src || []).some(x => x.t === "office"), rl = (t.src || []).some(x => x.t === "rule"); return o && rl ? "2 alerts: office flag and site rule" : o ? "Flagged by the site operator" : `${t.count} of ${t.need} outstanding · ${t.rule}`; };
+const overdueN = r => (r.viol || []).filter(x => x.st === "overdue").length;
+const siteLadder = () => (S.site && S.site.ladder) || [];
+const ladderText = l => l.map(([n, a]) => (a === "lock" ? "wheel-lock" : "tow") + " at " + n).join(", ");
+const towSummary = r => { const t = r.tow, o = (t.src || []).some(x => x.t === "office"), rl = (t.src || []).some(x => x.t === "rule"); return o && rl ? "2 alerts: office flag and site rule" : o ? "Flagged by the site operator" : `${overdueN(r)} overdue unpaid · ${ladderText(siteLadder())}`; };
 const flaggedAtSite = () => !S.site ? [] : Object.keys(DB).filter(k => DB[k].tow && !openRecord(k) && DB[k].viol.some(x => x.site === S.site.name));
 const ticketedHere = plate => S.tickets.some(t => t.kind === "ticket" && t.plate === norm(plate) && t.day === "Today" && (!S.site || t.site === S.site.name));
 const scanStatus = plate => { const r = lookup(plate), tk = ticketedHere(plate); if (!r.exact) return tk ? "Ticketed" : "No session"; if (listKind(r)) return listKind(r); if ((r.alerts || []).length || r.tow || openRecord(r.key)) return "Flagged"; if (tk) return "Ticketed"; const s = ses(r); if (s) return s.st === "grace" ? "In grace" : "Valid"; if (openChalk(r.key)) return "Chalked"; return "No session"; };
@@ -746,8 +767,10 @@ SCR.check = () => {
     : `<div class="cam-ph"><button class="btn" data-act="scantoggle">${ic("scan", 22)} Scan plate</button></div>`;
   return { tabs: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="pad checkpad">
     ${f ? `<div class="strip amber"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)} · saved ${NOW()}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
-    ${view}
-    <div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="or type a plate" maxlength="10" autocapitalize="characters" enterkeyhint="go" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}
+    <div class="chk">
+    <div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="Plate number" maxlength="10" autocapitalize="characters" enterkeyhint="done" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}
+    <div class="orline"><span>or</span></div>
+    ${view}</div>
     ${w || due || fl.length ? `<div class="strips">${fl.length ? `<button class="strip stop" data-act="towlist">${ic("tow", 18)}<span class="gr"><b>${fl.length} vehicle${fl.length > 1 ? "s" : ""} flagged for tow or wheel-lock</b><small>At ${esc(S.site.name)}. Tap to see which.</small></span>${ic("chevR", 18)}</button>` : ""}${due ? `<button class="strip" data-act="goto" data-v="chalks">${ic("clock", 18)}<span class="gr"><b>${due} chalk${due > 1 ? "s" : ""} due soon</b></span>${ic("chevR", 18)}</button>` : ""}${w ? `<button class="strip" data-act="goto" data-v="waiting">${ic("sync", 18)}<span class="gr"><b>${w} waiting to upload</b></span>${ic("chevR", 18)}</button>` : ""}</div>` : ""}
     ${scanList()}</div>` };
 };
@@ -791,10 +814,12 @@ function scanResHtml(plate) {
     <div class="sres-more">${canChalk ? `<button class="chip sm" data-act="zonepick">${ic("clock", 14)} Chalk zone: ${esc(S.zone)} ${ic("chevD", 14)}</button>` : "<span></span>"}<button class="link" data-act="scanfull">Full details</button></div></div>`;
 }
 /* ----- vehicle card ----- */
+const ladderSteps = r => { const n = overdueN(r), l = siteLadder(), nxt = l.find(([c]) => c > n);
+  return `<div class="steps">${l.map(([c, a]) => pill(c <= n && !l.some(([d]) => d > c && d <= n) ? "stop" : "neu", `${a === "lock" ? "Wheel-lock" : "Tow"} at ${c}`, c <= n ? "check" : "")).join("")}</div>${nxt ? `<div class="small muted">${nxt[0] - n} more overdue for ${nxt[1] === "lock" ? "wheel-lock" : "tow"}.</div>` : ""}`; };
 const towAlertsHtml = r => { const t = r.tow, srcs = t.src || [{ t: "rule" }], what = t.kind === "lock" ? "wheel-lock" : "tow";
   return `<div class="panel k-stop alerts"><div class="ph"><span>${srcs.length > 1 ? srcs.length + " " + what + " alerts" : cap(what) + " alert"}</span><span class="pill p-stop">${t.kind === "lock" ? "Wheel-lock" : "Tow"}</span></div><div class="pb">${srcs.map(x => x.t === "office"
     ? `<div class="al"><span class="src off">${ic("flag", 14)} From the office</span><b>Flagged by the ${esc(x.by.toLowerCase())}</b><div class="small muted">${esc(x.at)} today · ${esc(x.note)}</div></div>`
-    : `<div class="al"><span class="src rule">${ic("list", 14)} Site rule</span><b>${t.count} of ${t.need} unpaid violations</b><div class="small muted">${esc(t.rule)}</div></div>`).join("")}</div></div>`; };
+    : `<div class="al"><span class="src rule">${ic("list", 14)} Site rule</span><b>${overdueN(r)} overdue unpaid</b><div class="small muted">${esc(S.site.name)}: ${esc(ladderText(siteLadder()))}</div>${ladderSteps(r)}</div>`).join("")}</div></div>`; };
 const hlDiff = (a, b) => [...a].map((c, i) => (c !== b[i] ? `<span class="hl">${c}</span>` : c)).join("");
 const panel = (k, title, count, inner) => `<div class="panel k-${k}"><div class="ph"><span>${title}</span>${count != null ? `<span class="pill p-neu">${count}</span>` : ""}</div><div class="pb">${inner}</div></div>`;
 SCR.card = () => {
@@ -812,7 +837,8 @@ SCR.card = () => {
   if (r.tow && !rec && !dnt) secs.push(towAlertsHtml(r));
   if ((r.sess || []).length) secs.push(panel("ok", "Sessions", r.sess.length, sessHtml));
   if (ch) secs.push(panel(chalkLeft(ch) <= 0 ? "warn" : "info", "Chalk", null, `<div class="li"><b>${ch.zone}, ${Math.round(ch.limit / 60 * 10) / 10 >= 1 ? ch.limit / 60 + " h" : ch.limit + " min"}</b> ${pill(chalkLeft(ch) <= 0 ? "warn" : "info", chalkLeft(ch) <= 0 ? "Expired" : "Active")}<div class="small muted">Chalked ${fmt(ch.start)} · ${chalkLeft(ch) <= 0 ? "expired" : "expires"} ${fmt(ch.start + ch.limit)}</div></div>`));
-  if ((r.viol || []).length) secs.push(panel("stop", "Outstanding", r.viol.length, r.viol.map(x => `<div class="li"><b>${x.no}</b> · $${x.amt}<div class="small muted">${x.d} · ${x.site} · ${x.type}</div></div>`).join("")));
+  if (r.dispute) secs.push(panel("info", "Dispute in progress", null, `<b>${r.dispute.no}</b> is under review by the office (opened ${r.dispute.since}).<div class="small muted">It does not count toward the limit while the dispute is open.</div>`));
+  if ((r.viol || []).length) { const od = overdueN(r), nc = r.viol.length - od, l = siteLadder(); secs.push(panel(r.tow ? "stop" : "neu", "Outstanding", r.viol.length, r.viol.map(x => `<div class="li"><b>${x.no}</b> · $${x.amt}<div class="small muted">${x.d} · ${x.site} · ${x.type}</div>${x.st === "overdue" ? "" : `<div class="small muted">${x.st === "dispute" ? "In dispute, not counted" : "Still in the pay window, not counted yet"}</div>`}</div>`).join("") + `<div class="small muted" style="margin-top:8px">${od} overdue ${od === 1 ? "counts" : "count"} toward the limit${nc ? `, ${nc} not counted` : ""}. ${l.length ? esc(S.site.name) + ": " + esc(ladderText(l)) + "." : "No tow or wheel-lock at this lot."}</div>`)); }
   if (rec) secs.push(`<button class="panel k-stop linkpanel" data-act="openrec" data-v="${rec.id}"><div class="ph"><span>${rec.kind === "lock" ? "Wheel-lock record" : "Tow record"}</span><span class="pill p-stop">${rec.status}</span></div><div class="pb"><div class="small muted">${rec.id} · ${fmt(rec.at)}${rec.company ? " · " + rec.company : ""}</div></div></button>`);
   if (!rec && !tw && !dnt) { const n = (r.viol || []).length, need = 3; const why = r.unknown ? "Vehicle not on record, so it cannot be eligible" : dnt ? "Do not ticket vehicle" : (r.alerts || []).some(a => a.t === "hotel") ? "Hotel guest: the office decides first" : n + " of " + need + " outstanding. Tow or wheel-lock starts at " + need + "."; (r.alerts || []).some(a => a.t === "hotel") && secs.push(`<button class="btn sec block" data-act="contactoffice" style="margin-bottom:10px">${ic("flag", 20)} Contact office</button>`); secs.push(`<button class="towrow dis" data-act="towblocked" data-v="${esc(why)}" aria-disabled="true">${ic("tow", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Not available: ${esc(why)}</span></div></button>`); }
   if (tw && off) secs.push(`<div class="towrow dis">${ic("wifiOff", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Needs a live check. Go online first.</span></div></div>`);
@@ -975,7 +1001,7 @@ SCR.tow = () => {
   const ready = !off && !S.towBusy && t.photos.length >= 2 && (lock ? t.ser : t.co && t.slip);
   const photos = `<div class="fld"><label><span>Photos</span><em>${t.photos.length} of 2 needed</em></label><div class="ph-grid s4">${t.photos.map((p, i) => `<div class="photo p${i}"><button data-act="deltwph" data-v="${i}" aria-label="Remove photo">${ic("trash")}</button><span>${esc(p.label)}</span></div>`).join("")}${t.photos.length < 6 ? `<button class="photo add" data-act="addtwph">${ic("camera")}${need[t.photos.length] ? "Add" : "Add"}</button>` : ""}</div><div class="small muted" style="margin-top:6px">Next: ${need[t.photos.length] || "extra photo"}</div></div>`;
   return { hdr: hd(lock ? "Wheel-lock record" : "Tow record"), foot: `<div class="col"><button class="btn dngf${ready ? "" : " dis"}" ${ready ? "" : "disabled"} data-act="savetow">${lock ? "Record wheel-lock" : "Request tow"}</button></div>`, body: `<div class="pad">
-    <div class="cardtop tight">${plateChip(r.key, S.prov)}<span class="small muted gr">${esc(S.site.name)} · ${r.tow ? r.tow.rule : ""}</span></div>
+    <div class="cardtop tight">${plateChip(r.key, S.prov)}<span class="small muted gr">${esc(S.site.name)} · ${esc(cap(ladderText(siteLadder())))}</span></div>
     ${off ? `<div class="note n-stop">${ic("wifiOff")}<span><b>Cannot confirm this vehicle's status offline.</b> Do not tow or lock until you are online.</span></div>` : S.towBusy ? `<div class="note n-info">${ic("sync")}<span>Live check in progress</span></div>` : `<div class="note n-ok">${ic("check")}<span><b>Live check ${NOW()}:</b> still eligible (${r.tow.count} of ${r.tow.need}) and no payment received.</span></div>`}
     ${grp("Required", lock ? fld("Lock serial number", inp("tw.ser", t.ser || "", { ph: "On the lock", max: 20, cap: 1 })) + photos : `<div class="g2">${fld("Tow company", sel("tw.co", t.co, COMPANIES, "Select"))}${fld("Tow slip number", inp("tw.slip", t.slip || "", { ph: "From the slip", max: 12 }), { err: e.slip })}</div>` + photos, { req: 1, right: ready ? "All done" : "" })}
     ${grp("Details", `${lock ? "" : fld("Driver or truck number", inp("tw.drv", t.drv || "", { ph: "Optional", max: 12 }))}${lockInfo("Time " + (lock ? "fitted " : "called ") + NOW(), "Set by the server, cannot be edited")}`)}</div>` };
@@ -1021,7 +1047,7 @@ function overlay() {
   if (sh) {
     if (sh.k === "site") { const l = SITES; h = wrapS(`<h3>Which lot are you in?</h3><div class="muted small" style="margin-bottom:8px">Two of your lots are within 100 m of you. Your choice is stamped on every ticket.</div>${l.map(s => `<button class="opt${S.site && S.site.id === s.id ? " on" : ""}" data-act="picksite" data-v="${s.id}"><span class="gr"><b>${s.name}</b><span class="muted small">${s.addr} · ID ${s.id}</span></span><span class="cd">${s.dist}</span></button>`).join("")}`); }
     if (sh.k === "scanres") h = wrapS(scanResHtml(sh.plate));
-    if (sh.k === "towlist") { const fl = flaggedAtSite(); h = wrapS(`<h3>Flagged at ${esc(S.site.name)}</h3><div class="muted small" style="margin-bottom:8px">Plates that reached the site's limit of unpaid violations, or that the office flagged. Look for them on your patrol. Tap one to check it and start a tow or wheel-lock record.</div>${fl.map(p => { const r = lookup(p); return `<button class="pcard" data-act="plate-chip" data-v="${p}"><div class="top2">${plateChip(p, S.prov, 1)}${pill("stop", r.tow.kind === "lock" ? "Wheel-lock" : "Tow", r.tow.kind === "lock" ? "lock" : "tow")}</div><div class="sub">${esc(vehText(r))} · ${r.tow.count} of ${r.tow.need} unpaid · ${esc(r.tow.rule)}</div></button>`; }).join("") || `<div class="card center muted">Nothing flagged at this lot.</div>`}<button class="btn sec block" data-act="closeov">Close</button>`); }
+    if (sh.k === "towlist") { const fl = flaggedAtSite(); h = wrapS(`<h3>Flagged at ${esc(S.site.name)}</h3><div class="muted small" style="margin-bottom:8px">Plates that reached the lot's limit of overdue unpaid violations, or that the office flagged. Look for them on your patrol. Tap one to check it and start a tow or wheel-lock record.</div>${fl.map(p => { const r = lookup(p); return `<button class="pcard" data-act="plate-chip" data-v="${p}"><div class="top2">${plateChip(p, S.prov, 1)}${pill("stop", r.tow.kind === "lock" ? "Wheel-lock" : "Tow", r.tow.kind === "lock" ? "lock" : "tow")}</div><div class="sub">${esc(vehText(r))} · ${overdueN(r)} overdue unpaid · ${esc(ladderText(siteLadder()))}</div></button>`; }).join("") || `<div class="card center muted">Nothing flagged at this lot.</div>`}<button class="btn sec block" data-act="closeov">Close</button>`); }
     if (sh.k === "sitenote") h = wrapS(`<h3>Notes for this lot</h3><div class="note n-info">${ic("info")}<span>${esc(sh.text)}</span></div><div class="small muted" style="margin-bottom:10px">Written by the back office for patrollers at this lot.</div><button class="btn block" data-act="closeov">Got it</button>`);
     if (sh.k === "prov") h = wrapS(`<h3>Province or state</h3><div class="chips">${PROVS.map(p => `<button class="chip${S.prov === p ? " on" : ""}" data-act="setprov" data-v="${p}">${p}</button>`).join("")}</div>`);
     if (sh.k === "zone") h = wrapS(`<h3>Chalk zone</h3>${ZONES.map(z => `<button class="opt${S.zone === z.n ? " on" : ""}" data-act="setzone" data-v="${z.n}"><span class="gr"><b>${z.n}</b><span class="small muted">${z.d}</span></span>${S.zone === z.n ? ic("check") : ""}</button>`).join("")}`);
@@ -1072,7 +1098,7 @@ let scanTimer = null, lastMinute = -1, lastAct = Date.now();
 const real = () => document.body.classList.contains("real");
 function tabsHTML(rail) {
   const tab = (k, n, i) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}" aria-label="${n}"><span class="in">${ic(i, 24)}</span><span>${n}</span>${k === "today" && attn() ? `<span class="dot">${attn()}</span>` : ""}</button>`;
-  const nav = `<nav class="tabbar" aria-label="Main">${tab("check", "Check", "scan")}${tab("today", "Today", "list")}${tab("profile", "Profile", "user")}</nav>`;
+  const nav = `<nav class="tabbar" aria-label="Main">${tab("today", "Today", "list")}${tab("check", "Check", "scan")}${tab("profile", "Profile", "user")}</nav>`;
   return rail ? nav : `<div class="tabwrap">${nav}</div>`;
 }
 function paneHTML(o, rail, cls) {
@@ -1428,7 +1454,7 @@ function seedNotifs() {
   const n = nowMin();
   return [
     { id: "n1", k: "tow", t: "Tow flagged by the site operator", b: "OPR404 at Burrard Plaza. Left here for 5 days. The owner cannot be reached.", at: n - 6, unread: 1, plate: "OPR404", src: "From the office" },
-    { id: "n2", k: "rule", t: "Site limit reached", b: "TOW555 now has 3 of 3 unpaid violations at Burrard Plaza. Tow only at this site.", at: n - 52, unread: 1, plate: "TOW555", src: "Site rule" },
+    { id: "n2", k: "rule", t: "Site limit reached", b: "TOW555 now has 5 overdue unpaid violations at Burrard Plaza. Tow.", at: n - 52, unread: 1, plate: "TOW555", src: "Site rule" },
     { id: "n6", k: "clear", t: "Plate alert cleared", b: "HOTEL9: the hotel confirmed the guest. The tow alert is gone.", at: n - 260, unread: 0, plate: "HOTEL9" },
   ];
 }
@@ -1459,7 +1485,7 @@ SCR.notifsettings = () => {
 };
 const PUSH = {
   tow: { k: "tow", t: "Tow flagged: OPR404", b: "Burrard Plaza · from the site operator. Left here for 5 days.", plate: "OPR404", np: "tow", src: "From the office" },
-  rule: { k: "rule", t: "Site limit reached: TOW555", b: "3 of 3 unpaid at Burrard Plaza. Tow only at this site.", plate: "TOW555", np: "rule", src: "Site rule" },
+  rule: { k: "rule", t: "Site limit reached: TOW555", b: "5 overdue unpaid at Burrard Plaza. Tow.", plate: "TOW555", np: "rule", src: "Site rule" },
   lock: { k: "lock", t: "Remove the wheel-lock", b: "The office cleared LCK404 at Burrard North.", plate: "LCK404", np: "lock" },
   chalk: { k: "chalk", t: "Chalk expires in 10 minutes", b: "CHALK1 · General zone", plate: "CHALK1", np: "chalk" },
 };

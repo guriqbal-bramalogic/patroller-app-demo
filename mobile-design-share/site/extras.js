@@ -13,7 +13,7 @@ function seedNotifs() {
   const n = nowMin();
   return [
     { id: "n1", k: "tow", t: "Tow flagged by the site operator", b: "OPR404 at Burrard Plaza. Left here for 5 days. The owner cannot be reached.", at: n - 6, unread: 1, plate: "OPR404", src: "From the office" },
-    { id: "n2", k: "rule", t: "Site limit reached", b: "TOW555 now has 3 of 3 unpaid violations at Burrard Plaza. Tow only at this site.", at: n - 52, unread: 1, plate: "TOW555", src: "Site rule" },
+    { id: "n2", k: "rule", t: "Site limit reached", b: "TOW555 now has 5 overdue unpaid violations at Burrard Plaza. Tow.", at: n - 52, unread: 1, plate: "TOW555", src: "Site rule" },
     { id: "n6", k: "clear", t: "Plate alert cleared", b: "HOTEL9: the hotel confirmed the guest. The tow alert is gone.", at: n - 260, unread: 0, plate: "HOTEL9" },
   ];
 }
@@ -44,7 +44,7 @@ SCR.notifsettings = () => {
 };
 const PUSH = {
   tow: { k: "tow", t: "Tow flagged: OPR404", b: "Burrard Plaza · from the site operator. Left here for 5 days.", plate: "OPR404", np: "tow", src: "From the office" },
-  rule: { k: "rule", t: "Site limit reached: TOW555", b: "3 of 3 unpaid at Burrard Plaza. Tow only at this site.", plate: "TOW555", np: "rule", src: "Site rule" },
+  rule: { k: "rule", t: "Site limit reached: TOW555", b: "5 overdue unpaid at Burrard Plaza. Tow.", plate: "TOW555", np: "rule", src: "Site rule" },
   lock: { k: "lock", t: "Remove the wheel-lock", b: "The office cleared LCK404 at Burrard North.", plate: "LCK404", np: "lock" },
   chalk: { k: "chalk", t: "Chalk expires in 10 minutes", b: "CHALK1 · General zone", plate: "CHALK1", np: "chalk" },
 };

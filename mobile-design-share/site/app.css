@@ -463,3 +463,15 @@ small, .fld label em { font-size: 12px; }
 .phone * { scrollbar-width: none; -ms-overflow-style: none; }
 .phone *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .chip.sm { min-width: 56px; justify-content: center; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+
+/* Check tab: Scan and Type sit together in one highlighted card, clearly apart from the alerts and the list below */
+.chk { margin: 0 0 22px; }
+.chk .cam-ph { margin-bottom: 0; } .chk .cam-v { margin-bottom: 0; }
+.chk .orline { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--ink-3); font: 600 13px var(--font); }
+.chk .orline::before, .chk .orline::after { content: ""; flex: 1; height: 1px; background: var(--grey); }
+.chk .typed { margin-top: 0; }
+.chk .search { min-height: 56px; background: var(--field); border: 2px solid var(--grey); color: var(--ink); } .chk .search:focus-within { border-color: var(--navy-t); }
+.chk .search input { font: 700 20px var(--font); letter-spacing: .06em; text-transform: uppercase; } .chk .search input::placeholder { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.chk .provchip { height: 56px; border: 2px solid var(--grey); } .chk .btn.go { width: 56px; min-width: 56px; height: 56px; }
+.chk .search svg { display: none; } .chk .search { padding: 0 16px; } .chk .search input::placeholder { font-size: 17px; }

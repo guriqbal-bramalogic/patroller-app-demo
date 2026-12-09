@@ -40,10 +40,12 @@ const NOW = () => fmt(nowMin());
 const hm = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 
 /* ---------------- sample data ---------------- */
+/* Each lot carries the rule the back office set: how many overdue unpaid violations lead to which action. The app only shows it. */
+const LADDER = [[3, "lock"], [5, "tow"]];
 const SITES = [
-  { id: "1042", name: "Burrard Plaza", addr: "800 Burrard St, Vancouver, BC", dist: "40 m", note: "Go inside the lobby and check the manual validation log at the front desk before you ticket. (Sample note.)" },
-  { id: "1051", name: "Burrard North", addr: "777 Burrard St, Vancouver, BC", dist: "85 m" },
-  { id: "2208", name: "Grimmer Street Lot", addr: "5390 Grimmer St, Burnaby, BC", dist: "11.4 km" },
+  { id: "1042", ladder: LADDER, name: "Burrard Plaza", addr: "800 Burrard St, Vancouver, BC", dist: "40 m", note: "Go inside the lobby and check the manual validation log at the front desk before you ticket. (Sample note.)" },
+  { id: "1051", ladder: LADDER, name: "Burrard North", addr: "777 Burrard St, Vancouver, BC", dist: "85 m" },
+  { id: "2208", ladder: LADDER, name: "Grimmer Street Lot", addr: "5390 Grimmer St, Burnaby, BC", dist: "11.4 km" },
 ];
 const PROVS = ["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU", "WA", "OR", "CA", "Other"];
 /* Fees are sample values for the design; the fee schedule is set by the client. */
@@ -63,18 +65,22 @@ const MAKES = ["Toyota", "Honda", "Ford", "Chevrolet", "Hyundai", "Kia", "Nissan
 const COLOURS = ["Black", "White", "Silver", "Grey", "Blue", "Dark blue", "Red", "Green", "None specified"];
 /* The sample vehicles that "drive past" the camera */
 const DB = {
-  ABC123: { veh: ["Toyota", "Corolla", "Dark blue"], viol: [{ no: "PL-099871", d: "Yesterday", site: "Burrard Plaza", type: "Expired payment", amt: 100 }] },
+  ABC123: { veh: ["Toyota", "Corolla", "Dark blue"], viol: [{ no: "PL-099871", d: "Yesterday", st: "window", site: "Burrard Plaza", type: "Expired payment", amt: 100 }] },
   PAID88: { veh: ["Honda", "Civic", "Silver"], sess: [{ src: "ParkedIn", start: "10:00", end: "14:30", recv: "10:12", stall: "B-14", st: "valid" }] },
   GRACE1: { veh: ["Ford", "Escape", "White"], sess: [{ src: "Pay-by-plate machine", start: "08:30", end: "10:40", recv: "08:31", st: "grace" }] },
   VIP777: { veh: ["Mercedes", "Sprinter", "White"], alerts: [{ t: "dnt", kind: "VIP", reason: "Hotel fleet vehicle", by: "Office", until: "until year end" }] },
   HOTEL9: { veh: ["BMW", "X3", "Black"], alerts: [{ t: "hotel", reason: "Checking with the hotel before any tow", by: "Office" }] },
   TOW555: { veh: ["Chevrolet", "Malibu", "Black"], viol: [
-    { no: "PL-091204", d: "12 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-093377", d: "8 days ago", site: "Burrard North", type: "Expired payment", amt: 175 },
-    { no: "PL-096015", d: "3 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { count: 3, need: 3, rule: "Tow only at this site", kind: "tow", src: [{ t: "office", by: "Site operator", at: "08:40", note: "Repeat offender. The owner was told twice." }, { t: "rule" }] } },
+    { no: "PL-088530", d: "30 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-089942", d: "21 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 },
+    { no: "PL-091204", d: "16 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-093377", d: "12 days ago", st: "overdue", site: "Burrard North", type: "Expired payment", amt: 175 },
+    { no: "PL-094118", d: "8 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-096015", d: "3 days ago", st: "window", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { kind: "tow", src: [{ t: "office", by: "Site operator", at: "08:40", note: "Repeat offender. The owner was told twice." }, { t: "rule" }] } },
   LOCK77: { veh: ["Subaru", "Impreza", "Green"], viol: [
-    { no: "PL-090118", d: "14 days ago", site: "Burrard North", type: "No valid payment", amt: 175 }, { no: "PL-092790", d: "9 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 175 },
-    { no: "PL-095502", d: "4 days ago", site: "Burrard Plaza", type: "Expired payment", amt: 100 }], tow: { count: 3, need: 3, rule: "Wheel-lock first at this site", kind: "lock", src: [{ t: "rule" }] } },
-  OPR404: { veh: ["Ford", "F-150", "White"], viol: [{ no: "PL-097240", d: "2 days ago", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { count: 1, need: 3, rule: "Flagged by the site operator", kind: "tow", src: [{ t: "office", by: "Site operator", at: "10:12", note: "Left here for 5 days. The owner cannot be reached." }] } },
+    { no: "PL-090118", d: "21 days ago", st: "overdue", site: "Burrard North", type: "No valid payment", amt: 175 }, { no: "PL-092790", d: "14 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 },
+    { no: "PL-093804", d: "9 days ago", st: "overdue", site: "Burrard Plaza", type: "Expired payment", amt: 175 }, { no: "PL-095502", d: "4 days ago", st: "window", site: "Burrard Plaza", type: "Expired payment", amt: 100 }], tow: { kind: "lock", src: [{ t: "rule" }] } },
+  OPR404: { veh: ["Ford", "F-150", "White"], viol: [{ no: "PL-097240", d: "2 days ago", st: "window", site: "Burrard Plaza", type: "No valid payment", amt: 100 }], tow: { kind: "tow", src: [{ t: "office", by: "Site operator", at: "10:12", note: "Left here for 5 days. The owner cannot be reached." }] } },
+  DISP33: { veh: ["Toyota", "Tacoma", "Grey"], viol: [
+    { no: "PL-091877", d: "20 days ago", st: "overdue", site: "Burrard Plaza", type: "No valid payment", amt: 175 }, { no: "PL-093051", d: "13 days ago", st: "overdue", site: "Burrard Plaza", type: "Expired payment", amt: 175 },
+    { no: "PL-094660", d: "10 days ago", st: "dispute", site: "Burrard North", type: "No valid payment", amt: 175 }], dispute: { no: "PL-094660", since: "2 days ago" } },
   STF204: { veh: ["Honda", "CR-V", "Grey"], alerts: [{ t: "dnt", kind: "Staff", reason: "On the staff parking list for this lot", by: "Office", until: "while employed" }] },
   CHALK1: { veh: ["Kia", "Soul", "Red"] }, EVCAR1: { veh: ["Tesla", "Model 3", "White"] },
   LATE99: { veh: ["Nissan", "Rogue", "Grey"], feed: true },
@@ -84,7 +90,7 @@ const DB = {
 /* [plate shown on the car, confidence of the read] */
 const CAMERA_CARS = [["ABC123", 96], ["PAID88", 98], ["GRACE1", 94], ["TOW555", 97], ["CHALK1", 95], ["WM0460", 61], ["VIP777", 97], ["STF204", 95], ["NEW777", 92], ["LOCK77", 96], ["EVCAR1", 98], ["LATE99", 95], ["HOTEL9", 93], ["OPR404", 94]];
 const CAR_COLOURS = { ABC123: "#27405a", PAID88: "#aeb7bd", GRACE1: "#e6e8ea", TOW555: "#1c1f22", CHALK1: "#a33a3a", WM0460: "#3b5f91", VIP777: "#e6e8ea", NEW777: "#6f7d68", LOCK77: "#456b4a", EVCAR1: "#e8eaec", LATE99: "#7a8287", HOTEL9: "#222", OPR404: "#d9dde0", STF204: "#8a9096" };
-const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
+const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "DISP33", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
 
 /* Demo rows. A new session starts with none of these. ensureDemo() adds them only for the review-list screens that cannot show without one. */
 const demoTickets = () => [
@@ -156,7 +162,7 @@ function verdict(r) {
   const off = S.net === "offline", dnt = (r.alerts || []).find(a => a.t === "dnt"), hotel = (r.alerts || []).find(a => a.t === "hotel"), rec = openRecord(r.key), ch = openChalk(r.key), s = ses(r);
   if (dnt) return { c: "dnt", i: "ban", t: (dnt.kind || "VIP") + " plate: do not ticket", s: dnt.reason + ", set by " + dnt.by + (dnt.until ? ", " + dnt.until : "") };
   if (rec) return rec.kind === "lock" ? { c: "stop", i: "lock", t: rec.status === "Lock fitted" ? "Wheel-lock fitted" : "Wheel-lock " + rec.status.toLowerCase(), s: `Recorded ${fmt(rec.at)} · ${rec.id}` } : { c: "stop", i: "tow", t: rec.status === "Requested" ? "Tow requested" : rec.status === "Towed" ? "Vehicle towed" : "Tow " + rec.status.toLowerCase(), s: `${rec.company || "Tow company"} · ${rec.id}` };
-  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Wheel-lock vehicle" : "Tow vehicle", s: towSummary(r.tow) };
+  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Wheel-lock vehicle" : "Tow vehicle", s: towSummary(r) };
   if (hotel) return { c: "wait", i: "clock", t: "Pending with hotel", s: hotel.reason };
   if (s && s.st === "valid") return { c: "paid", i: "check", t: "Paid", s: `Until ${s.end} · ${s.src}` };
   if (s) return { c: "grace", i: "clock", t: "In grace period", s: "Expired 2 min ago, within the 5 min grace" };
@@ -168,7 +174,10 @@ const listKind = r => { const a = (r.alerts || []).find(x => x.t === "dnt"); ret
 const listTag = k => k ? `<span class="ltag ${k.toLowerCase()}">${ic("star", 13)}${k.toUpperCase()}</span>` : "";
 const DNT_REASONS = ["The vehicle is no longer covered", "Serious safety issue", "Office told me to ticket", "Other"];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const towSummary = t => { const o = (t.src || []).some(x => x.t === "office"), rl = (t.src || []).some(x => x.t === "rule"); return o && rl ? "2 alerts: office flag and site rule" : o ? "Flagged by the site operator" : `${t.count} of ${t.need} outstanding · ${t.rule}`; };
+const overdueN = r => (r.viol || []).filter(x => x.st === "overdue").length;
+const siteLadder = () => (S.site && S.site.ladder) || [];
+const ladderText = l => l.map(([n, a]) => (a === "lock" ? "wheel-lock" : "tow") + " at " + n).join(", ");
+const towSummary = r => { const t = r.tow, o = (t.src || []).some(x => x.t === "office"), rl = (t.src || []).some(x => x.t === "rule"); return o && rl ? "2 alerts: office flag and site rule" : o ? "Flagged by the site operator" : `${overdueN(r)} overdue unpaid · ${ladderText(siteLadder())}`; };
 const flaggedAtSite = () => !S.site ? [] : Object.keys(DB).filter(k => DB[k].tow && !openRecord(k) && DB[k].viol.some(x => x.site === S.site.name));
 const ticketedHere = plate => S.tickets.some(t => t.kind === "ticket" && t.plate === norm(plate) && t.day === "Today" && (!S.site || t.site === S.site.name));
 const scanStatus = plate => { const r = lookup(plate), tk = ticketedHere(plate); if (!r.exact) return tk ? "Ticketed" : "No session"; if (listKind(r)) return listKind(r); if ((r.alerts || []).length || r.tow || openRecord(r.key)) return "Flagged"; if (tk) return "Ticketed"; const s = ses(r); if (s) return s.st === "grace" ? "In grace" : "Valid"; if (openChalk(r.key)) return "Chalked"; return "No session"; };
