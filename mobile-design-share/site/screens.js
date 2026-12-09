@@ -24,8 +24,8 @@ const curCar = () => CAMERA_CARS[S.viewI % CAMERA_CARS.length];
 SCR.splash = () => ({ noBanner: 1, noStatus: 1, dark: 1, body: `<div class="splash"><img src="brand/logo-vertical-white.svg" alt="Precise Parklink"><h1>Patroller</h1><p>Parking enforcement</p>${wait()}<small>Version 0.2 (design draft)</small></div>` });
 SCR.signin = () => {
   const e = S.err;
-  return { noBanner: 1, body: `<div class="pad" style="padding-top:34px"><img class="logo" src="brand/logo-vertical.svg" alt="Precise Parklink" style="height:92px;margin-bottom:14px">
-    <h1 class="h1c">Sign in</h1>
+  return { noBanner: 1, hero: 1, body: `<div class="herob signhero"><div class="hb-in"><img class="logo" src="brand/logo-vertical-white.svg" alt="Precise Parklink"><h2>Welcome back</h2><p>Sign in to start your shift.</p></div></div>
+    <div class="pad signform">
     ${e.top ? `<div class="note n-stop" role="alert">${ic("alert")}<span>${e.top}</span></div>` : ""}
     ${fld("Username", inp("u", S.u || "", { ph: "Username" }), { err: e.u })}
     ${fld("Password", `<div class="pwf"><input data-bind="p" type="${S.showPw ? "text" : "password"}" value="${esc(S.p || "")}" placeholder="Password" autocomplete="off"><button data-act="showpw" aria-label="${S.showPw ? "Hide" : "Show"} password">${ic(S.showPw ? "eyeOff" : "eye")}</button></div>`, { err: e.p })}
@@ -53,14 +53,18 @@ SCR.perms = () => {
 SCR.check = () => {
   if (S.perms.loc === "deny") return stateScr("pinOff", "Location is off", "Location is needed to find your lot and stamp your tickets. Turn it on in Settings. Picking a site and issuing stay blocked until it is on.", `<button class="btn block" data-act="opensettings" data-v="loc">Open Settings</button>`, 0, 1);
   const c = curCar(), camOff = S.perms.cam === "deny", f = S.form, due = dueN(), w = qn(), fl = flaggedAtSite(), on = S.scanOn && !camOff;
-  const view = camOff ? `<div class="cam-v off"><div class="cam-off">${ic("camera", 30)}<b>Camera is off</b><span>Type the plate below, or turn the camera on.</span><button class="chip sm" data-act="opensettings" data-v="cam">Open Settings</button></div></div>`
+  const view = camOff ? `<div class="cam-v off"><div class="cam-off">${ic("camera", 30)}<b>Camera is off</b><span>Type the plate above, or turn the camera on.</span><button class="chip sm" data-act="opensettings" data-v="cam">Open Settings</button></div></div>`
     : `<div class="cam-ph"><button class="btn" data-act="scantoggle">${ic("scan", 22)} Scan plate</button></div>`;
-  return { tabs: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="pad checkpad">
-    ${f ? `<div class="strip amber"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)} · saved ${NOW()}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
+  const sc = S.scan.length, fg = S.scan.filter(r => scanStatus(r.plate) === "Flagged").length;
+  const sub = sc ? `${sc} checked this visit${fg ? ` · ${fg} flagged` : ""}` : "Type the plate or scan it.";
+  return { tabs: 1, hero: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="herob"><div class="hb-in">
+    <h2>Check a plate</h2><p>${sub}</p>
     <div class="chk">
     <div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="Plate number" maxlength="10" autocapitalize="characters" enterkeyhint="done" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}
     <div class="orline"><span>or</span></div>
-    ${view}</div>
+    ${view}</div></div></div>
+    <div class="pad checkpad">
+    ${f ? `<div class="strip amber"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)} · saved ${NOW()}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
     ${w || due || fl.length ? `<div class="strips">${fl.length ? `<button class="strip stop" data-act="towlist">${ic("tow", 18)}<span class="gr"><b>${fl.length} vehicle${fl.length > 1 ? "s" : ""} flagged for tow or wheel-lock</b><small>At ${esc(S.site.name)}. Tap to see which.</small></span>${ic("chevR", 18)}</button>` : ""}${due ? `<button class="strip" data-act="goto" data-v="chalks">${ic("clock", 18)}<span class="gr"><b>${due} chalk${due > 1 ? "s" : ""} due soon</b></span>${ic("chevR", 18)}</button>` : ""}${w ? `<button class="strip" data-act="goto" data-v="waiting">${ic("sync", 18)}<span class="gr"><b>${w} waiting to upload</b></span>${ic("chevR", 18)}</button>` : ""}</div>` : ""}
     ${scanList()}</div>` };
 };
@@ -70,7 +74,7 @@ function scanList() {
   S.scan.forEach(r => { r.status = scanStatus(r.plate); });
   const rows = S.scan.sort((a, b) => SCAN_ORDER.indexOf(a.status) - SCAN_ORDER.indexOf(b.status));
   const pc = s => ({ "No session": "stop", VIP: "vip", Staff: "staff", Flagged: "dark", Chalked: "warn", Ticketed: "neu", "In grace": "warn", Valid: "ok" }[s]);
-  return head(S.scan.length) + `    ${rows.length ? rows.map(r => `<button class="pcard${S.scanHl === r.plate ? " hlrow" : ""}" data-act="scanrow" data-v="${r.plate}"><div class="top2">${plateChip(r.plate, r.prov, 1)}${pill(pc(r.status), r.status)}</div>${r.conf < 80 ? `<div class="sub">${pill("warn", "Low confidence", "edit")} Tap to confirm the plate</div>` : ""}</button>`).join("") : `<div class="card center muted small">Every plate has a session or a chalk.</div>`}`;
+  return head(S.scan.length) + `    ${rows.length ? `<div class="vlist">${rows.map(r => `<button class="vrow${S.scanHl === r.plate ? " hlrow" : ""}" data-act="scanrow" data-v="${r.plate}"><span class="gr"><b class="vpl">${esc(r.plate)}<small>${esc(r.prov)}</small></b><span class="vveh">${r.conf < 80 ? `${pill("warn", "Low confidence", "edit")} Tap to confirm the plate` : esc(vehText(lookup(r.plate)))}</span></span>${pill(pc(r.status), r.status)}${ic("chevR", 18)}</button>`).join("")}</div>` : `<div class="card center muted small">Every plate has a session or a chalk.</div>`}`;
 }
 /* the buttons under a verdict: shared by the vehicle card and the scan result sheet */
 function cardActs(r, ctx) {
@@ -244,8 +248,8 @@ SCR.today = () => {
     inner = `${f ? `<div class="strip amber" style="margin-bottom:10px"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
     <div class="search">${ic("search")}<input data-bind="q" value="${esc(S.q)}" placeholder="Plate or ticket number" aria-label="Search"></div>
     <div class="chips scrollx">${["All", "In review", "Checked"].map(c => `<button class="chip sm${F === c ? " on" : ""}" data-set="filter" data-v="${c}">${c}</button>`).join("")}</div>
-    ${list.length ? list.map(t => `<button class="pcard${S.hl === t.id ? " hlrow" : ""}" data-act="${t.kind === "record" ? "openrec" : "open"}" data-v="${t.id}"><div class="top2">${plateChip(t.plate, t.prov, 1)}${listTag(t.tag)}${t.kind === "record" ? pill("stop", t.status, t.r.kind === "lock" ? "lock" : "tow") : statusPill(t)}</div>
-      <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("") : `${emptyHTML(F === "All" && !q ? "list" : "search", F === "All" && !q ? "No tickets yet" : "Nothing here", F === "All" && !q ? "Tickets you issue show up here." : "Try another filter.")}`}`;
+    ${list.length ? `<div class="vlist">${list.map(t => `<button class="pcard${S.hl === t.id ? " hlrow" : ""}" data-act="${t.kind === "record" ? "openrec" : "open"}" data-v="${t.id}"><div class="top2">${plateChip(t.plate, t.prov, 1)}${listTag(t.tag)}${t.kind === "record" ? pill("stop", t.status, t.r.kind === "lock" ? "lock" : "tow") : statusPill(t)}</div>
+      <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("")}</div>` : `${emptyHTML(F === "All" && !q ? "list" : "search", F === "All" && !q ? "No tickets yet" : "Nothing here", F === "All" && !q ? "Tickets you issue show up here." : "Try another filter.")}`}`;
   } else if (seg === "Chalks") {
     const mine = S.chalks.filter(c => c.mine).sort((a, b) => chalkLeft(a) - chalkLeft(b)), others = S.chalks.filter(c => !c.mine);
     const pc = st => ({ Active: "ok", "Due soon": "warn", Expired: "stop", Ticketed: "neu", Closed: "neu" }[st]);
@@ -264,12 +268,15 @@ SCR.today = () => {
 };
 SCR.detail = () => {
   const t = S.tickets.find(x => x.id === S.detail) || S.tickets[0], tk = t.kind === "ticket";
-  return { hdr: hd(tk ? t.id : "Plate checked", { right: statusPill(t) }), body: `<div class="pad">
+  return { hdr: hd(tk ? "Ticket" : "Plate checked", { right: statusPill(t) }), body: `<div class="pad">
     <div class="cardtop tight">${plateChip(t.plate, t.prov)}${listTag(t.tag)}${(t.alerts || []).map(a => a === "tow" ? pill("stop", "Tow vehicle", "tow") : t.tag ? "" : pill("dark", "Do not ticket", "ban")).join("")}${t.paid ? pill("ok", "Paid since issue", "check") : ""}</div>
     ${t.held ? `<div class="note n-info">${ic("info")}<span><b>In review.</b> ${t.held} The parker can still pay the amount on the ticket.</span></div>` : ""}
     ${t.reported ? `<div class="note n-info">${ic("flag")}<span>Correction requested: ${esc(t.reported)}. The office will reply here.</span></div>` : ""}
     ${t.sincePaid ? `<div class="note n-warn">${ic("alert")}<span>This plate paid at ${t.sincePaid} before the ticket synced. Check it.</span></div>` : ""}
-    <div class="card"><dl class="kv"><dt>Vehicle</dt><dd>${t.veh}</dd><dt>Lot</dt><dd>${t.site}</dd><dt>Time</dt><dd>${t.day === "Today" ? "Today " + fmt(t.at) : t.day + " " + fmt(t.at)}</dd>${tk ? `<dt>Level / stall</dt><dd>${t.level || "–"} / ${t.stall || "–"}</dd><dt>Violation</dt><dd>${t.type} · $${t.amt}</dd>${t.dntReason ? `<dt>${t.tag} reason</dt><dd>${esc(t.dntReason)}</dd>` : ""}<dt>Sync</dt><dd>${t.sync}</dd>` : ""}</dl></div>
+    ${tk ? `<div class="tcard"><div class="tc-top"><span class="tc-l">Ticket number</span><b class="tc-no">${t.id}</b><div class="tc-row"><span class="small muted">${esc(t.veh)}</span><span class="tc-amt">$${t.amt}</span></div></div>
+      <div class="tc-grp"><h4>Parking</h4><dl class="kv"><dt>Lot</dt><dd>${t.site}</dd><dt>Time</dt><dd>${t.day === "Today" ? "Today " + fmt(t.at) : t.day + " " + fmt(t.at)}</dd><dt>Level / stall</dt><dd>${t.level || "–"} / ${t.stall || "–"}</dd></dl></div>
+      <div class="tc-grp"><h4>Payment</h4><dl class="kv"><dt>Violation</dt><dd>${t.type}</dd><dt>Amount</dt><dd>$${t.amt}</dd>${t.dntReason ? `<dt>${t.tag} reason</dt><dd>${esc(t.dntReason)}</dd>` : ""}<dt>Sync</dt><dd>${t.sync}</dd></dl></div></div>`
+    : `<div class="card"><dl class="kv"><dt>Vehicle</dt><dd>${t.veh}</dd><dt>Lot</dt><dd>${t.site}</dd><dt>Time</dt><dd>${t.day === "Today" ? "Today " + fmt(t.at) : t.day + " " + fmt(t.at)}</dd></dl></div>`}
     ${tk ? `<div class="card"><h3>Photos <span class="small muted">${t.photos}</span></h3><div class="ph-grid">${Array.from({ length: Math.min(t.photos, 3) + (t.extra || 0) }, (_, i) => `<div class="photo p${i % 3}">${i === 0 ? "<b>Plate</b>" : ""}<span>${i < 3 ? PHOTO_LABELS[i] : "Added later"}<br>${fmt(t.at)}</span></div>`).join("")}</div></div>
     <div class="card"><h3>Print log</h3>${(t.printed || []).length ? t.printed.map((p, i) => `<div class="small">${i ? "Reprint" : "Printed"} · ${p}</div>`).join("") : `<div class="small muted">Not printed yet.</div>`}</div>
     <div class="card"><h3>Notes</h3>${(t.notes || []).length ? t.notes.map(n => `<div class="li"><div class="small muted">${n.by} · ${n.at}</div>${esc(n.text)}</div>`).join("") : `<div class="small muted">None yet. New notes can be added; earlier ones cannot be edited.</div>`}</div>

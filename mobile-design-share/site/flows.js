@@ -86,6 +86,7 @@ function tabsHTML(rail) {
 function paneHTML(o, rail, cls) {
   if (o.side) cls = (cls || "") + " side";
   const bannerless = o.noBanner;
+  if (!isTablet() && (o.hero || (o.hdr && !o.dark))) cls = (cls || "") + " hero";
   return `<div class="pane ${cls || ""}" data-dark="${o.dark ? 1 : 0}"><div class="top">${o.hdr || ""}</div><div class="view" id="${cls === "right" ? "viewR" : "view"}">${o.body}</div><div class="bot">${o.foot ? `<div class="foot">${o.foot}</div>` : ""}${o.tabs && !rail ? tabsHTML(false) : ""}${rail ? "" : `<div class="gest"><i></i></div>`}</div></div>`;
 }
 function sideCheck() {
@@ -110,7 +111,7 @@ function phoneHTML() {
   const scr = root || (S.boot === "splash" ? SCR.splash() : null);
   const cur = scr || SCR[S.screen]();
   const full = root || FULLSCR[S.screen] || S.boot === "splash";
-  const sb = `<div class="sb${cur.dark && S.boot === "splash" ? " dark" : ""}${cur.noStatus ? " hidden" : ""}${S.scanOn && S.screen === "check" && !S.cam ? " onscan" : ""}"><span>${NOW()}</span><span class="r">${off ? ic("wifiOff") : ic("signal")}${platOf() === "ios" ? `<svg class="i" viewBox="0 0 28 14" style="width:26px;height:13px"><rect x="1" y="1" width="22" height="12" rx="4" fill="none" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="18" height="8" rx="2.5" fill="currentColor" stroke="none"/></svg>` : "<span>100%</span>"}</span></div>`;
+  const sb = `<div class="sb${cur.dark && S.boot === "splash" ? " dark" : ""}${cur.noStatus ? " hidden" : ""}${S.scanOn && S.screen === "check" && !S.cam ? " onscan" : ""}${!tablet && !cur.noStatus && (cur.hero || (cur.hdr && !cur.dark)) && !(S.scanOn && S.screen === "check" && !S.cam) ? " onhero" : ""}"><span>${NOW()}</span><span class="r">${off ? ic("wifiOff") : ic("signal")}${platOf() === "ios" ? `<svg class="i" viewBox="0 0 28 14" style="width:26px;height:13px"><rect x="1" y="1" width="22" height="12" rx="4" fill="none" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="18" height="8" rx="2.5" fill="currentColor" stroke="none"/></svg>` : "<span>100%</span>"}</span></div>`;
   const ban = !cur.noBanner && !full ? (off ? `<div class="banner off" role="status">${ic("wifiOff")}Offline. Tickets are saved on this phone.${qn() ? ` ${qn()} waiting.` : ""}</div>` : weak ? `<div class="banner weak" role="status">${ic("signal")}Weak signal. Sending may be slow.</div>` : "") : "";
   let panes;
   if (tablet && !full) {
@@ -125,7 +126,8 @@ function measure() {
   document.querySelectorAll("#phone .pane").forEach(p => {
     const t = p.querySelector(".top"), b = p.querySelector(".bot"), v = p.querySelector(".view");
     if (!t || !b || !v) return;
-    v.style.paddingTop = (t.offsetHeight ? t.offsetHeight : 0) + "px"; v.style.paddingBottom = (b.offsetHeight ? b.offsetHeight : 0) + 12 + "px";
+    const gap = p.classList.contains("hero") && !v.querySelector(":scope > .herob") ? 10 : 0;
+    v.style.paddingTop = (t.offsetHeight ? t.offsetHeight + gap : 0) + "px"; v.style.paddingBottom = (b.offsetHeight ? b.offsetHeight : 0) + 12 + "px";
   });
 }
 function fit() {
