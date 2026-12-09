@@ -133,7 +133,7 @@ function render(keep) {
 }
 function specKey() {
   if (S.boot === "splash") return "splash"; if (S.expired) return "expired"; if (S.locked) return "locked";
-  if (S.screen === "check") return S.perms.loc === "deny" ? "noloc" : S.sheet && S.sheet.k === "scanres" ? "scanres" : S.scanOn ? (S.keep ? "walk" : "scan") : "check";
+  if (S.screen === "check") return S.perms.loc === "deny" ? "noloc" : S.sheet && S.sheet.k === "scanres" ? "scanres" : S.scanOn ? "scan" : "check";
   if (S.screen === "today") return S.seg === "Chalks" ? "chalks" : S.seg === "Waiting" ? "waiting" : "today";
   return S.screen;
 }
@@ -163,7 +163,7 @@ function blankForm(plate, prov, chalk) {
   const r = lookup(plate), v = r.veh, s = ses(r), key = norm(plate);
   const f = { plate: key, prov, site: S.site, noPlate: false, mismatch: false, mnote: "", make: v ? v[0] : "", model: v ? v[1] : "", colour: v ? v[2] : "", vin: "", level: S.lastLevel || "", area: "", stall: "", landmark: "",
     type: null, reason: "", dnt: "", dntNeed: !!(r.alerts || []).find(a => a.t === "dnt"), dntKind: listKind(r), comment: "", note: "", aggr: false, photos: [], more: false, chalk: chalk || null,
-    sessionActive: !!(s && s.st === "valid"), sessionEnd: s ? s.end : "", dup: !!S.tickets.find(t => t.kind === "ticket" && t.plate === key && t.day === "Today" && t.site === S.site.name) };
+    sessionActive: !!(s && s.st === "valid"), sessionEnd: s ? s.end : "", dup: (S.tickets.find(t => t.kind === "ticket" && t.plate === key && t.day === "Today" && t.site === S.site.name) || {}).id || "" };
   if (chalk) { f.type = "OT"; f.photos.push({ label: "Chalk photo (attached)", t: fmt(chalk.start) }); }
   else if (!f.sessionActive && !f.dntNeed) f.type = "NP";
   return f;
@@ -180,6 +180,7 @@ function lookupPlate(plate, opts = {}) {
   S.plate = p; S.useTyped = false; S.typed = ""; S.err = {}; S.recent = [p, ...S.recent.filter(x => x !== p)].slice(0, 5);
   if (!opts.noCheck && !S.scan.some(r => r.plate === p)) S.scan.push({ plate: p, prov: S.prov, conf: 100, status: scanStatus(p), typed: true });
   if (!opts.noCheck && !S.tickets.some(t => t.kind === "check" && t.plate === p)) { const r = lookup(p); S.tickets.push({ id: "chk-" + p, kind: "check", plate: p, prov: S.prov, veh: vehText(r), site: S.site.name, at: nowMin(), day: "Today", status: "No violation", alerts: (r.alerts || []).some(a => a.t === "dnt") ? ["dnt"] : [], tag: listKind(r) }); }
+  if (opts.sheet) { openScanRes(p); return render(); }
   S.loadingCard = S.net !== "offline"; S.stack = [S.screen === "card" ? S.tab : S.screen]; S.screen = "card"; S.sheet = null; render();
   if (S.loadingCard) setTimeout(() => { S.loadingCard = false; if (S.screen === "card") render(true); }, 450);
 }
@@ -245,14 +246,15 @@ const A = {
   /* check */
   provsheet() { S.sheet = { k: "prov" }; render(true); }, setprov(el) { S.prov = el.dataset.v; S.sheet = null; render(true); },
   zonepick() { S.zoneBack = S.sheet && S.sheet.k === "scanres" ? S.sheet.plate : ""; S.sheet = { k: "zone" }; render(true); }, setzone(el) { S.zone = el.dataset.v; S.sheet = S.zoneBack ? { k: "scanres", plate: S.zoneBack } : null; S.zoneBack = ""; render(true); },
-  go() { const p = norm(S.typed); if (!p) { S.err = { typed: "Enter a plate number." }; return render(true); } if (/[^A-Z0-9]/.test(p)) { S.err = { typed: "Plate can only contain letters, numbers and hyphens." }; return render(true); } lookupPlate(p); },
+  go() { const p = norm(S.typed); if (!p) { S.err = { typed: "Enter a plate number." }; return render(true); } if (/[^A-Z0-9]/.test(p)) { S.err = { typed: "Plate can only contain letters, numbers and hyphens." }; return render(true); } lookupPlate(p, { sheet: true }); },
   "plate-chip"(el) { lookupPlate(el.dataset.v); }, demoplate(el) { if (!S.user) return; if (!S.site) S.site = SITES[0]; S.screen = TABROOTS[S.screen] ? S.screen : "check"; S.tab = S.tab || "check"; lookupPlate(el.dataset.v); },
   dochalk(plate) { if (needSite()) return; const c = makeChalk(plate, S.zone); if (!c) return; render(true); const id = c.id; S.toast = { msg: `Chalked ${plate} · expires ${fmt(c.start + c.limit)}`, undo: "chalk" }; S.undoId = id; clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(true); }, 4200); render(true); },
   confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.status = scanStatus(p); S.scanHl = p; } openScanRes(p); render(true); } else lookupPlate(p); },
   scantoggle() { if (S.scanOn) { stopScan(); return render(true); } if (needSite()) return; if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } startScan(); render(true); },
   scanrow(el) { const r = S.scan.find(x => x.plate === el.dataset.v); S.scanSel = el.dataset.v; stopScan(); if (r.conf < 80) { S.fixplate = r.plate; S.sheet = { k: "confirmplate", conf: r.conf, then: "scan" }; return render(true); } openScanRes(r.plate); render(true); },
   scannext() { S.sheet = null; S.plate = ""; if (S.perms.cam !== "deny") startScan(); render(true); },
-  chalkhere() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; A.dochalk(p); if (S.keep && S.perms.cam !== "deny" && S.screen === "check") { startScan(); render(true); } },
+  chalkhere() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; A.dochalk(p); },
+  matchplate() { const f = S.form; S.typedPlate = norm(S.typedPlate) === norm(f.plate) ? "" : f.plate; render(true); },
   scanfull() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; lookupPlate(p, { noCheck: true }); },
   "use-similar"(el) { S.plate = el.dataset.v; render(); }, "use-typed"() { S.useTyped = true; render(); },
   nextveh() { stopScan(); S.plate = ""; S.form = S.form && S.screen === "card" ? S.form : null; S.tab = "check"; S.screen = "check"; S.stack = []; S.sheet = null; render(); },
@@ -328,7 +330,6 @@ const A = {
   clock(el) { CLOCK_OFF += +el.dataset.v; render(true); },
   locoff() { S.perms.loc = S.perms.loc === "deny" ? "allow" : "deny"; render(true); }, camoff() { S.perms.cam = S.perms.cam === "deny" ? "allow" : "deny"; render(true); },
   officerelease() { const r = S.records.find(x => x.status !== "Released"); if (!r) return toast("No open record to release"); r.status = "Released"; r.log.push(["Released", NOW()]); render(true); toast(r.id + " released by the office"); },
-  fbopen() { openFeedback(); },
 };
 function scanTick() {
   if (!S.scanOn || S.sheet || S.dlg || S.cam || S.screen !== "check") return;
@@ -336,12 +337,10 @@ function scanTick() {
   let row = S.scan.find(r => r.plate === c[0]);
   if (!row) { row = { plate: c[0], prov: S.prov, conf: c[1], status: scanStatus(c[0]) }; S.scan.push(row); }
   S.scanHl = c[0];
-  if (!S.keep) { /* one vehicle: the camera closes on the first read and the result opens */
-    stopScan(); S.scanSel = c[0];
-    if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
-    return render(true);
-  }
-  if (!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(true);
+  /* one vehicle: the camera closes on the first read and the result opens */
+  stopScan(); S.scanSel = c[0];
+  if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
+  render(true);
 }
 function openCam(purpose) { if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } S.cam = { purpose }; render(true); }
 /* ---------------- jump (screen list in the review panel) ---------------- */
@@ -354,17 +353,17 @@ function jump(k) {
   if (k === "locked") { S.locked = true; return render(); } if (k === "expired") { S.expired = true; return render(); }
   if (k === "noloc") { S.perms.loc = "deny"; S.tab = "check"; S.screen = "check"; return render(); }
   if (k === "nosites") { S.screen = "nosites"; return render(); }
-  if (k === "check") { S.tab = "check"; S.screen = "check"; S.keep = false; return render(); }
-  if (k === "scan" || k === "walk") { S.tab = "check"; S.screen = "check"; S.keep = k === "walk"; if (k === "walk" && !S.scan.length) { S.scan = CAMERA_CARS.slice(0, 3).map(x => ({ plate: x[0], prov: S.prov, conf: x[1], status: scanStatus(x[0]) })); S.viewI = 3; } startScan(); return render(); }
-  if (k === "scanres") { S.tab = "check"; S.screen = "check"; S.keep = false; if (!S.scan.some(r => r.plate === "ABC123")) S.scan.push({ plate: "ABC123", prov: "BC", conf: 96, status: scanStatus("ABC123") }); openScanRes("ABC123"); return render(); }
+  if (k === "check") { S.tab = "check"; S.screen = "check"; return render(); }
+  if (k === "scan") { S.tab = "check"; S.screen = "check"; startScan(); return render(); }
+  if (k === "scanres") { S.tab = "check"; S.screen = "check"; if (!S.scan.some(r => r.plate === "ABC123")) S.scan.push({ plate: "ABC123", prov: "BC", conf: 96, status: scanStatus("ABC123") }); openScanRes("ABC123"); return render(); }
   if (k === "today" || k === "chalks" || k === "waiting") { S.tab = "today"; S.screen = "today"; S.seg = k === "chalks" ? "Chalks" : k === "waiting" ? "Waiting" : "Tickets"; if (k === "waiting" && !S.queue.length) S.queue = seedQueue(); return render(); }
   if (k === "profile") { S.tab = "profile"; S.screen = "profile"; return render(); }
   if (k === "card" || k === "cardtow" || k === "cardpaid") { S.tab = "check"; S.plate = k === "cardtow" ? "TOW555" : k === "cardpaid" ? "PAID88" : "ABC123"; S.stack = ["check"]; S.screen = "card"; return render(); }
   if (k === "ticket" || k === "review") { S.tab = "check"; S.plate = "ABC123"; S.form = blankForm("ABC123", "BC"); S.form.photos = [shot(PHOTO_LABELS[0]), shot(PHOTO_LABELS[1])]; S.stack = ["card"]; S.screen = k; S.typedPlate = ""; return render(); }
   if (k === "issued") { S.tab = "check"; S.plate = "ABC123"; S.form = blankForm("ABC123", "BC"); S.form.photos = [shot("Plate close-up"), shot("Windscreen")]; finish(false); return; }
-  if (k === "detail") { S.tab = "today"; S.detail = S.tickets[0].id; S.stack = ["today"]; S.screen = "detail"; return render(); }
+  if (k === "detail") { ensureDemo(); S.tab = "today"; S.detail = S.tickets.find(t => t.kind === "ticket").id; S.stack = ["today"]; S.screen = "detail"; return render(); }
   if (k === "tow") { S.tab = "check"; S.plate = "TOW555"; S.stack = ["card"]; return A.tow(); }
-  if (k === "record") { S.tab = "today"; S.rec = S.records[0].id; S.stack = ["today"]; S.screen = "record"; return render(); }
+  if (k === "record") { ensureDemo(); S.tab = "today"; S.rec = S.records[0].id; S.stack = ["today"]; S.screen = "record"; return render(); }
   if (k === "printer" || k === "permissions") { S.tab = "profile"; S.stack = ["profile"]; S.screen = k; return render(); }
 }
 /* ---------------- events ---------------- */
@@ -391,34 +390,7 @@ $("net").onchange = e => { const was = S.net; S.net = e.target.value; render(tru
 $("dev").onchange = e => { S.dev = e.target.value; render(); };
 $("navTg").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); $("stage").classList.toggle("nonav", !on); fit(); };
 $("reset").onclick = () => { reinit(); S.screen = "signin"; render(); };
-$("fbBtn").onclick = () => openFeedback(); if ($("fbFab")) $("fbFab").onclick = () => openFeedback();
 window.addEventListener("resize", () => { detectReal(); fit(); });
-/* ---------------- feedback (kept in this browser; nothing is sent anywhere) ---------------- */
-const FBK = "pp_feedback_v2";
-const fbList = () => { try { return JSON.parse(localStorage.getItem(FBK) || "[]"); } catch (e) { return []; } };
-function openFeedback() {
-  const dlg = $("fb"), list = fbList(), key = specKey();
-  dlg.innerHTML = `<div class="fbcard"><div class="fbhd"><h3>Feedback</h3><button class="ib" id="fbx" aria-label="Close">${ic("x", 22)}</button></div>
-    <p class="small muted">Tell us what works and what does not. Comments are kept in this browser. Use Copy or Email to send them to us.</p>
-    <label>Screen<input id="fbscreen" value="${esc(NAMES[key] || key)}"></label>
-    <div class="chips" id="fbtype">${["Idea", "Problem", "Question", "Like"].map((t, i) => `<button class="chip sm${i === 0 ? " on" : ""}" data-t="${t}">${t}</button>`).join("")}</div>
-    <label>Your name (optional)<input id="fbname" value="${esc(localStorage.getItem("pp_fbname") || "")}" placeholder="Name"></label>
-    <label>Comment<textarea id="fbtext" placeholder="What did you notice?"></textarea></label>
-    <div class="fbrow"><button class="btn" id="fbsave">Save comment</button></div>
-    <h4>Saved (${list.length})</h4><div class="fblist">${list.length ? list.map((x, i) => `<div class="fbi"><b>${esc(x.type)}</b> · ${esc(x.screen)}<br>${esc(x.text)}<small>${esc(x.name || "")} ${esc(x.when)}</small></div>`).join("") : `<div class="small muted">Nothing saved yet.</div>`}</div>
-    <div class="fbrow"><button class="btn sec" id="fbcopy">Copy all</button><button class="btn sec" id="fbdl">Download</button><button class="btn sec" id="fbmail">Email</button><button class="btn sec" id="fbclr">Clear</button></div></div>`;
-  dlg.hidden = false;
-  let type = "Idea";
-  dlg.querySelectorAll("#fbtype .chip").forEach(b => b.onclick = () => { type = b.dataset.t; dlg.querySelectorAll("#fbtype .chip").forEach(x => x.classList.toggle("on", x === b)); });
-  $("fbx").onclick = () => { dlg.hidden = true; };
-  dlg.onclick = e => { if (e.target === dlg) dlg.hidden = true; };
-  $("fbsave").onclick = () => { const text = $("fbtext").value.trim(); if (!text) return; localStorage.setItem("pp_fbname", $("fbname").value); const l = fbList(); l.push({ type, screen: $("fbscreen").value, text, name: $("fbname").value, when: new Date().toLocaleString() }); localStorage.setItem(FBK, JSON.stringify(l)); openFeedback(); };
-  const all = () => fbList().map((x, i) => `${i + 1}. [${x.type}] ${x.screen}: ${x.text}${x.name ? " (" + x.name + ")" : ""}`).join("\n") || "No feedback saved.";
-  $("fbcopy").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(all()) : Promise.reject()).then(() => { $("fbcopy").textContent = "Copied"; }).catch(() => { $("fbtext").value = all(); }); };
-  $("fbdl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([all()], { type: "text/plain" })); a.download = "patroller-app-feedback.txt"; a.click(); };
-  $("fbmail").onclick = () => { location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("Patroller app feedback")}&body=${encodeURIComponent(all())}`; };
-  $("fbclr").onclick = () => { localStorage.removeItem(FBK); openFeedback(); };
-}
 /* ---------------- boot ---------------- */
 function detectReal() {
   const q = new URLSearchParams(location.search), forced = q.get("demo") === "1";

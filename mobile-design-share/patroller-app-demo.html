@@ -85,15 +85,6 @@ body.real .bar, body.real #nav, body.real #notes { display: none; } body.real .s
 body.real .phone { width: 100vw; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
 body.real .phone .cam, body.real .phone .sb, body.real .phone .gest { display: none; }
 body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { padding-bottom: env(safe-area-inset-bottom); }
-#fb { position: fixed; inset: 0; background: rgba(8,20,30,.55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px;
-  --font: var(--shell); --grey: #CFD3D5; --r-chip: 999px; --r-c: 12px; --r-btn: 12px; --tap: 44px; --field: #fff; --card: #f7f8f9; --navy-t: var(--navy); --neutral-soft: #eef0f1; }
-.fbcard { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; padding: 18px; }
-.fbhd { display: flex; align-items: center; justify-content: space-between; } .fbhd h3 { margin: 0; font: 700 18px var(--shell); color: var(--navy); }
-.fbcard label { display: block; font: 600 12px var(--shell); color: var(--ink-2); margin: 10px 0 4px; }
-.fbcard input, .fbcard textarea { width: 100%; border: 1.5px solid #CFD3D5; border-radius: 10px; padding: 9px 12px; font: 500 14px var(--shell); } .fbcard textarea { min-height: 84px; resize: vertical; }
-.fbcard h4 { margin: 14px 0 6px; font: 700 12px var(--shell); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
-.fbrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } .fbrow .btn { min-height: 40px; padding: 0 14px; flex: 1; }
-.fblist { max-height: 160px; overflow: auto; } .fbi { border: 1px solid #e0e4e6; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; } .fbi small { display: block; color: var(--ink-3); }
 
 /* =====================================================================
    PHONE: structure shared by Android and iPhone/iPad. Every pane has a top overlay, a scrolling view and a bottom overlay.
@@ -356,7 +347,7 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ios .card, .ios .panel, .ios .tile, .ios .pcard, .ios .group { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
 .ios .seg { background: rgba(120,120,128,.16); border-radius: 999px; padding: 3px; } .ios .seg button { border-radius: 999px; } .ios .seg button.on { background: var(--segon, #fff); color: var(--navy-t); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-weight: 700; }
 .ios .opt { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.05); } .ios .opt.on { box-shadow: inset 0 0 0 2px var(--navy); }
-.ios .sheet { margin: 0 8px 8px; width: auto; border-radius: 40px; background: var(--sheetg); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid var(--glass-line); box-shadow: var(--sh-2); padding: 12px 18px 20px; } .tablet.ios .sheet { width: 560px; }
+.ios .sheet { margin: 0 auto 8px; width: calc(100% - 16px); border-radius: 40px; background: var(--sheetg); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid var(--glass-line); box-shadow: var(--sh-2); padding: 12px 18px 20px; } .tablet.ios .sheet { width: 560px; }
 .ios .dlg { background: var(--sheetg); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid var(--glass-line); border-radius: 36px; text-align: center; }
 .ios .dlg h3 { font-size: 18px; justify-content: center; } .ios .dlg .note, .ios .dlg .fld { text-align: left; } .ios .dlg .acts { flex-direction: column-reverse; } .ios .dlg .acts .btn { width: 100%; }
 .ios .toast { border-radius: 999px; padding: 12px 18px; background: rgba(30,38,42,.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); } .ios .toast button { text-decoration: none; }
@@ -448,16 +439,43 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ncard .nm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; } .ncard .nm .src { margin: 0; }
 
 /* ---------- Check tab: camera placeholder, keep-scanning row, scan result sheet ---------- */
-.cam-ph { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 20px 16px 16px; border-radius: var(--r-card); background: var(--card); margin-bottom: 10px; }
+.cam-ph { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0; margin-bottom: 12px; }
 .cam-ph .ci { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--navy-soft); color: var(--navy-t); margin-bottom: 6px; } .cam-ph .ci svg { width: 28px; height: 28px; }
-.cam-ph b { font: 700 17px/22px var(--font); } .cam-ph .btn { width: 100%; margin-top: 12px; }
-.kprow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 2px; }
+.cam-ph b { font: 700 17px/22px var(--font); } .cam-ph .btn { width: 100%; margin-top: 0; min-height: 72px; font-size: 18px; }
 .sres-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
 .sres .verdict { margin: 8px 0 10px; padding: 12px 14px; } .sres .verdict svg { width: 28px; height: 28px; } .sres .verdict b { font-size: 17px; line-height: 22px; }
 .android .sres .verdict, .ios .sres .verdict { border-radius: 22px; }
 .sres .panel { margin-bottom: 10px; }
 .sres-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
-.cam-v.sm { height: 200px; } .cam-v.sm .ret { inset: 38px 36px 62px; }
+.chkrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; margin-top: 4px; border: 1.5px solid var(--grey); border-radius: var(--r-c); background: var(--field); font: 500 15px var(--shell); color: var(--ink); text-align: left; }
+.chkrow .bx { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--grey); display: flex; align-items: center; justify-content: center; }
+.chkrow.on { border-color: var(--green-2); } .chkrow.on .bx { background: var(--green-2); border-color: var(--green-2); color: #fff; }
+
+/* Readability and touch size for outdoor use: text 12 px or more, tap targets 44 px or more */
+.small { font-size: 13px; line-height: 18px; }
+.pill { height: 26px; font-size: 13px; }
+.sec-h, .grp-h { font-size: 13px; }
+.req, .plate small, .tag, .ltag, .src, .photo span, .photo b, .tabbar button, .opt .cd { font-size: 12px; }
+.photo span { line-height: 14px; }
+.tabbar .dot, .ib.bell .bdg { font-size: 11px; }
+.chip, .chip.sm { min-height: 44px; }
+.chip.sm { font-size: 14px; }
+.seg button { min-height: 44px; font-size: 14px; }
+.sitechip { min-height: 44px; }
+.link { min-height: 44px; display: inline-flex; align-items: center; }
+.photo button { overflow: visible; } .photo button::after { content: ""; position: absolute; inset: -8px; }
+.ph-grid.s4 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ph-grid.s4 .photo span { font-size: 12px; line-height: 14px; left: 6px; }
+.ph-grid.s4 .photo.add { font-size: 12px; }
+.ph-grid.s4 .photo button { width: 28px; height: 28px; top: 4px; right: 4px; } .ph-grid.s4 .photo button svg { width: 14px; height: 14px; }
+small, .fld label em { font-size: 12px; }
+
+/* No sideways scrolling or scrollbars inside the phone: filter rows wrap, and bars are hidden like on a real phone */
+.chips.scrollx { flex-wrap: wrap; overflow: visible; }
+.phone .view, .phone .sheet, .phone .dlg { overflow-x: hidden; }
+.phone * { scrollbar-width: none; -ms-overflow-style: none; }
+.phone *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.chip.sm { min-width: 56px; justify-content: center; }
 
 </style>
 </head>
@@ -470,22 +488,19 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
     <select id="net" aria-label="Network state"><option value="online">Online</option><option value="weak">Weak signal</option><option value="offline">Offline</option></select>
   </label>
   <label>Device
-    <select id="dev" aria-label="Device"><option value="android">Android phone</option><option value="ios">iPhone</option><option value="tab-android">Android tablet</option><option value="tab-ios">iPad</option></select>
+    <select id="dev" aria-label="Device"><option value="ios">iPhone</option><option value="android">Android phone</option><option value="tab-android">Android tablet</option><option value="tab-ios">iPad</option></select>
   </label>
   <button class="tg" id="navTg" aria-pressed="true">Screens</button>
-  <button class="tg" id="fbBtn">Feedback</button>
   <button class="tg" id="reset">Restart</button>
 </header>
 <main class="stage" id="stage">
   <nav id="nav" aria-label="Screens"></nav>
   <section class="pw"><div id="phone" class="phone android" aria-live="polite"></div></section>
 </main>
-<div id="fb" hidden></div>
 <script>
 /* Patroller app: design proposal v2. Core: helpers, icons, sample data, clock, state. Sample data only; nothing leaves the browser. */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const FEEDBACK_EMAIL = ""; /* set an address here to make "Send feedback" open a ready email */
 
 const IC = {
   home: "M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z", list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
@@ -571,19 +586,20 @@ const CAMERA_CARS = [["ABC123", 96], ["PAID88", 98], ["GRACE1", 94], ["TOW555", 
 const CAR_COLOURS = { ABC123: "#27405a", PAID88: "#aeb7bd", GRACE1: "#e6e8ea", TOW555: "#1c1f22", CHALK1: "#a33a3a", WM0460: "#3b5f91", VIP777: "#e6e8ea", NEW777: "#6f7d68", LOCK77: "#456b4a", EVCAR1: "#e8eaec", LATE99: "#7a8287", HOTEL9: "#222", OPR404: "#d9dde0", STF204: "#8a9096" };
 const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
 
-const seedTickets = () => [
+/* Demo rows. A new session starts with none of these. ensureDemo() adds them only for the review-list screens that cannot show without one. */
+const demoTickets = () => [
   { id: "PL-100471", kind: "ticket", plate: "KLM482", prov: "BC", veh: "Grey Mazda 3", site: "Burrard Plaza", at: hm("09:12"), day: "Today", type: "Over the time limit", amt: 100, status: "Pending", alerts: [], photos: 3, printed: ["09:14"], sync: "Submitted 09:15", level: "P1", stall: "12", notes: [] },
   { id: "PL-100466", kind: "ticket", plate: "TOW555", prov: "BC", veh: "Black Chevrolet Malibu", site: "Burrard North", at: hm("08:40"), day: "Today", type: "No valid payment", amt: 100, status: "Pending", alerts: ["tow"], photos: 4, printed: ["08:42"], sync: "Submitted 08:43", level: "P2", stall: "", notes: [] },
   { id: "PL-100449", kind: "ticket", plate: "WXY210", prov: "BC", veh: "Blue Subaru Outback", site: "Burrard Plaza", at: hm("09:58"), day: "Today", type: "No valid payment", amt: 100, status: "In review", alerts: [], photos: 3, printed: ["10:00"], sync: "Held for review", level: "P1", stall: "", held: "A parking session covering the issue time was found when this ticket was uploaded. No overdue fees apply until the office decides.", notes: [] },
   { id: "PL-100432", kind: "ticket", plate: "HJR901", prov: "BC", veh: "White Ford Transit", site: "Burrard Plaza", at: hm("15:20"), day: "Yesterday", type: "Blocking or improperly parked", amt: 100, status: "Paid", alerts: [], photos: 3, printed: ["15:22"], sync: "Submitted 15:23", level: "", stall: "", paid: true, notes: [] },
 ];
-const seedChalks = () => [
+const demoChalks = () => [
   { id: "c1", plate: "CHALK1", prov: "BC", veh: "Red Kia Soul", zone: "General", start: hm("08:15"), limit: 120, mine: true },
   { id: "c2", plate: "QRS445", prov: "BC", veh: "Grey Honda Fit", zone: "Short stay", start: hm("10:30"), limit: 20, mine: true },
   { id: "c3", plate: "EVCAR1", prov: "BC", veh: "White Tesla Model 3", zone: "EV", start: hm("08:00"), limit: 180, mine: true },
   { id: "c4", plate: "LMN208", prov: "BC", veh: "Black Toyota RAV4", zone: "General", start: hm("09:05"), limit: 120, mine: false, by: "J. Singh" },
 ];
-const seedRecords = () => [
+const demoRecords = () => [
   { id: "T-2041", kind: "tow", plate: "RSV900", prov: "BC", veh: "Grey Mazda CX-5", site: "Burrard Plaza", status: "Towed", at: hm("09:20"), company: "Metro Towing", slip: "55120", log: [["Requested", "09:05"], ["Towed", "09:20"]] },
   { id: "B-0417", kind: "lock", plate: "LCK404", prov: "BC", veh: "Blue Honda Fit", site: "Burrard North", status: "Lock fitted", at: hm("08:50"), serial: "WL-7781", log: [["Lock fitted", "08:50"]] },
 ];
@@ -594,16 +610,18 @@ const seedQueue = () => [
   { id: "PL-100451", what: "Ticket", state: "Needs attention", note: "This site was put on hold at 10:05, so the office has to decide. You do not need to do anything." },
 ];
 
+const ensureDemo = () => { if (!S.tickets.some(t => t.kind === "ticket")) S.tickets.push(...demoTickets()); if (!S.chalks.length) S.chalks = demoChalks(); if (!S.records.length) S.records = demoRecords(); };
+
 /* ---------------- state ---------------- */
 let S;
 const init = () => ({
-  boot: "splash", screen: "check", tab: "check", stack: [], net: "online", dev: "android", notes: true, user: null,
+  boot: "splash", screen: "check", tab: "check", stack: [], net: "online", dev: "ios", notes: true, user: null,
   perms: { loc: null, cam: null, bt: null, notif: null, mic: null }, permAsk: null, permsDone: false, bio: false, bioAsked: false,
   theme: "light", fs: 1, hc: false, err: {}, showPw: false, u: "a.morgan", p: "demo",
   site: null, siteSheetShown: false, plate: "", prov: "BC", recent: ["ABC123", "TOW555"], useTyped: false, typed: "",
   form: null, sheet: null, dlg: null, toast: null, cam: null, undo: null,
-  tickets: seedTickets(), chalks: seedChalks(), records: seedRecords(), queue: [], seq: 100482, numsLeft: 187,
-  keep: false, viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "", zoneBack: "",
+  tickets: [], chalks: [], records: [], queue: [], seq: 100482, numsLeft: 187,
+  viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "", zoneBack: "",
   seg: "Tickets", filter: "All", q: "", detail: null, rec: null, tw: { photos: [] },
   last: null, issue: { stage: "print" }, lastLevel: "", lastCompany: "", cs: { zone: "", photo: false },
   printer: { name: "BT-2041", state: "Connected", batt: 82, dark: "Normal", width: "58 mm" },
@@ -652,13 +670,14 @@ const DNT_REASONS = ["The vehicle is no longer covered", "Serious safety issue",
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const towSummary = t => { const o = (t.src || []).some(x => x.t === "office"), rl = (t.src || []).some(x => x.t === "rule"); return o && rl ? "2 alerts: office flag and site rule" : o ? "Flagged by the site operator" : `${t.count} of ${t.need} outstanding · ${t.rule}`; };
 const flaggedAtSite = () => !S.site ? [] : Object.keys(DB).filter(k => DB[k].tow && !openRecord(k) && DB[k].viol.some(x => x.site === S.site.name));
-const scanStatus = plate => { const r = lookup(plate); if (!r.exact) return "No session"; if (listKind(r)) return listKind(r); if ((r.alerts || []).length || r.tow || openRecord(r.key)) return "Flagged"; const s = ses(r); if (s) return s.st === "grace" ? "In grace" : "Valid"; if (openChalk(r.key)) return "Chalked"; return "No session"; };
-const SCAN_ORDER = ["No session", "VIP", "Staff", "Flagged", "Chalked", "In grace", "Valid"];
+const ticketedHere = plate => S.tickets.some(t => t.kind === "ticket" && t.plate === norm(plate) && t.day === "Today" && (!S.site || t.site === S.site.name));
+const scanStatus = plate => { const r = lookup(plate), tk = ticketedHere(plate); if (!r.exact) return tk ? "Ticketed" : "No session"; if (listKind(r)) return listKind(r); if ((r.alerts || []).length || r.tow || openRecord(r.key)) return "Flagged"; if (tk) return "Ticketed"; const s = ses(r); if (s) return s.st === "grace" ? "In grace" : "Valid"; if (openChalk(r.key)) return "Chalked"; return "No session"; };
+const SCAN_ORDER = ["No session", "VIP", "Staff", "Flagged", "Chalked", "Ticketed", "In grace", "Valid"];
 
 /* Review notes per screen. Row text comes from fl-data.js (the feature list), looked up by ID. */
 const GROUPS = [
   ["Start", ["splash", "signin", "perms"]],
-  ["Check tab", ["check", "scan", "walk", "scanres"]],
+  ["Check tab", ["check", "scan", "scanres"]],
   ["Vehicle card", ["card", "cardpaid", "cardtow"]],
   ["Issue a ticket", ["ticket", "review", "issued"]],
   ["Tow and wheel-lock", ["tow", "record"]],
@@ -666,7 +685,7 @@ const GROUPS = [
   ["Profile tab", ["profile", "printer", "permissions"]],
   ["Full-screen states", ["locked", "noloc", "nosites", "expired"]],
 ];
-const NAMES = { splash: "Splash", signin: "Sign in", perms: "Allow what the app needs", check: "Check: camera off, Scan or type", scan: "Scanning one vehicle", walk: "Scanning while walking", scanres: "Scan result: Chalk or Issue ticket", card: "Vehicle card: no payment", cardpaid: "Vehicle card: paid", cardtow: "Vehicle card: tow", ticket: "Ticket (one page)", review: "Review and issue", issued: "Issued, print, next", today: "Today: tickets", chalks: "Today: chalks", waiting: "Today: waiting to upload", detail: "Ticket detail", tow: "Tow or wheel-lock form", record: "Tow or wheel-lock record", profile: "Profile", printer: "Printer", permissions: "Permissions", locked: "App locked", noloc: "Location off", nosites: "No sites assigned", expired: "Session expired" };
+const NAMES = { splash: "Splash", signin: "Sign in", perms: "Allow what the app needs", check: "Check: camera off, Scan or type", scan: "Scanning one vehicle", scanres: "Scan result: Chalk or Issue ticket", card: "Vehicle card: no payment", cardpaid: "Vehicle card: paid", cardtow: "Vehicle card: tow", ticket: "Ticket (one page)", review: "Review and issue", issued: "Issued, print, next", today: "Today: tickets", chalks: "Today: chalks", waiting: "Today: waiting to upload", detail: "Ticket detail", tow: "Tow or wheel-lock form", record: "Tow or wheel-lock record", profile: "Profile", printer: "Printer", permissions: "Permissions", locked: "App locked", noloc: "Location off", nosites: "No sites assigned", expired: "Session expired" };
 
 /* Screens (string templates). Each returns { hdr, body, foot, tabs, dark, noBanner, noStatus } */
 const SCR = {};
@@ -721,27 +740,24 @@ SCR.perms = () => {
 /* ----- check (the work surface) ----- */
 SCR.check = () => {
   if (S.perms.loc === "deny") return stateScr("pinOff", "Location is off", "Location is needed to find your lot and stamp your tickets. Turn it on in Settings. Picking a site and issuing stay blocked until it is on.", `<button class="btn block" data-act="opensettings" data-v="loc">Open Settings</button>`, 0, 1);
-  const c = curCar(), camOff = S.perms.cam === "deny", f = S.form, due = dueN(), w = qn(), fl = flaggedAtSite(), on = S.scanOn && !camOff, walking = on && S.keep;
+  const c = curCar(), camOff = S.perms.cam === "deny", f = S.form, due = dueN(), w = qn(), fl = flaggedAtSite(), on = S.scanOn && !camOff;
   const view = camOff ? `<div class="cam-v off"><div class="cam-off">${ic("camera", 30)}<b>Camera is off</b><span>Type the plate below, or turn the camera on.</span><button class="chip sm" data-act="opensettings" data-v="cam">Open Settings</button></div></div>`
-    : on ? `<div class="cam-v${walking ? " sm" : ""}" id="viewfinder">${sceneSVG(c[0], CAR_COLOURS[c[0]])}<div class="ret"></div><div class="lbl">${pill("dark", S.keep ? "Walking scan" : "Looking for a plate", "scan")}</div><button class="shut wide" data-act="scantoggle">${ic("x", 22)} Stop</button></div>`
-    : `<div class="cam-ph"><span class="ci">${ic("camera", 48)}</span><button class="btn" data-act="scantoggle">${ic("scan", 22)} Scan plate</button></div>`;
-  const keep = camOff ? "" : `<div class="kprow"><button class="chip sm${S.keep ? " on" : ""}" data-tog="keep" role="switch" aria-checked="${!!S.keep}">${ic("list", 14)} Keep scanning as I walk</button><span class="small muted">${S.keep ? "Reads every plate you pass." : "Stops after one plate."}</span></div>`;
+    : on ? `<div class="cam-v" id="viewfinder">${sceneSVG(c[0], CAR_COLOURS[c[0]])}<div class="ret"></div><div class="lbl">${pill("dark", "Looking for a plate", "scan")}</div><button class="shut wide" data-act="scantoggle">${ic("x", 22)} Stop</button></div>`
+    : `<div class="cam-ph"><button class="btn" data-act="scantoggle">${ic("scan", 22)} Scan plate</button></div>`;
   return { tabs: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="pad checkpad">
     ${f ? `<div class="strip amber"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)} · saved ${NOW()}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
-    ${view}${keep}
-    ${walking ? "" : `<div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="or type a plate" maxlength="10" autocapitalize="characters" enterkeyhint="go" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}`}
-    ${!walking && (w || due || fl.length) ? `<div class="strips">${fl.length ? `<button class="strip stop" data-act="towlist">${ic("tow", 18)}<span class="gr"><b>${fl.length} vehicle${fl.length > 1 ? "s" : ""} flagged for tow or wheel-lock</b><small>At ${esc(S.site.name)}. Tap to see which.</small></span>${ic("chevR", 18)}</button>` : ""}${due ? `<button class="strip" data-act="goto" data-v="chalks">${ic("clock", 18)}<span class="gr"><b>${due} chalk${due > 1 ? "s" : ""} due soon</b></span>${ic("chevR", 18)}</button>` : ""}${w ? `<button class="strip" data-act="goto" data-v="waiting">${ic("sync", 18)}<span class="gr"><b>${w} waiting to upload</b></span>${ic("chevR", 18)}</button>` : ""}</div>` : ""}
+    ${view}
+    <div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="or type a plate" maxlength="10" autocapitalize="characters" enterkeyhint="go" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}
+    ${w || due || fl.length ? `<div class="strips">${fl.length ? `<button class="strip stop" data-act="towlist">${ic("tow", 18)}<span class="gr"><b>${fl.length} vehicle${fl.length > 1 ? "s" : ""} flagged for tow or wheel-lock</b><small>At ${esc(S.site.name)}. Tap to see which.</small></span>${ic("chevR", 18)}</button>` : ""}${due ? `<button class="strip" data-act="goto" data-v="chalks">${ic("clock", 18)}<span class="gr"><b>${due} chalk${due > 1 ? "s" : ""} due soon</b></span>${ic("chevR", 18)}</button>` : ""}${w ? `<button class="strip" data-act="goto" data-v="waiting">${ic("sync", 18)}<span class="gr"><b>${w} waiting to upload</b></span>${ic("chevR", 18)}</button>` : ""}</div>` : ""}
     ${scanList()}</div>` };
 };
 function scanList() {
   const head = n => `<div class="sec-h"><span>This visit</span><span>${n ? n + " plate" + (n > 1 ? "s" : "") : ""}</span></div>`;
   if (!S.scan.length) return head(0) + `<div class="card center muted small">Plates you scan or type show here with their status.</div>`;
   S.scan.forEach(r => { r.status = scanStatus(r.plate); });
-  const rows = S.scan.filter(r => S.scanFilter === "All" || r.status === "No session").sort((a, b) => SCAN_ORDER.indexOf(a.status) - SCAN_ORDER.indexOf(b.status));
-  const pc = s => ({ "No session": "stop", VIP: "vip", Staff: "staff", Flagged: "dark", Chalked: "warn", "In grace": "warn", Valid: "ok" }[s]);
-  return head(S.scan.length) + `<div class="chips" style="margin:2px 0 8px">${["All", "No session"].map(c => `<button class="chip sm${S.scanFilter === c ? " on" : ""}" data-set="scanFilter" data-v="${c}">${c} (${c === "All" ? S.scan.length : S.scan.filter(r => r.status === "No session").length})</button>`).join("")}</div>
-    ${rows.length ? rows.map(r => `<button class="pcard${S.scanHl === r.plate ? " hlrow" : ""}" data-act="scanrow" data-v="${r.plate}"><div class="top2">${plateChip(r.plate, r.prov, 1)}${pill(pc(r.status), r.status)}</div>${r.conf < 80 ? `<div class="sub">${pill("warn", "Low confidence", "edit")} Tap to confirm the plate</div>` : ""}</button>`).join("") : `<div class="card center muted small">Every plate has a session or a chalk.</div>`}
-    <p class="small muted">Plates that lead to no ticket or chalk are cleared when you change lot or end the visit, and after 12 hours.</p>`;
+  const rows = S.scan.sort((a, b) => SCAN_ORDER.indexOf(a.status) - SCAN_ORDER.indexOf(b.status));
+  const pc = s => ({ "No session": "stop", VIP: "vip", Staff: "staff", Flagged: "dark", Chalked: "warn", Ticketed: "neu", "In grace": "warn", Valid: "ok" }[s]);
+  return head(S.scan.length) + `    ${rows.length ? rows.map(r => `<button class="pcard${S.scanHl === r.plate ? " hlrow" : ""}" data-act="scanrow" data-v="${r.plate}"><div class="top2">${plateChip(r.plate, r.prov, 1)}${pill(pc(r.status), r.status)}</div>${r.conf < 80 ? `<div class="sub">${pill("warn", "Low confidence", "edit")} Tap to confirm the plate</div>` : ""}</button>`).join("") : `<div class="card center muted small">Every plate has a session or a chalk.</div>`}`;
 }
 /* the buttons under a verdict: shared by the vehicle card and the scan result sheet */
 function cardActs(r, ctx) {
@@ -837,7 +853,7 @@ SCR.ticket = () => {
   const VINbad = f.vin && /[^A-Z0-9]/.test(f.vin), vinReq = f.noPlate || f.mismatch;
   const typeSel = `<select data-bind="form.type" aria-label="Violation type"><option value="">Select violation type</option>${TYPES.map(x => { const b = f.sessionActive && x.pay; return `<option value="${x.code}"${f.type === x.code ? " selected" : ""}${b ? " disabled" : ""}>${x.code} · ${x.name} · $${x.fee}${b ? " (blocked: valid session)" : ""}</option>`; }).join("")}</select>`;
   const photos = `<div class="fld" id="f-photos"><label><span>Photos</span><em>${f.photos.length} of 2 needed · up to 10</em></label>${e.photos ? `<div class="ferr" role="alert">${ic("alert", 16)}${e.photos}</div>` : ""}
-    <div class="ph-grid s4">${f.photos.map((p, i) => `<div class="photo p${i % 3}">${i === 0 ? "<b>1</b>" : ""}<button data-act="delphoto" data-v="${i}" aria-label="Remove photo">${ic("trash")}</button><span>${esc(p.label)}</span></div>`).join("")}${f.photos.length < 10 ? `<button class="photo add${camOff ? " off" : ""}" data-act="addphoto">${ic("camera")}${f.photos.length === 0 ? "Plate" : f.photos.length === 1 ? "Windscreen" : "Add"}</button>` : ""}</div>
+    <div class="ph-grid s4">${f.photos.map((p, i) => `<div class="photo p${i % 3}">${i === 0 ? "<b>1</b>" : ""}<button data-act="delphoto" data-v="${i}" aria-label="Remove photo">${ic("trash")}</button><span>${esc(p.label)}</span></div>`).join("")}${f.photos.length < 10 ? `<button class="photo add${camOff ? " off" : ""}" data-act="addphoto">${ic("camera")}${f.photos.length === 0 ? "Plate photo" : f.photos.length === 1 ? "Windscreen photo" : "Add"}</button>` : ""}</div>
     ${camOff ? `<div class="small muted" style="margin-top:6px">Camera is off. Turn it on in Settings to take photos.</div>` : ""}</div>`;
   const required = [
     f.dntNeed ? (f.dnt ? `<div class="note n-${(f.dntKind || "VIP").toLowerCase()}" id="f-dnt">${ic("star")}<span><b>${f.dntKind || "VIP"} plate ticket</b><br>Reason: ${esc(f.dnt)}<br><small>Collections and your supervisor are alerted when you issue.</small></span><button class="link" data-act="vipask">Change</button></div>` : fld("Why ticket a " + (f.dntKind || "VIP") + " plate?", sel("form.dnt", f.dnt, DNT_REASONS, "Choose a reason"), { err: e.dnt, id: "f-dnt" })) : "",
@@ -861,7 +877,7 @@ SCR.ticket = () => {
       ${tgl("form.aggr", f.aggr, "Aggressive or threatening parker", "Flags the ticket for collections. Switch on the body cam.")}`)}` : ""}`;
   return { hdr: stepHdr("Ticket"), foot: `<div class="col"><button class="btn${m.length ? " soft" : ""}" data-act="review">Review${m.length ? ` <span class="cnt">${m.length} needed</span>` : ""}</button></div>`, body: `<div class="pad">
     <div class="cardtop tight">${plateChip(f.noPlate ? "NO PLATE" : f.plate, f.prov, 1)}${listTag(f.dntKind)}<span class="small muted gr">${esc(f.site.name)} · ${ic("lock", 13)} plate and place locked</span></div>
-    ${f.dup ? `<div class="note n-warn">${ic("alert")}<span>This plate was ticketed here today (PL-100471). Issue another?</span></div>` : ""}
+    ${f.dup ? `<div class="note n-warn">${ic("alert")}<span>This plate was ticketed here today (${esc(f.dup)}). Issue another?</span></div>` : ""}
     ${f.chalk ? `<div class="note n-info">${ic("clock")}<span>Chalked ${fmt(f.chalk.start)}. The chalk time and photo go on the ticket.</span></div>` : ""}
     ${f.sessionActive ? `<div class="note n-warn">${ic("alert")}<span>This vehicle has a session until ${f.sessionEnd || "14:30"}. Payment types are blocked. Other types need a reason.</span></div>` : ""}
     ${grp("Required", required, { req: 1, right: m.length ? `${m.length} to do` : "All done" })}
@@ -876,13 +892,13 @@ const ticketPaper = f => { const t = typeOf(f) || TYPES[0]; return `<div class="
   <div class="r big"><span>Amount due</span><span>$${t.fee}.00</span></div><div class="r"><span>Pay $${t.early}.00 by</span><span>day 7</span></div><div class="r"><span>After 30 days</span><span>$175.00</span></div><hr>
   <div>Pay online, by phone, email or mail. QR code and payment details print here.</div></div>`; };
 SCR.review = () => {
-  const f = S.form, m = missing(f), typedOK = f.noPlate || norm(S.typedPlate) === norm(f.plate), bad = !f.noPlate && S.typedPlate && norm(S.typedPlate).length >= norm(f.plate).length && !typedOK, busy = S.issuing;
+  const f = S.form, m = missing(f), typedOK = f.noPlate || norm(S.typedPlate) === norm(f.plate), busy = S.issuing;
   return { hdr: stepHdr("Review", { back: "backticket", help: "review" }), foot: `<div class="col"><button class="btn gr${typedOK && !busy ? "" : " dis"}" ${typedOK && !busy ? "" : "disabled"} data-act="submit">${busy ? "Checking payment…" : `${ic("printer", 20)} Issue and print`}</button></div>`, body: `<div class="pad">
     ${S.net === "offline" ? `<div class="note n-warn">${ic("wifiOff")}<span>Offline. The ticket is saved on this phone and sent later. The last payment check cannot run, so the office will review it.</span></div>` : ""}
     ${f.dntNeed && f.dnt ? `<div class="note n-${(f.dntKind || "VIP").toLowerCase()}">${ic("star")}<span><b>${f.dntKind || "VIP"} plate</b>. Reason: ${esc(f.dnt)}.<br><small>When you issue, collections and your supervisor are alerted at once.</small></span></div>` : ""}
     ${ticketPaper(f)}
     <div class="chips" style="margin:12px 0"><button class="chip sm" data-act="backticket">${ic("edit", 14)} Edit ticket</button></div>
-    ${f.noPlate ? "" : fld("Type the plate you see on the vehicle", `<div class="confirm"><input data-bind="typedPlate" value="${esc(S.typedPlate || "")}" placeholder="${esc(f.plate)}" autocapitalize="characters" autocomplete="off" maxlength="10" aria-label="Confirm plate">${typedOK ? `<span class="okmark">${ic("check", 20)}</span>` : ""}</div>`, { err: bad ? "Does not match the plate on this ticket. Check the plate on the vehicle." : "", help: "A last check for a payment runs when you issue." })}
+    ${f.noPlate ? "" : `<button class="chkrow${typedOK ? " on" : ""}" data-act="matchplate" aria-pressed="${typedOK}"><span class="bx">${typedOK ? ic("check", 18) : ""}</span><span>The plate on the vehicle is <b>${esc(f.plate)}</b></span></button>`}
     <p class="small muted">After you issue, the patroller cannot edit the ticket. Use 'Report an error' in Today.</p></div>` };
 };
 /* ----- issued (print, windshield photo, next) ----- */
@@ -896,7 +912,7 @@ SCR.issued = () => {
     <div style="margin:8px 0 14px">${t.tag ? pill(t.tag === "Staff" ? "staff" : "vip", t.tag + " plate", "star") + " " : ""}${off ? pill("info", "Queued: saved on this phone", "sync") : pill("ok", "Submitted", "check")} ${t.unverified ? pill("warn", "Payment not verified") : ""} ${stage === "later" ? pill("warn", "Not printed") : ""}</div>
     ${t.tag ? `<div class="note n-${t.tag.toLowerCase()} left">${ic("bell")}<span><b>${off ? "Collections will be alerted when this sends" : "Collections and your supervisor were alerted"}</b><br><small>${t.tag} plate ticketed. Reason: ${esc(t.dntReason || "")}</small></span></div>` : ""}
     ${off ? `<div class="note n-info left">${ic("wifiOff")}<span>Saved on this phone. It sends by itself when you are back online.${t.unverified ? " The office checks for a payment before any fees apply." : ""}</span></div>` : ""}
-    ${stage === "later" ? `<div class="note n-warn left">${ic("clock")}<span>Not printed yet. Print within 30 minutes (proposed); after that your supervisor is told.</span></div>` : ""}
+    ${stage === "later" ? `<div class="note n-warn left">${ic("clock")}<span>Not printed yet. Print within 30 minutes; after that your supervisor is told.</span></div>` : ""}
     <div class="card left"><div class="stepline">${[["Saved", 1], ["Printed", ["photo", "done"].includes(stage) || stage === "later" && false], ["Windshield photo", stage === "done"]].map(([n, d]) => `<span class="${d ? "d" : ""}">${d ? ic("check", 14) : ""}${n}</span>`).join("")}</div>
       <div class="small muted" style="margin-top:8px">${ic("printer", 14)} ${esc(S.printer.name)} · ${esc(ps)}${S.perms.bt === "deny" ? " · Bluetooth is off" : ""} · <button class="link" data-act="goto" data-v="printer" style="min-height:0;padding:0;font-size:12px">Change</button></div>
       ${stage === "printing" ? wait() : ""}${bad && stage === "print" ? `<div class="note n-warn" style="margin:10px 0 0">${ic("alert")}<span>Printer problem found. You can still save and print later.</span></div>` : ""}</div></div>` };
@@ -911,9 +927,9 @@ SCR.today = () => {
     const f = S.form;
     inner = `${f ? `<div class="strip amber" style="margin-bottom:10px"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
     <div class="search">${ic("search")}<input data-bind="q" value="${esc(S.q)}" placeholder="Plate or ticket number" aria-label="Search"></div>
-    <div class="chips scrollx">${["All", "In review", "Tow / lock", "Paid", "Checked"].map(c => `<button class="chip sm${F === c ? " on" : ""}" data-set="filter" data-v="${c}">${c}</button>`).join("")}</div>
+    <div class="chips scrollx">${["All", "In review", "Checked"].map(c => `<button class="chip sm${F === c ? " on" : ""}" data-set="filter" data-v="${c}">${c}</button>`).join("")}</div>
     ${list.length ? list.map(t => `<button class="pcard${S.hl === t.id ? " hlrow" : ""}" data-act="${t.kind === "record" ? "openrec" : "open"}" data-v="${t.id}"><div class="top2">${plateChip(t.plate, t.prov, 1)}${listTag(t.tag)}${t.kind === "record" ? pill("stop", t.status, t.r.kind === "lock" ? "lock" : "tow") : statusPill(t)}</div>
-      <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("") : `<div class="card center"><b>Nothing here.</b><div class="muted small">Try another filter.</div></div>`}`;
+      <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("") : `<div class="card center"><b>${F === "All" && !q ? "No tickets yet." : "Nothing here."}</b><div class="muted small">${F === "All" && !q ? "Tickets you issue show up here." : "Try another filter."}</div></div>`}`;
   } else if (seg === "Chalks") {
     const mine = S.chalks.filter(c => c.mine).sort((a, b) => chalkLeft(a) - chalkLeft(b)), others = S.chalks.filter(c => !c.mine);
     const pc = st => ({ Active: "ok", "Due soon": "warn", Expired: "stop", Ticketed: "neu", Closed: "neu" }[st]);
@@ -921,13 +937,12 @@ SCR.today = () => {
       ${st === "Closed" || st === "Ticketed" ? "" : `<div class="cnt ${L <= 0 ? "bad" : L < 10 ? "warn" : "good"}">${L > 0 ? L + " min left" : -L + " min over the limit"}</div>`}
       ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px">${L <= 0 ? `<button class="btn sm" data-act="chalkticket" data-v="${c.id}">Issue ticket</button>` : ""}<button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng" data-act="chalkcancel" data-v="${c.id}">Cancel</button>` : ""}</div>` : ""}</div>`; };
     inner = `${mine.length ? mine.map(c => row(c, true)).join("") : `<div class="card center muted">No chalks yet. Use Chalk on the Check tab.</div>`}
-      ${others.length ? `<div class="sec-h"><span>Others at this lot (read only)</span></div>${others.map(c => row(c, false)).join("")}` : ""}
-      <p class="small muted">Open chalks stay open after you sign out. A chalk is never a paid session. You get a reminder 10 minutes before expiry (proposed).</p>`;
+      ${others.length ? `<div class="sec-h"><span>Others at this lot (read only)</span></div>${others.map(c => row(c, false)).join("")}` : ""}`;
   } else {
     const off = S.net === "offline", items = S.queue, pc = s => ({ Queued: "info", Sending: "info", Submitted: "ok", "Failed (will retry)": "warn", "Needs attention": "stop", "Held for review": "info" }[s]);
     inner = `<div class="tiles"><div class="tile"><b>${w}</b><span>Waiting</span></div><div class="tile"><b>${items.filter(i => i.state === "Needs attention").length}</b><span>Need attention</span></div><div class="tile"><b>${items.filter(i => i.state === "Submitted").length}</b><span>Sent</span></div></div>
     ${items.length ? `<div class="card list tight">${items.map(i => `<div class="qi"><div class="gr"><b>${i.what} · ${i.id}</b><div class="small muted">${i.note}</div></div>${pill(pc(i.state), i.state)}</div>`).join("")}</div>` : `<div class="card center"><b>Nothing waiting.</b><div class="muted small">Everything has been sent.</div></div>`}
-    <button class="btn block${off || !w ? " dis" : ""}" ${off || !w ? "disabled" : ""} data-act="syncnow">${ic("sync", 20)} Sync now</button>${off ? `<div class="small muted center" style="margin-top:6px">You are offline. Items send by themselves when you are back online.</div>` : `<div class="small muted center" style="margin-top:6px">Sends by itself every 10 minutes (proposed).</div>`}`;
+    <button class="btn block${off || !w ? " dis" : ""}" ${off || !w ? "disabled" : ""} data-act="syncnow">${ic("sync", 20)} Sync now</button>${off ? `<div class="small muted center" style="margin-top:6px">You are offline. Items send by themselves when you are back online.</div>` : `<div class="small muted center" style="margin-top:6px">Sends by itself every 10 minutes.</div>`}`;
   }
   return { tabs: 1, hdr: `<div class="hd tabhd"><h2 class="lg">Today</h2></div>`, body: `<div class="pad"><div class="seg three">${[["Tickets", ""], ["Chalks", open.length || ""], ["Waiting", w || ""]].map(([n, c]) => `<button class="${seg === n ? "on" : ""}" data-set="seg" data-v="${n}">${n}${c ? ` <i>${c}</i>` : ""}</button>`).join("")}</div>${inner}</div>` };
 };
@@ -943,7 +958,7 @@ SCR.detail = () => {
     <div class="card"><h3>Print log</h3>${(t.printed || []).length ? t.printed.map((p, i) => `<div class="small">${i ? "Reprint" : "Printed"} · ${p}</div>`).join("") : `<div class="small muted">Not printed yet.</div>`}</div>
     <div class="card"><h3>Notes</h3>${(t.notes || []).length ? t.notes.map(n => `<div class="li"><div class="small muted">${n.by} · ${n.at}</div>${esc(n.text)}</div>`).join("") : `<div class="small muted">None yet. New notes can be added; earlier ones cannot be edited.</div>`}</div>
     <div class="g2"><button class="btn sec" data-act="reprint">${ic("printer", 20)} Reprint</button><button class="btn sec" data-act="addph">${ic("camera", 20)} Add photo</button><button class="btn sec" data-act="addnote">${ic("edit", 20)} Add note</button><button class="btn dng" data-act="report">${ic("flag", 20)} Report error</button></div>
-    <p class="small muted" style="margin-top:8px">Photos can be added for 24 hours after issue (proposed).</p>`
+    <p class="small muted" style="margin-top:8px">Photos can be added for 24 hours after issue.</p>`
       : `<div class="card"><p class="muted small">Looked up ${fmt(t.at)}. No ticket was issued.</p><button class="btn block" data-act="recheck" data-v="${t.plate}">Check again</button></div>`}</div>` };
 };
 SCR.record = () => {
@@ -969,12 +984,11 @@ SCR.tow = () => {
 const row = (icn, t, sub, right, act, v) => `<${act ? "button" : "div"} class="lrow" ${act ? `data-act="${act}" data-v="${v || ""}"` : ""}><span class="ico">${ic(icn, 20)}</span><span class="gr"><b>${t}</b>${sub ? `<small class="muted">${sub}</small>` : ""}</span>${right || ""}${act ? ic("chevR", 18) : ""}</${act ? "button" : "div"}>`;
 SCR.profile = () => ({ tabs: 1, hdr: `<div class="hd tabhd"><h2 class="lg">Profile</h2></div>`, body: `<div class="pad">
   <div class="card" style="display:flex;gap:12px;align-items:center"><div class="avatar">AM</div><div><b style="font-size:16px">Alex Morgan</b><div class="small muted">Patroller · a.morgan · Vancouver downtown</div></div></div>
-  <div class="group">${row("printer", "Printer", `${S.printer.name} · ${S.printer.state}`, "", "goto", "printer")}${row("shield", "Permissions", "Location, camera, Bluetooth and more", "", "goto", "permissions")}${row("sync", "Waiting to upload", `${qn()} item${qn() === 1 ? "" : "s"}`, "", "goto", "waiting")}${row("bell", "Notification settings", "Push for tow flags, chalks and replies", "", "goto", "notifsettings")}${row("users", "My team", "Crew leader view (proposed)", "", "goto", "x_team")}${row("globe", "Language", S.lang || "English", "", "xlang")}</div>
-  <div class="sec-h"><span>Display</span></div><div class="card"><div class="small muted" style="margin-bottom:6px">Appearance</div><div class="seg">${[["Light", "light"], ["Dark", "dark"], ["System", "system"]].map(([n, v]) => `<button class="${S.theme === v ? "on" : ""}" data-act="theme" data-v="${v}">${n}</button>`).join("")}</div>
-  <div class="small muted" style="margin-bottom:6px">Text size</div><div class="seg">${[["Small", .9], ["Normal", 1], ["Large", 1.15]].map(([n, v]) => `<button class="${S.fs === v ? "on" : ""}" data-act="fs" data-v="${v}">${n}</button>`).join("")}</div>${tgl("hc", S.hc, "High contrast", "For direct sunlight")}</div>
-  <div class="sec-h"><span>Security</span></div><div class="card">${tgl("bio", S.bio, "Fingerprint or face unlock", "Used to unlock the app")}<button class="btn sec block" data-act="lockapp">${ic("lock", 20)} Lock now</button><p class="small muted" style="margin:8px 0 0">The app locks after 30 minutes without use (proposed). Your draft and unsent tickets are kept.</p></div>
-  <div class="group">${row("info", "Version", "0.2 (design draft) · data as of " + NOW(), "")}${row("sync", "Sync every", "10 minutes · set by admin", "")}</div>
-  <button class="btn dng block" data-act="signout">Sign out</button></div>` });
+  <div class="group">${row("printer", "Printer", `${S.printer.name} · ${S.printer.state}`, "", "goto", "printer")}${row("shield", "Permissions", "", "", "goto", "permissions")}${row("bell", "Notifications", "", "", "goto", "notifsettings")}${row("globe", "Language", S.lang || "English", "", "xlang")}</div>
+  <div class="card"><div class="small muted" style="margin-bottom:6px">Appearance</div><div class="seg">${[["Light", "light"], ["Dark", "dark"], ["System", "system"]].map(([n, v]) => `<button class="${S.theme === v ? "on" : ""}" data-act="theme" data-v="${v}">${n}</button>`).join("")}</div>
+  <div class="small muted" style="margin-bottom:6px">Text size</div><div class="seg">${[["Small", .9], ["Normal", 1], ["Large", 1.15]].map(([n, v]) => `<button class="${S.fs === v ? "on" : ""}" data-act="fs" data-v="${v}">${n}</button>`).join("")}</div>${tgl("hc", S.hc, "High contrast", "For direct sunlight")}${tgl("bio", S.bio, "Fingerprint or face unlock", "")}</div>
+  <button class="btn dng block" data-act="signout">Sign out</button>
+  <p class="small muted center" style="margin:6px 0 0">Version 0.2 · synced ${NOW()}</p></div>` });
 SCR.printer = () => {
   const bad = ["Out of paper", "Cover open", "Not connected"].includes(S.printer.state), P = S.printer;
   return { hdr: hd("Printer"), body: `<div class="pad"><div class="card"><h3>${ic("printer")} ${esc(P.name)} ${pill(bad ? "stop" : P.state === "Low battery" ? "warn" : "ok", P.state)}</h3><div class="small muted">Battery ${P.state === "Low battery" ? "9%" : P.batt + "%"} · ${P.state === "Out of paper" ? "no paper" : "paper OK"} · remembered by this phone. Printer problems never block a ticket.</div>
@@ -988,7 +1002,7 @@ SCR.permissions = () => ({ hdr: hd("Permissions"), body: `<div class="pad"><p cl
 /* ----- full-screen states ----- */
 function stateScr(icn, title, text, btns, noBanner, tabs) { return { tabs: tabs ? 1 : 0, noBanner: noBanner ? 1 : 0, body: `<div class="full"><div class="big-ic">${ic(icn)}</div><h1>${title}</h1><p>${text}</p>${btns}</div>` }; }
 SCR.nosites = () => stateScr("pin", "No sites assigned", "No sites are assigned to your account. Contact your supervisor.", `<button class="btn dng block" data-act="dosignout">Sign out</button>`, 1);
-SCR.locked = () => ({ noBanner: 1, body: `<div class="full"><div class="big-ic">${ic("lock")}</div><h1>App locked</h1><p>Locked after 30 minutes without use (proposed). Your open ticket and unsent tickets are kept.</p><div style="width:100%;text-align:left">${fld("Password", `<input type="password" data-bind="lockpw" value="${esc(S.lockpw || "")}" placeholder="Password" autocomplete="off" aria-label="Password">`, { err: S.lockErr })}</div><button class="btn block" data-act="unlock">Unlock</button>${S.bio ? `<button class="link" data-act="bioUnlock">${ic("fingerprint", 18)} Use fingerprint or face</button>` : ""}<button class="link" data-act="dosignout">Not you? Sign out</button></div>` });
+SCR.locked = () => ({ noBanner: 1, body: `<div class="full"><div class="big-ic">${ic("lock")}</div><h1>App locked</h1><p>Locked after 30 minutes without use. Your open ticket and unsent tickets are kept.</p><div style="width:100%;text-align:left">${fld("Password", `<input type="password" data-bind="lockpw" value="${esc(S.lockpw || "")}" placeholder="Password" autocomplete="off" aria-label="Password">`, { err: S.lockErr })}</div><button class="btn block" data-act="unlock">Unlock</button>${S.bio ? `<button class="link" data-act="bioUnlock">${ic("fingerprint", 18)} Use fingerprint or face</button>` : ""}<button class="link" data-act="dosignout">Not you? Sign out</button></div>` });
 SCR.expired = () => stateScr("clock", "Session expired", "Your session has expired. Sign in again. Your draft and unsent tickets are kept and are there again after you sign in.", `<button class="btn block" data-act="relogin">Sign in</button>`, 1);
 
 /* Flows: overlays, render, actions, events, boot. */
@@ -1126,7 +1140,7 @@ function render(keep) {
 }
 function specKey() {
   if (S.boot === "splash") return "splash"; if (S.expired) return "expired"; if (S.locked) return "locked";
-  if (S.screen === "check") return S.perms.loc === "deny" ? "noloc" : S.sheet && S.sheet.k === "scanres" ? "scanres" : S.scanOn ? (S.keep ? "walk" : "scan") : "check";
+  if (S.screen === "check") return S.perms.loc === "deny" ? "noloc" : S.sheet && S.sheet.k === "scanres" ? "scanres" : S.scanOn ? "scan" : "check";
   if (S.screen === "today") return S.seg === "Chalks" ? "chalks" : S.seg === "Waiting" ? "waiting" : "today";
   return S.screen;
 }
@@ -1156,7 +1170,7 @@ function blankForm(plate, prov, chalk) {
   const r = lookup(plate), v = r.veh, s = ses(r), key = norm(plate);
   const f = { plate: key, prov, site: S.site, noPlate: false, mismatch: false, mnote: "", make: v ? v[0] : "", model: v ? v[1] : "", colour: v ? v[2] : "", vin: "", level: S.lastLevel || "", area: "", stall: "", landmark: "",
     type: null, reason: "", dnt: "", dntNeed: !!(r.alerts || []).find(a => a.t === "dnt"), dntKind: listKind(r), comment: "", note: "", aggr: false, photos: [], more: false, chalk: chalk || null,
-    sessionActive: !!(s && s.st === "valid"), sessionEnd: s ? s.end : "", dup: !!S.tickets.find(t => t.kind === "ticket" && t.plate === key && t.day === "Today" && t.site === S.site.name) };
+    sessionActive: !!(s && s.st === "valid"), sessionEnd: s ? s.end : "", dup: (S.tickets.find(t => t.kind === "ticket" && t.plate === key && t.day === "Today" && t.site === S.site.name) || {}).id || "" };
   if (chalk) { f.type = "OT"; f.photos.push({ label: "Chalk photo (attached)", t: fmt(chalk.start) }); }
   else if (!f.sessionActive && !f.dntNeed) f.type = "NP";
   return f;
@@ -1173,6 +1187,7 @@ function lookupPlate(plate, opts = {}) {
   S.plate = p; S.useTyped = false; S.typed = ""; S.err = {}; S.recent = [p, ...S.recent.filter(x => x !== p)].slice(0, 5);
   if (!opts.noCheck && !S.scan.some(r => r.plate === p)) S.scan.push({ plate: p, prov: S.prov, conf: 100, status: scanStatus(p), typed: true });
   if (!opts.noCheck && !S.tickets.some(t => t.kind === "check" && t.plate === p)) { const r = lookup(p); S.tickets.push({ id: "chk-" + p, kind: "check", plate: p, prov: S.prov, veh: vehText(r), site: S.site.name, at: nowMin(), day: "Today", status: "No violation", alerts: (r.alerts || []).some(a => a.t === "dnt") ? ["dnt"] : [], tag: listKind(r) }); }
+  if (opts.sheet) { openScanRes(p); return render(); }
   S.loadingCard = S.net !== "offline"; S.stack = [S.screen === "card" ? S.tab : S.screen]; S.screen = "card"; S.sheet = null; render();
   if (S.loadingCard) setTimeout(() => { S.loadingCard = false; if (S.screen === "card") render(true); }, 450);
 }
@@ -1238,14 +1253,15 @@ const A = {
   /* check */
   provsheet() { S.sheet = { k: "prov" }; render(true); }, setprov(el) { S.prov = el.dataset.v; S.sheet = null; render(true); },
   zonepick() { S.zoneBack = S.sheet && S.sheet.k === "scanres" ? S.sheet.plate : ""; S.sheet = { k: "zone" }; render(true); }, setzone(el) { S.zone = el.dataset.v; S.sheet = S.zoneBack ? { k: "scanres", plate: S.zoneBack } : null; S.zoneBack = ""; render(true); },
-  go() { const p = norm(S.typed); if (!p) { S.err = { typed: "Enter a plate number." }; return render(true); } if (/[^A-Z0-9]/.test(p)) { S.err = { typed: "Plate can only contain letters, numbers and hyphens." }; return render(true); } lookupPlate(p); },
+  go() { const p = norm(S.typed); if (!p) { S.err = { typed: "Enter a plate number." }; return render(true); } if (/[^A-Z0-9]/.test(p)) { S.err = { typed: "Plate can only contain letters, numbers and hyphens." }; return render(true); } lookupPlate(p, { sheet: true }); },
   "plate-chip"(el) { lookupPlate(el.dataset.v); }, demoplate(el) { if (!S.user) return; if (!S.site) S.site = SITES[0]; S.screen = TABROOTS[S.screen] ? S.screen : "check"; S.tab = S.tab || "check"; lookupPlate(el.dataset.v); },
   dochalk(plate) { if (needSite()) return; const c = makeChalk(plate, S.zone); if (!c) return; render(true); const id = c.id; S.toast = { msg: `Chalked ${plate} · expires ${fmt(c.start + c.limit)}`, undo: "chalk" }; S.undoId = id; clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(true); }, 4200); render(true); },
   confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.status = scanStatus(p); S.scanHl = p; } openScanRes(p); render(true); } else lookupPlate(p); },
   scantoggle() { if (S.scanOn) { stopScan(); return render(true); } if (needSite()) return; if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } startScan(); render(true); },
   scanrow(el) { const r = S.scan.find(x => x.plate === el.dataset.v); S.scanSel = el.dataset.v; stopScan(); if (r.conf < 80) { S.fixplate = r.plate; S.sheet = { k: "confirmplate", conf: r.conf, then: "scan" }; return render(true); } openScanRes(r.plate); render(true); },
   scannext() { S.sheet = null; S.plate = ""; if (S.perms.cam !== "deny") startScan(); render(true); },
-  chalkhere() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; A.dochalk(p); if (S.keep && S.perms.cam !== "deny" && S.screen === "check") { startScan(); render(true); } },
+  chalkhere() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; A.dochalk(p); },
+  matchplate() { const f = S.form; S.typedPlate = norm(S.typedPlate) === norm(f.plate) ? "" : f.plate; render(true); },
   scanfull() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; lookupPlate(p, { noCheck: true }); },
   "use-similar"(el) { S.plate = el.dataset.v; render(); }, "use-typed"() { S.useTyped = true; render(); },
   nextveh() { stopScan(); S.plate = ""; S.form = S.form && S.screen === "card" ? S.form : null; S.tab = "check"; S.screen = "check"; S.stack = []; S.sheet = null; render(); },
@@ -1321,7 +1337,6 @@ const A = {
   clock(el) { CLOCK_OFF += +el.dataset.v; render(true); },
   locoff() { S.perms.loc = S.perms.loc === "deny" ? "allow" : "deny"; render(true); }, camoff() { S.perms.cam = S.perms.cam === "deny" ? "allow" : "deny"; render(true); },
   officerelease() { const r = S.records.find(x => x.status !== "Released"); if (!r) return toast("No open record to release"); r.status = "Released"; r.log.push(["Released", NOW()]); render(true); toast(r.id + " released by the office"); },
-  fbopen() { openFeedback(); },
 };
 function scanTick() {
   if (!S.scanOn || S.sheet || S.dlg || S.cam || S.screen !== "check") return;
@@ -1329,12 +1344,10 @@ function scanTick() {
   let row = S.scan.find(r => r.plate === c[0]);
   if (!row) { row = { plate: c[0], prov: S.prov, conf: c[1], status: scanStatus(c[0]) }; S.scan.push(row); }
   S.scanHl = c[0];
-  if (!S.keep) { /* one vehicle: the camera closes on the first read and the result opens */
-    stopScan(); S.scanSel = c[0];
-    if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
-    return render(true);
-  }
-  if (!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(true);
+  /* one vehicle: the camera closes on the first read and the result opens */
+  stopScan(); S.scanSel = c[0];
+  if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
+  render(true);
 }
 function openCam(purpose) { if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } S.cam = { purpose }; render(true); }
 /* ---------------- jump (screen list in the review panel) ---------------- */
@@ -1347,17 +1360,17 @@ function jump(k) {
   if (k === "locked") { S.locked = true; return render(); } if (k === "expired") { S.expired = true; return render(); }
   if (k === "noloc") { S.perms.loc = "deny"; S.tab = "check"; S.screen = "check"; return render(); }
   if (k === "nosites") { S.screen = "nosites"; return render(); }
-  if (k === "check") { S.tab = "check"; S.screen = "check"; S.keep = false; return render(); }
-  if (k === "scan" || k === "walk") { S.tab = "check"; S.screen = "check"; S.keep = k === "walk"; if (k === "walk" && !S.scan.length) { S.scan = CAMERA_CARS.slice(0, 3).map(x => ({ plate: x[0], prov: S.prov, conf: x[1], status: scanStatus(x[0]) })); S.viewI = 3; } startScan(); return render(); }
-  if (k === "scanres") { S.tab = "check"; S.screen = "check"; S.keep = false; if (!S.scan.some(r => r.plate === "ABC123")) S.scan.push({ plate: "ABC123", prov: "BC", conf: 96, status: scanStatus("ABC123") }); openScanRes("ABC123"); return render(); }
+  if (k === "check") { S.tab = "check"; S.screen = "check"; return render(); }
+  if (k === "scan") { S.tab = "check"; S.screen = "check"; startScan(); return render(); }
+  if (k === "scanres") { S.tab = "check"; S.screen = "check"; if (!S.scan.some(r => r.plate === "ABC123")) S.scan.push({ plate: "ABC123", prov: "BC", conf: 96, status: scanStatus("ABC123") }); openScanRes("ABC123"); return render(); }
   if (k === "today" || k === "chalks" || k === "waiting") { S.tab = "today"; S.screen = "today"; S.seg = k === "chalks" ? "Chalks" : k === "waiting" ? "Waiting" : "Tickets"; if (k === "waiting" && !S.queue.length) S.queue = seedQueue(); return render(); }
   if (k === "profile") { S.tab = "profile"; S.screen = "profile"; return render(); }
   if (k === "card" || k === "cardtow" || k === "cardpaid") { S.tab = "check"; S.plate = k === "cardtow" ? "TOW555" : k === "cardpaid" ? "PAID88" : "ABC123"; S.stack = ["check"]; S.screen = "card"; return render(); }
   if (k === "ticket" || k === "review") { S.tab = "check"; S.plate = "ABC123"; S.form = blankForm("ABC123", "BC"); S.form.photos = [shot(PHOTO_LABELS[0]), shot(PHOTO_LABELS[1])]; S.stack = ["card"]; S.screen = k; S.typedPlate = ""; return render(); }
   if (k === "issued") { S.tab = "check"; S.plate = "ABC123"; S.form = blankForm("ABC123", "BC"); S.form.photos = [shot("Plate close-up"), shot("Windscreen")]; finish(false); return; }
-  if (k === "detail") { S.tab = "today"; S.detail = S.tickets[0].id; S.stack = ["today"]; S.screen = "detail"; return render(); }
+  if (k === "detail") { ensureDemo(); S.tab = "today"; S.detail = S.tickets.find(t => t.kind === "ticket").id; S.stack = ["today"]; S.screen = "detail"; return render(); }
   if (k === "tow") { S.tab = "check"; S.plate = "TOW555"; S.stack = ["card"]; return A.tow(); }
-  if (k === "record") { S.tab = "today"; S.rec = S.records[0].id; S.stack = ["today"]; S.screen = "record"; return render(); }
+  if (k === "record") { ensureDemo(); S.tab = "today"; S.rec = S.records[0].id; S.stack = ["today"]; S.screen = "record"; return render(); }
   if (k === "printer" || k === "permissions") { S.tab = "profile"; S.stack = ["profile"]; S.screen = k; return render(); }
 }
 /* ---------------- events ---------------- */
@@ -1384,34 +1397,7 @@ $("net").onchange = e => { const was = S.net; S.net = e.target.value; render(tru
 $("dev").onchange = e => { S.dev = e.target.value; render(); };
 $("navTg").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); $("stage").classList.toggle("nonav", !on); fit(); };
 $("reset").onclick = () => { reinit(); S.screen = "signin"; render(); };
-$("fbBtn").onclick = () => openFeedback(); if ($("fbFab")) $("fbFab").onclick = () => openFeedback();
 window.addEventListener("resize", () => { detectReal(); fit(); });
-/* ---------------- feedback (kept in this browser; nothing is sent anywhere) ---------------- */
-const FBK = "pp_feedback_v2";
-const fbList = () => { try { return JSON.parse(localStorage.getItem(FBK) || "[]"); } catch (e) { return []; } };
-function openFeedback() {
-  const dlg = $("fb"), list = fbList(), key = specKey();
-  dlg.innerHTML = `<div class="fbcard"><div class="fbhd"><h3>Feedback</h3><button class="ib" id="fbx" aria-label="Close">${ic("x", 22)}</button></div>
-    <p class="small muted">Tell us what works and what does not. Comments are kept in this browser. Use Copy or Email to send them to us.</p>
-    <label>Screen<input id="fbscreen" value="${esc(NAMES[key] || key)}"></label>
-    <div class="chips" id="fbtype">${["Idea", "Problem", "Question", "Like"].map((t, i) => `<button class="chip sm${i === 0 ? " on" : ""}" data-t="${t}">${t}</button>`).join("")}</div>
-    <label>Your name (optional)<input id="fbname" value="${esc(localStorage.getItem("pp_fbname") || "")}" placeholder="Name"></label>
-    <label>Comment<textarea id="fbtext" placeholder="What did you notice?"></textarea></label>
-    <div class="fbrow"><button class="btn" id="fbsave">Save comment</button></div>
-    <h4>Saved (${list.length})</h4><div class="fblist">${list.length ? list.map((x, i) => `<div class="fbi"><b>${esc(x.type)}</b> · ${esc(x.screen)}<br>${esc(x.text)}<small>${esc(x.name || "")} ${esc(x.when)}</small></div>`).join("") : `<div class="small muted">Nothing saved yet.</div>`}</div>
-    <div class="fbrow"><button class="btn sec" id="fbcopy">Copy all</button><button class="btn sec" id="fbdl">Download</button><button class="btn sec" id="fbmail">Email</button><button class="btn sec" id="fbclr">Clear</button></div></div>`;
-  dlg.hidden = false;
-  let type = "Idea";
-  dlg.querySelectorAll("#fbtype .chip").forEach(b => b.onclick = () => { type = b.dataset.t; dlg.querySelectorAll("#fbtype .chip").forEach(x => x.classList.toggle("on", x === b)); });
-  $("fbx").onclick = () => { dlg.hidden = true; };
-  dlg.onclick = e => { if (e.target === dlg) dlg.hidden = true; };
-  $("fbsave").onclick = () => { const text = $("fbtext").value.trim(); if (!text) return; localStorage.setItem("pp_fbname", $("fbname").value); const l = fbList(); l.push({ type, screen: $("fbscreen").value, text, name: $("fbname").value, when: new Date().toLocaleString() }); localStorage.setItem(FBK, JSON.stringify(l)); openFeedback(); };
-  const all = () => fbList().map((x, i) => `${i + 1}. [${x.type}] ${x.screen}: ${x.text}${x.name ? " (" + x.name + ")" : ""}`).join("\n") || "No feedback saved.";
-  $("fbcopy").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(all()) : Promise.reject()).then(() => { $("fbcopy").textContent = "Copied"; }).catch(() => { $("fbtext").value = all(); }); };
-  $("fbdl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([all()], { type: "text/plain" })); a.download = "patroller-app-feedback.txt"; a.click(); };
-  $("fbmail").onclick = () => { location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("Patroller app feedback")}&body=${encodeURIComponent(all())}`; };
-  $("fbclr").onclick = () => { localStorage.removeItem(FBK); openFeedback(); };
-}
 /* ---------------- boot ---------------- */
 function detectReal() {
   const q = new URLSearchParams(location.search), forced = q.get("demo") === "1";
@@ -1443,9 +1429,6 @@ function seedNotifs() {
   return [
     { id: "n1", k: "tow", t: "Tow flagged by the site operator", b: "OPR404 at Burrard Plaza. Left here for 5 days. The owner cannot be reached.", at: n - 6, unread: 1, plate: "OPR404", src: "From the office" },
     { id: "n2", k: "rule", t: "Site limit reached", b: "TOW555 now has 3 of 3 unpaid violations at Burrard Plaza. Tow only at this site.", at: n - 52, unread: 1, plate: "TOW555", src: "Site rule" },
-    { id: "n3", k: "lock", t: "Remove the wheel-lock", b: "The office cleared LCK404 at Burrard North. Remove the lock and take a photo. (To be confirmed with Precise.)", at: n - 95, unread: 0, plate: "LCK404" },
-    { id: "n4", k: "chalk", t: "Chalk expires in 10 minutes", b: "CHALK1 · General zone. Tap to open the chalk.", at: n - 130, unread: 0, plate: "CHALK1" },
-    { id: "n5", k: "reply", t: "The office replied to your correction", b: "PL-100451: the plate was corrected to ABC124. No action needed.", at: n - 200, unread: 0, go: "today" },
     { id: "n6", k: "clear", t: "Plate alert cleared", b: "HOTEL9: the hotel confirmed the guest. The tow alert is gone.", at: n - 260, unread: 0, plate: "HOTEL9" },
   ];
 }
@@ -1471,8 +1454,8 @@ SCR.notifsettings = () => {
   return { hdr: hd("Notification settings"), body: `<div class="pad">
     <div class="card" style="display:flex;gap:12px;align-items:center"><span class="nic ${off ? "warn" : "ok"}">${ic("bell", 20)}</span><div class="gr"><b>Push notifications</b><div class="small muted">${off ? "Off for this app in the phone's settings" : "Allowed on this phone"}</div></div>${off ? `<button class="chip sm" data-act="opensettings" data-v="notif">Turn on</button>` : pill("ok", "On")}</div>
     ${grp("Tow and wheel-lock", `${tgl("np.tow", S.np.tow, "Tow flagged by the office", "A plate the site operator or office wants towed")}${tgl("np.rule", S.np.rule, "Site limit reached", "A plate reaches the unpaid limit at your lot")}${tgl("np.lock", S.np.lock, "Wheel-lock removal", "The office cleared a lock you fitted")}`)}
-    ${grp("Chalks and replies", `${tgl("np.chalk", S.np.chalk, "Chalk reminders", "10 minutes before a chalk expires (proposed)")}${tgl("np.reply", S.np.reply, "Office replies", "Answers to corrections you sent")}`)}
-    <p class="small muted">Only your own lots and chalks send a push. A push never shows owner details. Turning one off still lists it in Notifications. (Proposed; to be confirmed with Precise.)</p></div>` };
+    ${grp("Chalks and replies", `${tgl("np.chalk", S.np.chalk, "Chalk reminders", "10 minutes before a chalk expires")}${tgl("np.reply", S.np.reply, "Office replies", "Answers to corrections you sent")}`)}
+    <p class="small muted">Only your own lots and chalks send a push. A push never shows owner details. Turning one off still lists it in Notifications.</p></div>` };
 };
 const PUSH = {
   tow: { k: "tow", t: "Tow flagged: OPR404", b: "Burrard Plaza · from the site operator. Left here for 5 days.", plate: "OPR404", np: "tow", src: "From the office" },
@@ -1540,7 +1523,7 @@ const scanSeed = p => { if (!S.scan.some(r => r.plate === p)) S.scan.push({ plat
 xadd("Scan results", "sr_tow", "Result: tow alert (two sources)", { base: "check", setup() { scanSeed("TOW555"); openScanRes("TOW555"); } });
 xadd("Scan results", "sr_vip", "Result: VIP plate", { base: "check", setup() { scanSeed("VIP777"); openScanRes("VIP777"); } });
 xadd("Scan results", "sr_paid", "Result: paid vehicle", { base: "check", setup() { scanSeed("PAID88"); openScanRes("PAID88"); } });
-xadd("Scan results", "sr_chalk", "Result: already chalked", { base: "check", setup() { scanSeed("CHALK1"); openScanRes("CHALK1"); } });
+xadd("Scan results", "sr_chalk", "Result: already chalked", { base: "check", setup() { ensureDemo(); scanSeed("CHALK1"); openScanRes("CHALK1"); } });
 xadd("Scan results", "sr_low", "Low-confidence read: confirm the plate", { base: "check", setup() { scanSeed("WM0460"); S.scan.find(r => r.plate === "WM0460").conf = 61; S.scanSel = "WM0460"; S.fixplate = "WM0460"; S.sheet = { k: "confirmplate", conf: 61, then: "scan" }; } });
 xadd("Scan results", "sr_idle", "Camera closed on its own (no plate for 60 s)", { base: "check", setup() { S.toast = { msg: "Camera closed to save battery. Tap Scan to open it." }; } });
 xadd("Lot and visit", "far", "You seem far from the lot", { base: "check", setup() { xopen("far"); } });
@@ -1565,7 +1548,7 @@ xadd("Lookup and ticket extras", "synced", "Sync summary", { base: "waiting", se
 xadd("Lookup and ticket extras", "servererr", "Server error", { base: "check", screen: () => stateScr("alert", "Something went wrong on our side", "The server could not answer. Nothing was lost. Your ticket is saved on this phone and sends when the server is back.", `<button class="btn block" data-jump="check">Try again</button><button class="btn sec block" data-act="xtoast" data-v="Saved. It sends by itself.">Keep working</button>`, 1), setup() { S.screen = "x_servererr"; } });
 
 /* Chalks, Today and Profile */
-xadd("Today and Profile", "shiftend", "End of shift: open chalks", { base: "chalks", setup() { xopen("shiftend"); } });
+xadd("Today and Profile", "shiftend", "End of shift: open chalks", { base: "chalks", setup() { ensureDemo(); xopen("shiftend"); } });
 xadd("Today and Profile", "team", "Crew leader: team view (proposed)", { base: "today", setup() { S.stack = ["today"]; S.screen = "x_team"; } });
 xadd("Today and Profile", "todayempty", "Today: nothing yet", { base: "today", setup() { S.xbak = S.tickets; S.tickets = []; } });
 xadd("Today and Profile", "loaderr", "Today: could not load", { base: "today", screen: () => ({ tabs: 1, hdr: `<div class="hd tabhd"><h2 class="lg">Today</h2></div>`, body: `<div class="full"><div class="big-ic">${ic("wifiOff")}</div><h1>Could not load</h1><p>Tickets from before today could not be loaded. Tickets from today are on this phone.</p><button class="btn block" data-act="xtoast" data-v="Loading…">Try again</button></div>` }), setup() { S.screen = "x_loaderr"; } });
@@ -1573,7 +1556,7 @@ xadd("Today and Profile", "lang", "Language", { base: "profile", setup() { xopen
 
 for (const [g, ks] of XG) GROUPS.push(["Edge cases: " + g, ks]);
 for (const k in XS) if (XS[k].screen) { SCR["x_" + k] = XS[k].screen; FULLSCR["x_" + k] = 1; }
-SCR.x_team = () => ({ hdr: hd("My team"), body: `<div class="pad"><div class="note n-info">${ic("users")}<span>Crew leaders see their team's tickets and chalks for today. Patrollers do not see this. (Proposed; to be confirmed with Precise.)</span></div>
+SCR.x_team = () => ({ hdr: hd("My team"), body: `<div class="pad"><div class="note n-info">${ic("users")}<span>Crew leaders see their team's tickets and chalks for today. Patrollers do not see this.</span></div>
   <div class="tiles"><div class="tile"><b>23</b><span>Tickets today</span></div><div class="tile"><b>6</b><span>Open chalks</span></div><div class="tile"><b>1</b><span>Need attention</span></div></div>
   <div class="card list tight">${[["Alex Morgan", "9 tickets · 2 chalks", "On shift"], ["Sam Lee", "8 tickets · 3 chalks", "On shift"], ["Priya Nair", "6 tickets · 1 chalk", "Needs attention"]].map(([n, s, st]) => `<div class="it"><div class="gr"><b>${n}</b><span class="small muted">${s}</span></div>${pill(st === "On shift" ? "ok" : "warn", st)}</div>`).join("")}</div></div>` });
 
@@ -1591,9 +1574,9 @@ function EXOVER(wrapS, wrapD, optRow) {
       <button class="btn block${can ? "" : " dis"}" ${can ? "" : "disabled"} data-act="vipgo" style="margin-top:10px">Continue to ticket</button><button class="btn sec block" data-act="closeov" style="margin-top:8px">Cancel</button>`);
   }
   const X = {
-    pwrules: () => wrapS(`<h3>Password rules (proposed)</h3><div class="card list tight">${["At least 10 characters", "A mix of letters and numbers", "Not one of your last 5 passwords", "Locks for 15 minutes after 5 wrong tries"].map(t => `<div class="it">${ic("check", 18)}<div class="gr"><b>${t}</b></div></div>`).join("")}</div><p class="small muted">Forgot it? Patrollers have no email, so your supervisor resets it for you.</p>${ok("Got it")}`),
-    gpslow: () => wrapS(`<h3>Location not precise enough</h3><div class="note n-warn">${ic("pin")}<span>The phone's location is only accurate to 85 m. A ticket needs 50 m or better (proposed). Wait a few seconds or move to open sky.</span></div><div class="gps">${ic("pin", 20)}<div class="gr"><b>Accuracy 85 m</b><span class="small muted">Needs 50 m</span></div></div>${ok("Try again")}<button class="btn sec block" data-act="closeov" style="margin-top:8px">Use the lot's address</button>`),
-    capture: () => wrapS(`<h3>Screenshots are blocked here</h3><p class="muted">Vehicle and ticket screens cannot be captured, so plates and owner data do not leave the app. (Proposed. Android blocks it fully. On iPhone the app can only blur it when the screen is recorded.)</p>${ok("OK")}`),
+    pwrules: () => wrapS(`<h3>Password rules</h3><div class="card list tight">${["At least 10 characters", "A mix of letters and numbers", "Not one of your last 5 passwords", "Locks for 15 minutes after 5 wrong tries"].map(t => `<div class="it">${ic("check", 18)}<div class="gr"><b>${t}</b></div></div>`).join("")}</div><p class="small muted">Forgot it? Patrollers have no email, so your supervisor resets it for you.</p>${ok("Got it")}`),
+    gpslow: () => wrapS(`<h3>Location not precise enough</h3><div class="note n-warn">${ic("pin")}<span>The phone's location is only accurate to 85 m. A ticket needs 50 m or better. Wait a few seconds or move to open sky.</span></div><div class="gps">${ic("pin", 20)}<div class="gr"><b>Accuracy 85 m</b><span class="small muted">Needs 50 m</span></div></div>${ok("Try again")}<button class="btn sec block" data-act="closeov" style="margin-top:8px">Use the lot's address</button>`),
+    capture: () => wrapS(`<h3>Screenshots are blocked here</h3><p class="muted">Vehicle and ticket screens cannot be captured, so plates and owner data do not leave the app.</p>${ok("OK")}`),
     far: () => wrapS(`<h3>You seem far from ${esc(S.site.name)}</h3><div class="note n-warn">${ic("pin")}<span>The phone is about 240 m from the lot you chose. Tickets are stamped with where you are.</span></div><button class="btn block" data-act="closeov">I am at ${esc(S.site.name)}</button><button class="btn sec block" data-act="sitesheet" style="margin-top:8px">Choose another lot</button>`),
     hold: () => wrapS(`<h3>${esc(S.site.name)} is on hold</h3><div class="note n-stop">${ic("ban")}<span>The office put this lot on hold at ${NOW()}. New tickets here are held for the office to decide. Your unfinished ticket is kept.</span></div><p class="small muted">You do not need to do anything for tickets already sent.</p>${ok("Got it")}`),
     refresh: () => wrapS(`<h3>Lot data refreshed</h3><div class="card"><dl class="kv"><dt>Lot</dt><dd>${esc(S.site.name)}</dd><dt>Updated</dt><dd>${NOW()}</dd><dt>Sessions</dt><dd>Up to date</dd><dt>Plate rules</dt><dd>2 changed</dd></dl></div>${ok("Done")}`),
@@ -1603,7 +1586,7 @@ function EXOVER(wrapS, wrapD, optRow) {
     photofail: () => wrapS(`<h3>Photo could not be saved</h3><div class="note n-stop">${ic("camera")}<span>The phone is out of space. The photo was not added to the ticket.</span></div><button class="btn block" data-act="closeov">Take it again</button><p class="small muted">Free some space in the phone's settings. Your ticket is not lost.</p>`),
     gallery: () => wrapS(`<h3>Add a photo</h3><button class="opt" data-act="closeov"><span class="gr"><b>Take a photo</b><span class="small muted">Stamped with time and place</span></span>${ic("camera")}</button><button class="opt" data-act="closeov"><span class="gr"><b>Choose from the gallery</b><span class="small muted">To be confirmed with Precise. Time and place come from the photo, not this phone.</span></span>${ic("download")}</button>`),
     numconflict: () => wrapS(`<h3>Violation number already used</h3><div class="note n-info">${ic("info")}<span>PL-100451 was used on another phone while this one was offline. The ticket was given a new number: <b>PL-100463</b>. The printed copy, if any, shows the old number, so the office will match it by plate and time.</span></div>${ok("Got it")}`),
-    qfull: () => wrapS(`<h3>The phone is holding 50 tickets</h3><div class="note n-warn">${ic("sync")}<span>New tickets cannot be saved until some are sent (limit is proposed). Get a signal, or hand the shift over.</span></div>${ok("OK")}`),
+    qfull: () => wrapS(`<h3>The phone is holding 50 tickets</h3><div class="note n-warn">${ic("sync")}<span>New tickets cannot be saved until some are sent. Get a signal, or hand the shift over.</span></div>${ok("OK")}`),
     synced: () => wrapS(`<h3>Everything that could send, sent</h3><div class="card"><dl class="kv"><dt>Sent</dt><dd>4 tickets, 6 photos</dd><dt>Held for review</dt><dd>1</dd><dt>Need attention</dt><dd>0</dd></dl></div><p class="small muted">Held tickets stay payable while the office decides.</p>${ok("Done")}`),
     shiftend: () => wrapS(`<h3>You have 3 open chalks</h3><p class="muted small">Before you finish your shift, decide what happens to each.</p>${["Keep them open: the next patroller can ticket them", "Close them: vehicles were checked", "Hand them to a crew leader"].map(t => `<button class="opt" data-act="closeov"><span class="gr"><b>${t.split(":")[0]}</b>${t.includes(":") ? `<span class="small muted">${t.split(": ")[1]}</span>` : ""}</span></button>`).join("")}<p class="small muted">Open chalks are shown to your supervisor at the end of the shift.</p>`),
     lang: () => wrapS(`<h3>Language</h3>${["English", "Français"].map(l => `<button class="opt${(S.lang || "English") === l ? " on" : ""}" data-act="setlang" data-v="${l}"><span class="gr"><b>${l}</b>${l === "Français" ? `<span class="small muted">Screens only. Printed tickets stay in English. (To be confirmed)</span>` : ""}</span>${(S.lang || "English") === l ? ic("check") : ""}</button>`).join("")}`),

@@ -72,15 +72,6 @@ body.real .bar, body.real #nav, body.real #notes { display: none; } body.real .s
 body.real .phone { width: 100vw; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
 body.real .phone .cam, body.real .phone .sb, body.real .phone .gest { display: none; }
 body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { padding-bottom: env(safe-area-inset-bottom); }
-#fb { position: fixed; inset: 0; background: rgba(8,20,30,.55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px;
-  --font: var(--shell); --grey: #CFD3D5; --r-chip: 999px; --r-c: 12px; --r-btn: 12px; --tap: 44px; --field: #fff; --card: #f7f8f9; --navy-t: var(--navy); --neutral-soft: #eef0f1; }
-.fbcard { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; padding: 18px; }
-.fbhd { display: flex; align-items: center; justify-content: space-between; } .fbhd h3 { margin: 0; font: 700 18px var(--shell); color: var(--navy); }
-.fbcard label { display: block; font: 600 12px var(--shell); color: var(--ink-2); margin: 10px 0 4px; }
-.fbcard input, .fbcard textarea { width: 100%; border: 1.5px solid #CFD3D5; border-radius: 10px; padding: 9px 12px; font: 500 14px var(--shell); } .fbcard textarea { min-height: 84px; resize: vertical; }
-.fbcard h4 { margin: 14px 0 6px; font: 700 12px var(--shell); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
-.fbrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } .fbrow .btn { min-height: 40px; padding: 0 14px; flex: 1; }
-.fblist { max-height: 160px; overflow: auto; } .fbi { border: 1px solid #e0e4e6; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; } .fbi small { display: block; color: var(--ink-3); }
 
 /* =====================================================================
    PHONE: structure shared by Android and iPhone/iPad. Every pane has a top overlay, a scrolling view and a bottom overlay.
@@ -343,7 +334,7 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ios .card, .ios .panel, .ios .tile, .ios .pcard, .ios .group { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
 .ios .seg { background: rgba(120,120,128,.16); border-radius: 999px; padding: 3px; } .ios .seg button { border-radius: 999px; } .ios .seg button.on { background: var(--segon, #fff); color: var(--navy-t); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-weight: 700; }
 .ios .opt { border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.05); } .ios .opt.on { box-shadow: inset 0 0 0 2px var(--navy); }
-.ios .sheet { margin: 0 8px 8px; width: auto; border-radius: 40px; background: var(--sheetg); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid var(--glass-line); box-shadow: var(--sh-2); padding: 12px 18px 20px; } .tablet.ios .sheet { width: 560px; }
+.ios .sheet { margin: 0 auto 8px; width: calc(100% - 16px); border-radius: 40px; background: var(--sheetg); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid var(--glass-line); box-shadow: var(--sh-2); padding: 12px 18px 20px; } .tablet.ios .sheet { width: 560px; }
 .ios .dlg { background: var(--sheetg); backdrop-filter: blur(30px) saturate(1.9); -webkit-backdrop-filter: blur(30px) saturate(1.9); border: 1px solid var(--glass-line); border-radius: 36px; text-align: center; }
 .ios .dlg h3 { font-size: 18px; justify-content: center; } .ios .dlg .note, .ios .dlg .fld { text-align: left; } .ios .dlg .acts { flex-direction: column-reverse; } .ios .dlg .acts .btn { width: 100%; }
 .ios .toast { border-radius: 999px; padding: 12px 18px; background: rgba(30,38,42,.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); } .ios .toast button { text-decoration: none; }
@@ -435,13 +426,40 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ncard .nm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; } .ncard .nm .src { margin: 0; }
 
 /* ---------- Check tab: camera placeholder, keep-scanning row, scan result sheet ---------- */
-.cam-ph { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 20px 16px 16px; border-radius: var(--r-card); background: var(--card); margin-bottom: 10px; }
+.cam-ph { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0; margin-bottom: 12px; }
 .cam-ph .ci { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--navy-soft); color: var(--navy-t); margin-bottom: 6px; } .cam-ph .ci svg { width: 28px; height: 28px; }
-.cam-ph b { font: 700 17px/22px var(--font); } .cam-ph .btn { width: 100%; margin-top: 12px; }
-.kprow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 2px; }
+.cam-ph b { font: 700 17px/22px var(--font); } .cam-ph .btn { width: 100%; margin-top: 0; min-height: 72px; font-size: 18px; }
 .sres-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
 .sres .verdict { margin: 8px 0 10px; padding: 12px 14px; } .sres .verdict svg { width: 28px; height: 28px; } .sres .verdict b { font-size: 17px; line-height: 22px; }
 .android .sres .verdict, .ios .sres .verdict { border-radius: 22px; }
 .sres .panel { margin-bottom: 10px; }
 .sres-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
-.cam-v.sm { height: 200px; } .cam-v.sm .ret { inset: 38px 36px 62px; }
+.chkrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; margin-top: 4px; border: 1.5px solid var(--grey); border-radius: var(--r-c); background: var(--field); font: 500 15px var(--shell); color: var(--ink); text-align: left; }
+.chkrow .bx { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--grey); display: flex; align-items: center; justify-content: center; }
+.chkrow.on { border-color: var(--green-2); } .chkrow.on .bx { background: var(--green-2); border-color: var(--green-2); color: #fff; }
+
+/* Readability and touch size for outdoor use: text 12 px or more, tap targets 44 px or more */
+.small { font-size: 13px; line-height: 18px; }
+.pill { height: 26px; font-size: 13px; }
+.sec-h, .grp-h { font-size: 13px; }
+.req, .plate small, .tag, .ltag, .src, .photo span, .photo b, .tabbar button, .opt .cd { font-size: 12px; }
+.photo span { line-height: 14px; }
+.tabbar .dot, .ib.bell .bdg { font-size: 11px; }
+.chip, .chip.sm { min-height: 44px; }
+.chip.sm { font-size: 14px; }
+.seg button { min-height: 44px; font-size: 14px; }
+.sitechip { min-height: 44px; }
+.link { min-height: 44px; display: inline-flex; align-items: center; }
+.photo button { overflow: visible; } .photo button::after { content: ""; position: absolute; inset: -8px; }
+.ph-grid.s4 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ph-grid.s4 .photo span { font-size: 12px; line-height: 14px; left: 6px; }
+.ph-grid.s4 .photo.add { font-size: 12px; }
+.ph-grid.s4 .photo button { width: 28px; height: 28px; top: 4px; right: 4px; } .ph-grid.s4 .photo button svg { width: 14px; height: 14px; }
+small, .fld label em { font-size: 12px; }
+
+/* No sideways scrolling or scrollbars inside the phone: filter rows wrap, and bars are hidden like on a real phone */
+.chips.scrollx { flex-wrap: wrap; overflow: visible; }
+.phone .view, .phone .sheet, .phone .dlg { overflow-x: hidden; }
+.phone * { scrollbar-width: none; -ms-overflow-style: none; }
+.phone *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.chip.sm { min-width: 56px; justify-content: center; }

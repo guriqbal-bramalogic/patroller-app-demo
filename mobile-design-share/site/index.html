@@ -21,17 +21,15 @@
     <select id="net" aria-label="Network state"><option value="online">Online</option><option value="weak">Weak signal</option><option value="offline">Offline</option></select>
   </label>
   <label>Device
-    <select id="dev" aria-label="Device"><option value="android">Android phone</option><option value="ios">iPhone</option><option value="tab-android">Android tablet</option><option value="tab-ios">iPad</option></select>
+    <select id="dev" aria-label="Device"><option value="ios">iPhone</option><option value="android">Android phone</option><option value="tab-android">Android tablet</option><option value="tab-ios">iPad</option></select>
   </label>
   <button class="tg" id="navTg" aria-pressed="true">Screens</button>
-  <button class="tg" id="fbBtn">Feedback</button>
   <button class="tg" id="reset">Restart</button>
 </header>
 <main class="stage" id="stage">
   <nav id="nav" aria-label="Screens"></nav>
   <section class="pw"><div id="phone" class="phone android" aria-live="polite"></div></section>
 </main>
-<div id="fb" hidden></div>
 <script src="core.js"></script>
 <script src="spec.js"></script>
 <script src="screens.js"></script>

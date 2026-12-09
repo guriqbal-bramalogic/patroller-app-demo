@@ -1,7 +1,6 @@
 /* Patroller app: design proposal v2. Core: helpers, icons, sample data, clock, state. Sample data only; nothing leaves the browser. */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const FEEDBACK_EMAIL = ""; /* set an address here to make "Send feedback" open a ready email */
 
 const IC = {
   home: "M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z", list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
@@ -87,19 +86,20 @@ const CAMERA_CARS = [["ABC123", 96], ["PAID88", 98], ["GRACE1", 94], ["TOW555", 
 const CAR_COLOURS = { ABC123: "#27405a", PAID88: "#aeb7bd", GRACE1: "#e6e8ea", TOW555: "#1c1f22", CHALK1: "#a33a3a", WM0460: "#3b5f91", VIP777: "#e6e8ea", NEW777: "#6f7d68", LOCK77: "#456b4a", EVCAR1: "#e8eaec", LATE99: "#7a8287", HOTEL9: "#222", OPR404: "#d9dde0", STF204: "#8a9096" };
 const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
 
-const seedTickets = () => [
+/* Demo rows. A new session starts with none of these. ensureDemo() adds them only for the review-list screens that cannot show without one. */
+const demoTickets = () => [
   { id: "PL-100471", kind: "ticket", plate: "KLM482", prov: "BC", veh: "Grey Mazda 3", site: "Burrard Plaza", at: hm("09:12"), day: "Today", type: "Over the time limit", amt: 100, status: "Pending", alerts: [], photos: 3, printed: ["09:14"], sync: "Submitted 09:15", level: "P1", stall: "12", notes: [] },
   { id: "PL-100466", kind: "ticket", plate: "TOW555", prov: "BC", veh: "Black Chevrolet Malibu", site: "Burrard North", at: hm("08:40"), day: "Today", type: "No valid payment", amt: 100, status: "Pending", alerts: ["tow"], photos: 4, printed: ["08:42"], sync: "Submitted 08:43", level: "P2", stall: "", notes: [] },
   { id: "PL-100449", kind: "ticket", plate: "WXY210", prov: "BC", veh: "Blue Subaru Outback", site: "Burrard Plaza", at: hm("09:58"), day: "Today", type: "No valid payment", amt: 100, status: "In review", alerts: [], photos: 3, printed: ["10:00"], sync: "Held for review", level: "P1", stall: "", held: "A parking session covering the issue time was found when this ticket was uploaded. No overdue fees apply until the office decides.", notes: [] },
   { id: "PL-100432", kind: "ticket", plate: "HJR901", prov: "BC", veh: "White Ford Transit", site: "Burrard Plaza", at: hm("15:20"), day: "Yesterday", type: "Blocking or improperly parked", amt: 100, status: "Paid", alerts: [], photos: 3, printed: ["15:22"], sync: "Submitted 15:23", level: "", stall: "", paid: true, notes: [] },
 ];
-const seedChalks = () => [
+const demoChalks = () => [
   { id: "c1", plate: "CHALK1", prov: "BC", veh: "Red Kia Soul", zone: "General", start: hm("08:15"), limit: 120, mine: true },
   { id: "c2", plate: "QRS445", prov: "BC", veh: "Grey Honda Fit", zone: "Short stay", start: hm("10:30"), limit: 20, mine: true },
   { id: "c3", plate: "EVCAR1", prov: "BC", veh: "White Tesla Model 3", zone: "EV", start: hm("08:00"), limit: 180, mine: true },
   { id: "c4", plate: "LMN208", prov: "BC", veh: "Black Toyota RAV4", zone: "General", start: hm("09:05"), limit: 120, mine: false, by: "J. Singh" },
 ];
-const seedRecords = () => [
+const demoRecords = () => [
   { id: "T-2041", kind: "tow", plate: "RSV900", prov: "BC", veh: "Grey Mazda CX-5", site: "Burrard Plaza", status: "Towed", at: hm("09:20"), company: "Metro Towing", slip: "55120", log: [["Requested", "09:05"], ["Towed", "09:20"]] },
   { id: "B-0417", kind: "lock", plate: "LCK404", prov: "BC", veh: "Blue Honda Fit", site: "Burrard North", status: "Lock fitted", at: hm("08:50"), serial: "WL-7781", log: [["Lock fitted", "08:50"]] },
 ];
@@ -110,16 +110,18 @@ const seedQueue = () => [
   { id: "PL-100451", what: "Ticket", state: "Needs attention", note: "This site was put on hold at 10:05, so the office has to decide. You do not need to do anything." },
 ];
 
+const ensureDemo = () => { if (!S.tickets.some(t => t.kind === "ticket")) S.tickets.push(...demoTickets()); if (!S.chalks.length) S.chalks = demoChalks(); if (!S.records.length) S.records = demoRecords(); };
+
 /* ---------------- state ---------------- */
 let S;
 const init = () => ({
-  boot: "splash", screen: "check", tab: "check", stack: [], net: "online", dev: "android", notes: true, user: null,
+  boot: "splash", screen: "check", tab: "check", stack: [], net: "online", dev: "ios", notes: true, user: null,
   perms: { loc: null, cam: null, bt: null, notif: null, mic: null }, permAsk: null, permsDone: false, bio: false, bioAsked: false,
   theme: "light", fs: 1, hc: false, err: {}, showPw: false, u: "a.morgan", p: "demo",
   site: null, siteSheetShown: false, plate: "", prov: "BC", recent: ["ABC123", "TOW555"], useTyped: false, typed: "",
   form: null, sheet: null, dlg: null, toast: null, cam: null, undo: null,
-  tickets: seedTickets(), chalks: seedChalks(), records: seedRecords(), queue: [], seq: 100482, numsLeft: 187,
-  keep: false, viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "", zoneBack: "",
+  tickets: [], chalks: [], records: [], queue: [], seq: 100482, numsLeft: 187,
+  viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "", zoneBack: "",
   seg: "Tickets", filter: "All", q: "", detail: null, rec: null, tw: { photos: [] },
   last: null, issue: { stage: "print" }, lastLevel: "", lastCompany: "", cs: { zone: "", photo: false },
   printer: { name: "BT-2041", state: "Connected", batt: 82, dark: "Normal", width: "58 mm" },
@@ -168,5 +170,6 @@ const DNT_REASONS = ["The vehicle is no longer covered", "Serious safety issue",
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const towSummary = t => { const o = (t.src || []).some(x => x.t === "office"), rl = (t.src || []).some(x => x.t === "rule"); return o && rl ? "2 alerts: office flag and site rule" : o ? "Flagged by the site operator" : `${t.count} of ${t.need} outstanding · ${t.rule}`; };
 const flaggedAtSite = () => !S.site ? [] : Object.keys(DB).filter(k => DB[k].tow && !openRecord(k) && DB[k].viol.some(x => x.site === S.site.name));
-const scanStatus = plate => { const r = lookup(plate); if (!r.exact) return "No session"; if (listKind(r)) return listKind(r); if ((r.alerts || []).length || r.tow || openRecord(r.key)) return "Flagged"; const s = ses(r); if (s) return s.st === "grace" ? "In grace" : "Valid"; if (openChalk(r.key)) return "Chalked"; return "No session"; };
-const SCAN_ORDER = ["No session", "VIP", "Staff", "Flagged", "Chalked", "In grace", "Valid"];
+const ticketedHere = plate => S.tickets.some(t => t.kind === "ticket" && t.plate === norm(plate) && t.day === "Today" && (!S.site || t.site === S.site.name));
+const scanStatus = plate => { const r = lookup(plate), tk = ticketedHere(plate); if (!r.exact) return tk ? "Ticketed" : "No session"; if (listKind(r)) return listKind(r); if ((r.alerts || []).length || r.tow || openRecord(r.key)) return "Flagged"; if (tk) return "Ticketed"; const s = ses(r); if (s) return s.st === "grace" ? "In grace" : "Valid"; if (openChalk(r.key)) return "Chalked"; return "No session"; };
+const SCAN_ORDER = ["No session", "VIP", "Staff", "Flagged", "Chalked", "Ticketed", "In grace", "Valid"];
