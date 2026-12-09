@@ -119,7 +119,7 @@ const init = () => ({
   site: null, siteSheetShown: false, plate: "", prov: "BC", recent: ["ABC123", "TOW555"], useTyped: false, typed: "",
   form: null, sheet: null, dlg: null, toast: null, cam: null, undo: null,
   tickets: seedTickets(), chalks: seedChalks(), records: seedRecords(), queue: [], seq: 100482, numsLeft: 187,
-  mode: "check", viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "",
+  keep: false, viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "", zoneBack: "",
   seg: "Tickets", filter: "All", q: "", detail: null, rec: null, tw: { photos: [] },
   last: null, issue: { stage: "print" }, lastLevel: "", lastCompany: "", cs: { zone: "", photo: false },
   printer: { name: "BT-2041", state: "Connected", batt: 82, dark: "Normal", width: "58 mm" },

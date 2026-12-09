@@ -433,3 +433,15 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ncard .nt { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .ncard .nt b { font-size: 15px; line-height: 20px; } .ncard .nt .small { flex: none; }
 .ncard .nd { color: var(--ink-2, var(--ink-3)); line-height: 18px; }
 .ncard .nm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; } .ncard .nm .src { margin: 0; }
+
+/* ---------- Check tab: camera placeholder, keep-scanning row, scan result sheet ---------- */
+.cam-ph { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 20px 16px 16px; border-radius: var(--r-card); background: var(--card); margin-bottom: 10px; }
+.cam-ph .ci { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--navy-soft); color: var(--navy-t); margin-bottom: 6px; } .cam-ph .ci svg { width: 28px; height: 28px; }
+.cam-ph b { font: 700 17px/22px var(--font); } .cam-ph .btn { width: 100%; margin-top: 12px; }
+.kprow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 2px; }
+.sres-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
+.sres .verdict { margin: 8px 0 10px; padding: 12px 14px; } .sres .verdict svg { width: 28px; height: 28px; } .sres .verdict b { font-size: 17px; line-height: 22px; }
+.android .sres .verdict, .ios .sres .verdict { border-radius: 22px; }
+.sres .panel { margin-bottom: 10px; }
+.sres-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.cam-v.sm { height: 200px; } .cam-v.sm .ret { inset: 38px 36px 62px; }

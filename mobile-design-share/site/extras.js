@@ -106,6 +106,14 @@ xadd("Sign in and device", "wiped", "Phone reset by the office", { base: "check"
 xadd("Sign in and device", "capture", "Screenshot blocked (proposed)", { base: "card", setup() { S.plate = "ABC123"; xopen("capture"); } });
 
 /* Lot and visit */
+/* scan results */
+const scanSeed = p => { if (!S.scan.some(r => r.plate === p)) S.scan.push({ plate: p, prov: "BC", conf: 96, status: scanStatus(p) }); };
+xadd("Scan results", "sr_tow", "Result: tow alert (two sources)", { base: "check", setup() { scanSeed("TOW555"); openScanRes("TOW555"); } });
+xadd("Scan results", "sr_vip", "Result: VIP plate", { base: "check", setup() { scanSeed("VIP777"); openScanRes("VIP777"); } });
+xadd("Scan results", "sr_paid", "Result: paid vehicle", { base: "check", setup() { scanSeed("PAID88"); openScanRes("PAID88"); } });
+xadd("Scan results", "sr_chalk", "Result: already chalked", { base: "check", setup() { scanSeed("CHALK1"); openScanRes("CHALK1"); } });
+xadd("Scan results", "sr_low", "Low-confidence read: confirm the plate", { base: "check", setup() { scanSeed("WM0460"); S.scan.find(r => r.plate === "WM0460").conf = 61; S.scanSel = "WM0460"; S.fixplate = "WM0460"; S.sheet = { k: "confirmplate", conf: 61, then: "scan" }; } });
+xadd("Scan results", "sr_idle", "Camera closed on its own (no plate for 60 s)", { base: "check", setup() { S.toast = { msg: "Camera closed to save battery. Tap Scan to open it." }; } });
 xadd("Lot and visit", "far", "You seem far from the lot", { base: "check", setup() { xopen("far"); } });
 xadd("Lot and visit", "nodata", "Lot data not loaded", { base: "check", screen: () => stateScr("pin", "Lot data not available", "This lot's data has not loaded on this phone. Connect and refresh, or choose another lot.", `<button class="btn block" data-act="xtoast" data-v="Refreshing lot data…">Refresh</button><button class="btn sec block" data-act="sitesheet">Choose another lot</button>`, 1), setup() { S.screen = "x_nodata"; } });
 xadd("Lot and visit", "hold", "Lot put on hold", { base: "check", setup() { xopen("hold"); } });

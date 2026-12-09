@@ -51,24 +51,58 @@ SCR.perms = () => {
 /* ----- check (the work surface) ----- */
 SCR.check = () => {
   if (S.perms.loc === "deny") return stateScr("pinOff", "Location is off", "Location is needed to find your lot and stamp your tickets. Turn it on in Settings. Picking a site and issuing stay blocked until it is on.", `<button class="btn block" data-act="opensettings" data-v="loc">Open Settings</button>`, 0, 1);
-  const m = S.mode, c = curCar(), camOff = S.perms.cam === "deny", f = S.form, due = dueN(), w = qn(), fl = m === "chalk" ? [] : flaggedAtSite();
+  const c = curCar(), camOff = S.perms.cam === "deny", f = S.form, due = dueN(), w = qn(), fl = flaggedAtSite(), on = S.scanOn && !camOff, walking = on && S.keep;
   const view = camOff ? `<div class="cam-v off"><div class="cam-off">${ic("camera", 30)}<b>Camera is off</b><span>Type the plate below, or turn the camera on.</span><button class="chip sm" data-act="opensettings" data-v="cam">Open Settings</button></div></div>`
-    : `<div class="cam-v" id="viewfinder">${sceneSVG(c[0], CAR_COLOURS[c[0]])}<div class="ret"></div><div class="lbl">${m === "scan" ? pill("dark", S.scanOn ? "Scanning" : "Scan paused", "scan") : m === "chalk" ? `<button class="zonechip" data-act="zonepick">${ic("clock", 14)} ${esc(S.zone)} ${ic("chevD", 14)}</button>` : pill("dark", "Point at the plate", "camera")}</div>
-      ${m === "scan" ? `<button class="shut wide" data-act="scantoggle">${ic(S.scanOn ? "x" : "scan", 22)} ${S.scanOn ? "Stop" : "Start scanning"}</button>` : `<button class="shut" data-act="shutter" aria-label="${m === "chalk" ? "Chalk this vehicle" : "Read plate"}"><i></i></button>`}</div>`;
+    : on ? `<div class="cam-v${walking ? " sm" : ""}" id="viewfinder">${sceneSVG(c[0], CAR_COLOURS[c[0]])}<div class="ret"></div><div class="lbl">${pill("dark", S.keep ? "Walking scan" : "Looking for a plate", "scan")}</div><button class="shut wide" data-act="scantoggle">${ic("x", 22)} Stop</button></div>`
+    : `<div class="cam-ph"><span class="ci">${ic("camera", 28)}</span><b>Camera is off</b><span class="small muted">It opens only while you scan, to save the battery.</span><button class="btn" data-act="scantoggle">${ic("scan", 22)} Scan plate</button></div>`;
+  const keep = camOff ? "" : `<div class="kprow"><button class="chip sm${S.keep ? " on" : ""}" data-tog="keep" role="switch" aria-checked="${!!S.keep}">${ic("list", 14)} Keep scanning as I walk</button><span class="small muted">${S.keep ? "Reads every plate you pass." : "Stops after one plate."}</span></div>`;
   return { tabs: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="pad checkpad">
     ${f ? `<div class="strip amber"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)} · saved ${NOW()}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
-    <div class="seg three">${[["check", "Check"], ["scan", "Scan"], ["chalk", "Chalk"]].map(([k, n]) => `<button class="${m === k ? "on" : ""}" data-act="mode" data-v="${k}">${n}</button>`).join("")}</div>
-    ${view}
-    ${m === "check" ? `<div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="or type a plate" maxlength="10" autocapitalize="characters" enterkeyhint="go" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}` : ""}
-    ${(w || due || fl.length) ? `<div class="strips">${fl.length ? `<button class="strip stop" data-act="towlist">${ic("tow", 18)}<span class="gr"><b>${fl.length} vehicle${fl.length > 1 ? "s" : ""} flagged for tow or wheel-lock</b><small>At ${esc(S.site.name)}. Tap to see which.</small></span>${ic("chevR", 18)}</button>` : ""}${due ? `<button class="strip" data-act="goto" data-v="chalks">${ic("clock", 18)}<span class="gr"><b>${due} chalk${due > 1 ? "s" : ""} due soon</b></span>${ic("chevR", 18)}</button>` : ""}${w ? `<button class="strip" data-act="goto" data-v="waiting">${ic("sync", 18)}<span class="gr"><b>${w} waiting to upload</b></span>${ic("chevR", 18)}</button>` : ""}</div>` : ""}
-    ${m === "scan" ? scanList() : m === "chalk" ? `<p class="small muted center">One tap chalks the vehicle in view: ${esc(S.zone)} limit, time and photo stamped.</p>` : (S.recent.length ? `<div class="sec-h"><span>Recent</span></div><div class="chips">${S.recent.slice(0, 3).map(p => `<button class="chip" data-act="plate-chip" data-v="${p}">${p}</button>`).join("")}</div>` : "")}</div>` };
+    ${view}${keep}
+    ${walking ? "" : `<div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="or type a plate" maxlength="10" autocapitalize="characters" enterkeyhint="go" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}`}
+    ${!walking && (w || due || fl.length) ? `<div class="strips">${fl.length ? `<button class="strip stop" data-act="towlist">${ic("tow", 18)}<span class="gr"><b>${fl.length} vehicle${fl.length > 1 ? "s" : ""} flagged for tow or wheel-lock</b><small>At ${esc(S.site.name)}. Tap to see which.</small></span>${ic("chevR", 18)}</button>` : ""}${due ? `<button class="strip" data-act="goto" data-v="chalks">${ic("clock", 18)}<span class="gr"><b>${due} chalk${due > 1 ? "s" : ""} due soon</b></span>${ic("chevR", 18)}</button>` : ""}${w ? `<button class="strip" data-act="goto" data-v="waiting">${ic("sync", 18)}<span class="gr"><b>${w} waiting to upload</b></span>${ic("chevR", 18)}</button>` : ""}</div>` : ""}
+    ${scanList()}</div>` };
 };
 function scanList() {
+  const head = n => `<div class="sec-h"><span>This visit</span><span>${n ? n + " plate" + (n > 1 ? "s" : "") : ""}</span></div>`;
+  if (!S.scan.length) return head(0) + `<div class="card center muted small">Plates you scan or type show here with their status.</div>`;
+  S.scan.forEach(r => { r.status = scanStatus(r.plate); });
   const rows = S.scan.filter(r => S.scanFilter === "All" || r.status === "No session").sort((a, b) => SCAN_ORDER.indexOf(a.status) - SCAN_ORDER.indexOf(b.status));
   const pc = s => ({ "No session": "stop", VIP: "vip", Staff: "staff", Flagged: "dark", Chalked: "warn", "In grace": "warn", Valid: "ok" }[s]);
-  return `<div class="chips" style="margin:2px 0 8px">${["All", "No session"].map(c => `<button class="chip sm${S.scanFilter === c ? " on" : ""}" data-set="scanFilter" data-v="${c}">${c} (${c === "All" ? S.scan.length : S.scan.filter(r => r.status === "No session").length})</button>`).join("")}</div>
-    ${rows.length ? rows.map(r => `<button class="pcard${S.scanHl === r.plate ? " hlrow" : ""}" data-act="scanrow" data-v="${r.plate}"><div class="top2">${plateChip(r.plate, r.prov, 1)}${pill(pc(r.status), r.status)}</div>${r.conf < 80 ? `<div class="sub">${pill("warn", "Low confidence", "edit")} Tap to confirm the plate</div>` : ""}</button>`).join("") : `<div class="card center muted">No plates yet. Tap Start scanning.</div>`}
+  return head(S.scan.length) + `<div class="chips" style="margin:2px 0 8px">${["All", "No session"].map(c => `<button class="chip sm${S.scanFilter === c ? " on" : ""}" data-set="scanFilter" data-v="${c}">${c} (${c === "All" ? S.scan.length : S.scan.filter(r => r.status === "No session").length})</button>`).join("")}</div>
+    ${rows.length ? rows.map(r => `<button class="pcard${S.scanHl === r.plate ? " hlrow" : ""}" data-act="scanrow" data-v="${r.plate}"><div class="top2">${plateChip(r.plate, r.prov, 1)}${pill(pc(r.status), r.status)}</div>${r.conf < 80 ? `<div class="sub">${pill("warn", "Low confidence", "edit")} Tap to confirm the plate</div>` : ""}</button>`).join("") : `<div class="card center muted small">Every plate has a session or a chalk.</div>`}
     <p class="small muted">Plates that lead to no ticket or chalk are cleared when you change lot or end the visit, and after 12 hours.</p>`;
+}
+/* the buttons under a verdict: shared by the vehicle card and the scan result sheet */
+function cardActs(r, ctx) {
+  const off = S.net === "offline", v = verdict(r), key = r.key, ch = openChalk(key), rec = openRecord(key), dnt = (r.alerts || []).find(a => a.t === "dnt"), tw = r.tow && !rec && !dnt;
+  const nx = c => `<button class="btn${c}" data-act="${ctx.next[0]}">${ctx.next[1]}</button>`;
+  let primary, second = [];
+  const issueLbl = ch && chalkLeft(ch) <= 0 ? "Issue ticket (overstay)" : "Issue ticket";
+  if (rec) { primary = `<button class="btn" data-act="openrec" data-v="${rec.id}">Open record</button>`; second.push(nx(" sec")); }
+  else if (tw) { primary = `<button class="btn dngf${off ? " dis" : ""}" ${off ? "disabled" : ""} data-act="tow">${ic(r.tow.kind === "lock" ? "lock" : "tow", 20)} ${r.tow.kind === "lock" ? "Record wheel-lock" : "Request tow"}</button>`; second.push(`<button class="btn sec" data-act="issue">Issue ticket</button>`); }
+  else if (v.c === "ticket") { primary = `<button class="btn" data-act="issue">${issueLbl}</button>`; }
+  else if (v.c === "dnt") { primary = nx(""); second.push(`<button class="btn sec" data-act="vipask">Issue with a reason</button>`); }
+  else if (v.c === "info") { primary = nx(""); }
+  else { primary = nx(""); second.push(`<button class="btn sec" data-act="issue">Issue ticket anyway</button>`); }
+  if (ch && chalkOpen(ch) && ch.mine) second.push(`<button class="btn sec" data-act="chalkleft" data-v="${ch.id}">Vehicle left</button>`);
+  else if (!ch && !rec) second.unshift(ctx.chalk);
+  if (tw && !second.includes(ctx.chalk)) second.push(ctx.chalk);
+  return { primary, second: second.slice(0, 2), tw, off, v, ch, rec, dnt };
+}
+/* the compact result after a scan: status, then Chalk or Issue ticket */
+function scanResHtml(plate) {
+  const r = lookup(plate), key = r.key, { primary, second, tw, off, v, rec } = cardActs(r, { next: ["scannext", "Scan next"], chalk: `<button class="btn sec" data-act="chalkhere">Chalk</button>` });
+  const canChalk = second.some(x => x.includes('data-act="chalkhere"')), nV = (r.viol || []).length;
+  return `<div class="sres"><div class="sres-top">${plateChip(key, S.prov)}${listTag(listKind(r))}<span class="small muted gr">${esc(vehText(r))}<br>${esc(S.site.name)} · checked ${NOW()}</span></div>
+    <div class="verdict v-${v.c}${v.c === "dnt" && listKind(r) ? " k-" + listKind(r).toLowerCase() : ""}">${ic(v.i)}<div><b>${v.t}</b><span>${esc(v.s)}</span></div></div>
+    ${tw ? towAlertsHtml(r) : ""}
+    ${rec ? `<button class="panel k-stop linkpanel" data-act="openrec" data-v="${rec.id}"><div class="ph"><span>${rec.kind === "lock" ? "Wheel-lock record" : "Tow record"}</span><span class="pill p-stop">${rec.status}</span></div></button>` : ""}
+    ${nV && !tw ? `<div class="small muted" style="margin:0 0 8px">${nV} outstanding violation${nV > 1 ? "s" : ""} on record.</div>` : ""}
+    ${off ? `<div class="note n-info">${ic("info")}<span>Offline. Results are from ${NOW()} and may be out of date.</span></div>` : ""}
+    <div class="col">${primary}${second.length ? `<div class="row2">${second.join("")}</div>` : ""}</div>
+    ${tw && off ? `<div class="small muted center" style="margin-top:6px">Cannot confirm this vehicle's status offline. Do not tow or lock until you are online.</div>` : ""}
+    <div class="sres-more">${canChalk ? `<button class="chip sm" data-act="zonepick">${ic("clock", 14)} Chalk zone: ${esc(S.zone)} ${ic("chevD", 14)}</button>` : "<span></span>"}<button class="link" data-act="scanfull">Full details</button></div></div>`;
 }
 /* ----- vehicle card ----- */
 const towAlertsHtml = r => { const t = r.tow, srcs = t.src || [{ t: "rule" }], what = t.kind === "lock" ? "wheel-lock" : "tow";
@@ -97,18 +131,7 @@ SCR.card = () => {
   if (!rec && !tw && !dnt) { const n = (r.viol || []).length, need = 3; const why = r.unknown ? "Vehicle not on record, so it cannot be eligible" : dnt ? "Do not ticket vehicle" : (r.alerts || []).some(a => a.t === "hotel") ? "Hotel guest: the office decides first" : n + " of " + need + " outstanding. Tow or wheel-lock starts at " + need + "."; (r.alerts || []).some(a => a.t === "hotel") && secs.push(`<button class="btn sec block" data-act="contactoffice" style="margin-bottom:10px">${ic("flag", 20)} Contact office</button>`); secs.push(`<button class="towrow dis" data-act="towblocked" data-v="${esc(why)}" aria-disabled="true">${ic("tow", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Not available: ${esc(why)}</span></div></button>`); }
   if (tw && off) secs.push(`<div class="towrow dis">${ic("wifiOff", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Needs a live check. Go online first.</span></div></div>`);
   const secHtml = secs.length ? secs.join("") : `<div class="quiet">No sessions, permits, chalks or tickets on record.</div>`;
-  let primary, second = [];
-  const issueLbl = ch && chalkLeft(ch) <= 0 ? "Issue ticket (overstay)" : "Issue ticket";
-  if (rec) { primary = `<button class="btn" data-act="openrec" data-v="${rec.id}">Open record</button>`; second.push(`<button class="btn sec" data-act="nextveh">Next vehicle</button>`); }
-  else if (tw) { primary = `<button class="btn dngf${off ? " dis" : ""}" ${off ? "disabled" : ""} data-act="tow">${ic(r.tow.kind === "lock" ? "lock" : "tow", 20)} ${r.tow.kind === "lock" ? "Record wheel-lock" : "Request tow"}</button>`; second.push(`<button class="btn sec" data-act="issue">Issue ticket</button>`); }
-  else if (v.c === "ticket") { primary = `<button class="btn" data-act="issue">${issueLbl}</button>`; }
-  else if (v.c === "dnt") { primary = `<button class="btn" data-act="nextveh">Next vehicle</button>`; second.push(`<button class="btn sec" data-act="vipask">Issue with a reason</button>`); }
-  else if (v.c === "info") { primary = `<button class="btn" data-act="nextveh">Next vehicle</button>`; }
-  else { primary = `<button class="btn" data-act="nextveh">Next vehicle</button>`; second.push(`<button class="btn sec" data-act="issue">Issue ticket anyway</button>`); }
-  if (ch && chalkOpen(ch) && ch.mine) second.push(`<button class="btn sec" data-act="chalkleft" data-v="${ch.id}">Vehicle left</button>`);
-  else if (!ch && !rec) second.unshift(`<button class="btn sec" data-act="chalksheet">Chalk</button>`);
-  if (tw && !second.some(x => x.includes("chalksheet"))) second.push(`<button class="btn sec" data-act="chalksheet">Chalk</button>`);
-  second = second.slice(0, 2);
+  const { primary, second } = cardActs(r, { next: ["nextveh", "Next vehicle"], chalk: `<button class="btn sec" data-act="chalksheet">Chalk</button>` });
   return { hdr: hd("Vehicle", { right: `<button class="ib" data-act="provsheet" aria-label="Change plate or province">${ic("edit", 20)}</button>` }),
     foot: `<div class="col">${primary}${second.length ? `<div class="row2">${second.join("")}</div>` : ""}${tw && off ? `<div class="small muted center">Cannot confirm this vehicle's status offline. Do not tow or lock until you are online.</div>` : ""}</div>`,
     body: `<div class="cardtop">${plateChip(key, S.prov)}${listTag(listKind(r))}<span class="small muted gr">${esc(vehText(r))}<br>${esc(S.site.name)} · checked ${NOW()}</span></div>

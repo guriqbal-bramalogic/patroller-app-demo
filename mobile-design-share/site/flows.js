@@ -13,6 +13,7 @@ function overlay() {
   const optRow = (act, v, t, sub) => `<button class="opt" data-act="${act}" data-v="${esc(v)}"><span class="gr"><b>${t}</b>${sub ? `<span class="muted small">${sub}</span>` : ""}</span></button>`;
   if (sh) {
     if (sh.k === "site") { const l = SITES; h = wrapS(`<h3>Which lot are you in?</h3><div class="muted small" style="margin-bottom:8px">Two of your lots are within 100 m of you. Your choice is stamped on every ticket.</div>${l.map(s => `<button class="opt${S.site && S.site.id === s.id ? " on" : ""}" data-act="picksite" data-v="${s.id}"><span class="gr"><b>${s.name}</b><span class="muted small">${s.addr} · ID ${s.id}</span></span><span class="cd">${s.dist}</span></button>`).join("")}`); }
+    if (sh.k === "scanres") h = wrapS(scanResHtml(sh.plate));
     if (sh.k === "towlist") { const fl = flaggedAtSite(); h = wrapS(`<h3>Flagged at ${esc(S.site.name)}</h3><div class="muted small" style="margin-bottom:8px">Plates that reached the site's limit of unpaid violations, or that the office flagged. Look for them on your patrol. Tap one to check it and start a tow or wheel-lock record.</div>${fl.map(p => { const r = lookup(p); return `<button class="pcard" data-act="plate-chip" data-v="${p}"><div class="top2">${plateChip(p, S.prov, 1)}${pill("stop", r.tow.kind === "lock" ? "Wheel-lock" : "Tow", r.tow.kind === "lock" ? "lock" : "tow")}</div><div class="sub">${esc(vehText(r))} · ${r.tow.count} of ${r.tow.need} unpaid · ${esc(r.tow.rule)}</div></button>`; }).join("") || `<div class="card center muted">Nothing flagged at this lot.</div>`}<button class="btn sec block" data-act="closeov">Close</button>`); }
     if (sh.k === "sitenote") h = wrapS(`<h3>Notes for this lot</h3><div class="note n-info">${ic("info")}<span>${esc(sh.text)}</span></div><div class="small muted" style="margin-bottom:10px">Written by the back office for patrollers at this lot.</div><button class="btn block" data-act="closeov">Got it</button>`);
     if (sh.k === "prov") h = wrapS(`<h3>Province or state</h3><div class="chips">${PROVS.map(p => `<button class="chip${S.prov === p ? " on" : ""}" data-act="setprov" data-v="${p}">${p}</button>`).join("")}</div>`);
@@ -127,12 +128,12 @@ function render(keep) {
   measure();
   if (keep) ph.querySelectorAll(".view").forEach((v, i) => { if (vs[i] != null) v.scrollTop = vs[i]; });
   if (bind) { const el = ph.querySelector(`[data-bind="${bind}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
-  if (S.scanOn && !(S.screen === "check" && S.mode === "scan")) stopScan();
+  if (S.scanOn && (S.screen !== "check" || S.locked || S.expired)) stopScan();
   fit(); renderNav();
 }
 function specKey() {
   if (S.boot === "splash") return "splash"; if (S.expired) return "expired"; if (S.locked) return "locked";
-  if (S.screen === "check") return S.perms.loc === "deny" ? "noloc" : S.mode === "scan" ? "scan" : S.mode === "chalk" ? "chalk" : "check";
+  if (S.screen === "check") return S.perms.loc === "deny" ? "noloc" : S.sheet && S.sheet.k === "scanres" ? "scanres" : S.scanOn ? (S.keep ? "walk" : "scan") : "check";
   if (S.screen === "today") return S.seg === "Chalks" ? "chalks" : S.seg === "Waiting" ? "waiting" : "today";
   return S.screen;
 }
@@ -151,6 +152,13 @@ function go(screen) { if (S.screen !== screen) S.stack.push(S.screen); S.screen 
 function back() { const p = S.stack.pop(); S.screen = p || S.tab; S.sheet = null; S.dlg = null; render(); }
 const needSite = () => { if (!S.site) { S.sheet = { k: "site" }; render(true); return true; } };
 function stopScan() { S.scanOn = false; clearInterval(scanTimer); scanTimer = null; }
+function startScan() { S.scanOn = true; clearInterval(scanTimer); scanTimer = setInterval(scanTick, 1700); }
+/* the result of a scan: a compact sheet. A plate with look-alikes goes to the vehicle card, which asks which one is right. */
+function openScanRes(plate) {
+  stopScan(); S.plate = norm(plate); const r = lookup(S.plate);
+  if (!r.exact && r.similar && r.similar.length) return lookupPlate(S.plate, { noCheck: true });
+  S.sheet = { k: "scanres", plate: S.plate };
+}
 function blankForm(plate, prov, chalk) {
   const r = lookup(plate), v = r.veh, s = ses(r), key = norm(plate);
   const f = { plate: key, prov, site: S.site, noPlate: false, mismatch: false, mnote: "", make: v ? v[0] : "", model: v ? v[1] : "", colour: v ? v[2] : "", vin: "", level: S.lastLevel || "", area: "", stall: "", landmark: "",
@@ -170,6 +178,7 @@ function lookupPlate(plate, opts = {}) {
   if (needSite()) { S.pend = { act: "plate-chip", v: plate }; return; }
   const p = norm(plate); if (!p) return;
   S.plate = p; S.useTyped = false; S.typed = ""; S.err = {}; S.recent = [p, ...S.recent.filter(x => x !== p)].slice(0, 5);
+  if (!opts.noCheck && !S.scan.some(r => r.plate === p)) S.scan.push({ plate: p, prov: S.prov, conf: 100, status: scanStatus(p), typed: true });
   if (!opts.noCheck && !S.tickets.some(t => t.kind === "check" && t.plate === p)) { const r = lookup(p); S.tickets.push({ id: "chk-" + p, kind: "check", plate: p, prov: S.prov, veh: vehText(r), site: S.site.name, at: nowMin(), day: "Today", status: "No violation", alerts: (r.alerts || []).some(a => a.t === "dnt") ? ["dnt"] : [], tag: listKind(r) }); }
   S.loadingCard = S.net !== "offline"; S.stack = [S.screen === "card" ? S.tab : S.screen]; S.screen = "card"; S.sheet = null; render();
   if (S.loadingCard) setTimeout(() => { S.loadingCard = false; if (S.screen === "card") render(true); }, 450);
@@ -220,7 +229,7 @@ const A = {
   enterapp() { S.screen = "check"; S.tab = "check"; S.stack = []; if (S.perms.loc !== "deny" && !S.site && !S.siteSheetShown) { S.siteSheetShown = true; S.sheet = { k: "site" }; } render(); },
   showpw() { S.showPw = !S.showPw; render(true); }, back,
   backticket() { S.screen = "ticket"; render(); },
-  closeov() { S.sheet = null; S.dlg = null; render(true); },
+  closeov() { if (S.sheet && S.sheet.k === "zone" && S.zoneBack) { S.sheet = { k: "scanres", plate: S.zoneBack }; S.zoneBack = ""; return render(true); } S.sheet = null; S.dlg = null; render(true); },
   /* permissions */
   askperm(el) { S.dlg = { k: "os", key: el.dataset.v }; render(true); },
   allperms() { S.permQueue = Object.keys(PERM).filter(k => !S.perms[k]); A.nextperm(); },
@@ -232,18 +241,19 @@ const A = {
   toggleperm(el) { const k = el.dataset.v; S.perms[k] = S.perms[k] === "allow" ? "deny" : "allow"; render(true); },
   /* site */
   sitesheet() { S.sheet = { k: "site" }; render(true); },
-  picksite(el) { S.site = SITES.find(s => s.id === el.dataset.v); S.sheet = null; const pend = S.pend; S.pend = null; if (S.form) { S.form.site = S.site; render(true); toast("Lot changed. The plate check ran again for this lot."); return; } if (S.site.note && !S.noteShown) { S.noteShown = {}; } if (S.site.note && !S.noteShown[S.site.id]) { S.noteShown[S.site.id] = 1; S.sheet = { k: "sitenote", text: S.site.note }; render(true); return; } render(true); if (pend) A[pend.act]({ dataset: { v: pend.v } }); },
+  picksite(el) { const prev = S.site; S.site = SITES.find(s => s.id === el.dataset.v); if (prev && prev.id !== S.site.id) S.scan = []; S.sheet = null; const pend = S.pend; S.pend = null; if (S.form) { S.form.site = S.site; render(true); toast("Lot changed. The plate check ran again for this lot."); return; } if (S.site.note && !S.noteShown) { S.noteShown = {}; } if (S.site.note && !S.noteShown[S.site.id]) { S.noteShown[S.site.id] = 1; S.sheet = { k: "sitenote", text: S.site.note }; render(true); return; } render(true); if (pend) A[pend.act]({ dataset: { v: pend.v } }); },
   /* check */
-  mode(el) { S.mode = el.dataset.v; S.err = {}; if (S.mode !== "scan") stopScan(); render(true); },
   provsheet() { S.sheet = { k: "prov" }; render(true); }, setprov(el) { S.prov = el.dataset.v; S.sheet = null; render(true); },
-  zonepick() { S.sheet = { k: "zone" }; render(true); }, setzone(el) { S.zone = el.dataset.v; S.sheet = null; render(true); },
+  zonepick() { S.zoneBack = S.sheet && S.sheet.k === "scanres" ? S.sheet.plate : ""; S.sheet = { k: "zone" }; render(true); }, setzone(el) { S.zone = el.dataset.v; S.sheet = S.zoneBack ? { k: "scanres", plate: S.zoneBack } : null; S.zoneBack = ""; render(true); },
   go() { const p = norm(S.typed); if (!p) { S.err = { typed: "Enter a plate number." }; return render(true); } if (/[^A-Z0-9]/.test(p)) { S.err = { typed: "Plate can only contain letters, numbers and hyphens." }; return render(true); } lookupPlate(p); },
   "plate-chip"(el) { lookupPlate(el.dataset.v); }, demoplate(el) { if (!S.user) return; if (!S.site) S.site = SITES[0]; S.screen = TABROOTS[S.screen] ? S.screen : "check"; S.tab = S.tab || "check"; lookupPlate(el.dataset.v); },
-  shutter() { const c = curCar(); S.viewI++; if (S.mode === "chalk") { if (c[1] < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: c[1], then: "chalk" }; return render(true); } return A.dochalk(c[0]); } if (c[1] < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: c[1], then: "check" }; return render(true); } lookupPlate(c[0]); },
   dochalk(plate) { if (needSite()) return; const c = makeChalk(plate, S.zone); if (!c) return; render(true); const id = c.id; S.toast = { msg: `Chalked ${plate} · expires ${fmt(c.start + c.limit)}`, undo: "chalk" }; S.undoId = id; clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(true); }, 4200); render(true); },
-  confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.status = scanStatus(p); S.scanHl = p; } render(true); } else lookupPlate(p); },
-  scantoggle() { if (S.scanOn) { stopScan(); return render(true); } if (needSite()) return; S.scanOn = true; scanTick(); scanTimer = setInterval(scanTick, 2200); render(true); },
-  scanrow(el) { const r = S.scan.find(x => x.plate === el.dataset.v); S.scanSel = el.dataset.v; if (r.conf < 80) { S.fixplate = r.plate; S.sheet = { k: "confirmplate", conf: r.conf, then: "scan" }; return render(true); } stopScan(); lookupPlate(r.plate, { noCheck: true }); },
+  confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.status = scanStatus(p); S.scanHl = p; } openScanRes(p); render(true); } else lookupPlate(p); },
+  scantoggle() { if (S.scanOn) { stopScan(); return render(true); } if (needSite()) return; if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } startScan(); render(true); },
+  scanrow(el) { const r = S.scan.find(x => x.plate === el.dataset.v); S.scanSel = el.dataset.v; stopScan(); if (r.conf < 80) { S.fixplate = r.plate; S.sheet = { k: "confirmplate", conf: r.conf, then: "scan" }; return render(true); } openScanRes(r.plate); render(true); },
+  scannext() { S.sheet = null; S.plate = ""; if (S.perms.cam !== "deny") startScan(); render(true); },
+  chalkhere() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; A.dochalk(p); if (S.keep && S.perms.cam !== "deny" && S.screen === "check") { startScan(); render(true); } },
+  scanfull() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; lookupPlate(p, { noCheck: true }); },
   "use-similar"(el) { S.plate = el.dataset.v; render(); }, "use-typed"() { S.useTyped = true; render(); },
   nextveh() { stopScan(); S.plate = ""; S.form = S.form && S.screen === "card" ? S.form : null; S.tab = "check"; S.screen = "check"; S.stack = []; S.sheet = null; render(); },
   /* chalk */
@@ -321,9 +331,17 @@ const A = {
   fbopen() { openFeedback(); },
 };
 function scanTick() {
+  if (!S.scanOn || S.sheet || S.dlg || S.cam || S.screen !== "check") return;
   const c = curCar(); S.viewI++;
-  if (S.scan.some(r => r.plate === c[0])) { S.scanHl = c[0]; } else { S.scan.push({ plate: c[0], prov: S.prov, conf: c[1], status: scanStatus(c[0]) }); S.scanHl = c[0]; }
-  if (S.screen === "check" && S.mode === "scan" && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(true);
+  let row = S.scan.find(r => r.plate === c[0]);
+  if (!row) { row = { plate: c[0], prov: S.prov, conf: c[1], status: scanStatus(c[0]) }; S.scan.push(row); }
+  S.scanHl = c[0];
+  if (!S.keep) { /* one vehicle: the camera closes on the first read and the result opens */
+    stopScan(); S.scanSel = c[0];
+    if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
+    return render(true);
+  }
+  if (!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(true);
 }
 function openCam(purpose) { if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } S.cam = { purpose }; render(true); }
 /* ---------------- jump (screen list in the review panel) ---------------- */
@@ -336,7 +354,9 @@ function jump(k) {
   if (k === "locked") { S.locked = true; return render(); } if (k === "expired") { S.expired = true; return render(); }
   if (k === "noloc") { S.perms.loc = "deny"; S.tab = "check"; S.screen = "check"; return render(); }
   if (k === "nosites") { S.screen = "nosites"; return render(); }
-  if (k === "check" || k === "scan" || k === "chalk") { S.tab = "check"; S.screen = "check"; S.mode = k === "check" ? "check" : k; return render(); }
+  if (k === "check") { S.tab = "check"; S.screen = "check"; S.keep = false; return render(); }
+  if (k === "scan" || k === "walk") { S.tab = "check"; S.screen = "check"; S.keep = k === "walk"; if (k === "walk" && !S.scan.length) { S.scan = CAMERA_CARS.slice(0, 3).map(x => ({ plate: x[0], prov: S.prov, conf: x[1], status: scanStatus(x[0]) })); S.viewI = 3; } startScan(); return render(); }
+  if (k === "scanres") { S.tab = "check"; S.screen = "check"; S.keep = false; if (!S.scan.some(r => r.plate === "ABC123")) S.scan.push({ plate: "ABC123", prov: "BC", conf: 96, status: scanStatus("ABC123") }); openScanRes("ABC123"); return render(); }
   if (k === "today" || k === "chalks" || k === "waiting") { S.tab = "today"; S.screen = "today"; S.seg = k === "chalks" ? "Chalks" : k === "waiting" ? "Waiting" : "Tickets"; if (k === "waiting" && !S.queue.length) S.queue = seedQueue(); return render(); }
   if (k === "profile") { S.tab = "profile"; S.screen = "profile"; return render(); }
   if (k === "card" || k === "cardtow" || k === "cardpaid") { S.tab = "check"; S.plate = k === "cardtow" ? "TOW555" : k === "cardpaid" ? "PAID88" : "ABC123"; S.stack = ["check"]; S.screen = "card"; return render(); }
