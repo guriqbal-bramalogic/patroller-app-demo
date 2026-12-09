@@ -643,6 +643,36 @@ small, .fld label em { font-size: 12px; }
 .android .search { background: var(--field); border: 1.5px solid var(--edge); color: var(--ink-3); }
 .phone .panel.dis, .phone .panel.na { background: transparent; border-style: dashed; box-shadow: none; }
 
+/* ===== v3 (designer feedback): clean white backgrounds and cards, soft grey shadow for depth ===== */
+.phone.android:not(.dk), .phone.ios:not(.dk) { --bg: #fff; --topfade: 255,255,255; --card: #fff; --sheet: #fff; --sheetg: rgba(255,255,255,.94); --edge: #eceff2; --shadow-card: 0 1px 2px rgba(60,72,88,.05), 0 6px 22px rgba(60,72,88,.10); }
+.phone.dk { --shadow-card: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35); }
+.phone .card, .phone .group, .phone .tile, .phone .grp, .phone .pcard, .phone .panel, .phone .tcard, .phone .vlist, .phone .strip:not(.amber):not(.stop), .phone .opt { box-shadow: var(--shadow-card); }
+.phone .vlist .pcard, .phone .tcard .kv { box-shadow: none; }
+.phone .strip:not(.amber):not(.stop) { background: var(--field); border: 1px solid var(--edge); }
+.phone:not(.dk) .tc-top { background: #fff; }
+.phone .panel.dis, .phone .panel.na { box-shadow: none; }
+.phone:not(.dk) .tabbar { box-shadow: 0 8px 28px rgba(60,72,88,.14); }
+.phone:not(.dk) .search { border: 1px solid var(--edge); box-shadow: var(--shadow-card); }
+.phone:not(.dk) .herob .chk .search { border: 0; box-shadow: none; }
+
+/* ===== v4 brand guide (Precise Parklink PROOF01 + colour palette sheet) ===== */
+.phone:not(.dk) { --act: #1D8773; --act-2: #166b5b; --ink: #000005; --ink-2: #4B5759; --grey: #CFD3D5; }
+.splash { background: #003B5D; }
+.dk .splash { background: linear-gradient(160deg, #0B2A3E, #061a27); }
+.pane[data-dark="1"] .bot::before { display: none; }
+
+/* ===== v5 sweep: no purple (not in the brand palette), white read-only boxes and icon circles ===== */
+.ltag.vip, .pill.p-vip, .verdict.v-dnt.k-vip { background: #003B5D; }
+.note.n-vip { background: #E5EDF2; color: #003B5D; }
+.dk .note.n-vip { background: #1D3646; color: #8CCDF2; } .dk .ltag.vip, .dk .pill.p-vip, .dk .verdict.v-dnt.k-vip { background: #2F6E96; }
+.phone:not(.dk) .gps { background: var(--field); border: 1.5px dashed var(--grey); }
+.phone:not(.dk) .big-ic, .phone:not(.dk) .empty .eico, .phone:not(.dk) .cam-ph .ci { background: #fff; border: 1px solid var(--edge); box-shadow: var(--shadow-card); }
+.phone:not(.dk) .empty .eico { border: 1px solid var(--edge); }
+.phone:not(.dk) .ico { background: #fff; border: 1px solid var(--edge); }
+
+/* teal 1D8773 (brand guide) is 4.4:1 with white: primary labels are bold and 19px so they count as large text (3:1 minimum) */
+.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not(.sm):not(.go):not([disabled]):not(.dis) { font-size: 19px; font-weight: 700; }
+
 </style>
 </head>
 <body>
