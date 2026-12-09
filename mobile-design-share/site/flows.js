@@ -65,7 +65,7 @@ let scanTimer = null, lastMinute = -1, lastAct = Date.now();
 const real = () => document.body.classList.contains("real");
 function tabsHTML(rail) {
   const tab = (k, n, i) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}" aria-label="${n}"><span class="in">${ic(i, 24)}</span><span>${n}</span>${k === "today" && attn() ? `<span class="dot">${attn()}</span>` : ""}</button>`;
-  const nav = `<nav class="tabbar" aria-label="Main">${tab("today", "Today", "list")}${tab("check", "Check", "scan")}${tab("profile", "Profile", "user")}</nav>`;
+  const nav = `<nav class="tabbar" aria-label="Main">${tab("check", "Check", "scan")}${tab("today", "Today", "list")}${tab("profile", "Profile", "user")}</nav>`;
   return rail ? nav : `<div class="tabwrap">${nav}</div>`;
 }
 function paneHTML(o, rail, cls) {

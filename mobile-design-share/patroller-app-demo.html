@@ -489,6 +489,10 @@ small, .fld label em { font-size: 12px; }
 .chk .provchip { height: 56px; border: 2px solid var(--grey); } .chk .btn.go { width: 56px; min-width: 56px; height: 56px; }
 .chk .search svg { display: none; } .chk .search { padding: 0 16px; } .chk .search input::placeholder { font-size: 17px; }
 
+/* Check tab: the whole work area is centred, across and down, between the lot bar and the tab bar */
+.checkpad { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: 0 auto; padding-top: 8px; padding-bottom: 8px; }
+.checkpad .chk { margin-bottom: 18px; }
+
 </style>
 </head>
 <body>
@@ -1098,7 +1102,7 @@ let scanTimer = null, lastMinute = -1, lastAct = Date.now();
 const real = () => document.body.classList.contains("real");
 function tabsHTML(rail) {
   const tab = (k, n, i) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}" aria-label="${n}"><span class="in">${ic(i, 24)}</span><span>${n}</span>${k === "today" && attn() ? `<span class="dot">${attn()}</span>` : ""}</button>`;
-  const nav = `<nav class="tabbar" aria-label="Main">${tab("today", "Today", "list")}${tab("check", "Check", "scan")}${tab("profile", "Profile", "user")}</nav>`;
+  const nav = `<nav class="tabbar" aria-label="Main">${tab("check", "Check", "scan")}${tab("today", "Today", "list")}${tab("profile", "Profile", "user")}</nav>`;
   return rail ? nav : `<div class="tabwrap">${nav}</div>`;
 }
 function paneHTML(o, rail, cls) {
