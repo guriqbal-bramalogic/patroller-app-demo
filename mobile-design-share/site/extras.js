@@ -31,7 +31,7 @@ SCR.notifs = () => {
     <div class="chips" style="margin-bottom:6px">${[["All", "All"], ["Tow", "Tow and wheel-lock"], ["Other", "Chalks and office"]].map(([v, n]) => `<button class="chip sm${f === v ? " on" : ""}" data-set="nf" data-v="${v}">${n}</button>`).join("")}</div>
     ${nw.length ? `<div class="sec-h"><span>New</span><span>${nw.length}</span></div>${nw.map(card).join("")}` : ""}
     ${old.length ? `<div class="sec-h"><span>Earlier</span></div>${old.map(card).join("")}` : ""}
-    ${shown.length ? "" : `<div class="card center muted" style="margin-top:12px">${ic("bell", 28)}<p style="margin:8px 0 0">Nothing here yet. Tow flags, chalk reminders and office replies show up here.</p></div>`}</div>` };
+    ${shown.length ? "" : `${emptyHTML("bell", "Nothing here yet", "Tow flags, chalk reminders and office replies show up here.")}`}</div>` };
 };
 SCR.notifsettings = () => {
   S.np = S.np || { tow: true, rule: true, lock: true, chalk: true, reply: true };

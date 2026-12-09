@@ -44,9 +44,21 @@ function overlay() {
     if (d.k === "signoutok") h += wrapD(`<h3>Sign out?</h3><div class="muted small">Cached lookup data on this phone will be cleared.</div><div class="acts"><button class="btn sec" data-act="closeov">Stay</button><button class="btn dng" data-act="dosignout">Sign out</button></div>`);
   }
   if (typeof EXOVER === "function") h += EXOVER(wrapS, wrapD, optRow);
+  if (S.scanOn && S.screen === "check" && !S.cam) h = scanHTML() + h;
   if (S.cam) h += camHTML();
   if (S.toast) h += `<div class="toast" role="status">${ic("check")}<span>${esc(S.toast.msg)}</span>${S.toast.undo ? `<button data-act="undo">Undo</button>` : ""}</div>`;
   return h;
+}
+/* ---------------- full-screen plate scanner ---------------- */
+function scanHTML() {
+  const hit = S.scanHit, ok = hit && hit.conf >= 80, c = curCar(), fresh = S.scanFresh; S.scanFresh = false;
+  const plate = hit ? hit.plate : c[0];
+  const label = hit ? (ok ? "Plate found" : "Not sure, check the letters") : "Looking for a plate";
+  return `<div class="camov scanfs${fresh ? " in" : ""}${S.torch ? " torch" : ""}${hit ? (ok ? " hit" : " weak") : ""}" role="dialog" aria-label="Plate scanner">
+    ${sceneSVG(plate, CAR_COLOURS[plate])}<div class="vig"></div><div class="ret"><i class="sline"></i></div>
+    <div class="camtop"><button class="ib" data-act="scantoggle" aria-label="Close scanner">${ic("x", 24)}</button>${pill("dark", label, hit ? "check" : "scan")}<button class="ib${S.torch ? " on" : ""}" data-act="torch" aria-pressed="${!!S.torch}" aria-label="Light">${ic("bolt", 22)}</button></div>
+    <div class="scanhint">${hit ? `<div class="found"><b>${esc(hit.plate)}</b><span>${esc(S.prov)}</span></div>` : `<b>Point at the plate</b><span>Hold steady. It reads by itself.</span>`}</div>
+    <div class="scanbot"><button class="chip sm" data-act="scantype">${ic("edit", 18)} Type plate instead</button></div></div>`;
 }
 /* ---------------- camera overlay ---------------- */
 const CAMP = { ticket: n => PHOTO_LABELS[n] || "Photo", chalk: () => "Chalk photo", windshield: () => "Windshield photo", tow: (n, lock) => (lock ? ["Lock position", "Notice on vehicle"] : ["Vehicle before towing", "Tow sign"])[n] || "Photo", detail: () => "Added later" };
@@ -61,11 +73,14 @@ function camHTML() {
 /* ---------------- render ---------------- */
 const TABROOTS = { check: 1, today: 1, profile: 1 };
 const FULLSCR = { splash: 1, signin: 1, perms: 1, nosites: 1 };
-let scanTimer = null, lastMinute = -1, lastAct = Date.now();
+let scanLock = null, scanTimer = null, lastMinute = -1, lastAct = Date.now();
 const real = () => document.body.classList.contains("real");
+const TABIDX = { check: 0, today: 1, profile: 2 };
+let lastTab = null, lastScreen = null, lastKey = null, lastDepth = 0;
 function tabsHTML(rail) {
   const tab = (k, n, i) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}" aria-label="${n}"><span class="in">${ic(i, 24)}</span><span>${n}</span>${k === "today" && attn() ? `<span class="dot">${attn()}</span>` : ""}</button>`;
-  const nav = `<nav class="tabbar" aria-label="Main">${tab("check", "Check", "scan")}${tab("today", "Today", "list")}${tab("profile", "Profile", "user")}</nav>`;
+  const from = lastTab && TABIDX[lastTab] != null ? TABIDX[lastTab] : TABIDX[S.tab], slide = from !== TABIDX[S.tab];
+  const nav = `<nav class="tabbar${slide ? " slide" : ""}" style="--i:${TABIDX[S.tab] || 0};--from:${from || 0}" aria-label="Main">${tab("check", "Check", "scan")}${tab("today", "Today", "list")}${tab("profile", "Profile", "user")}</nav>`;
   return rail ? nav : `<div class="tabwrap">${nav}</div>`;
 }
 function paneHTML(o, rail, cls) {
@@ -77,7 +92,7 @@ function sideCheck() {
   const todayT = S.tickets.filter(t => t.kind === "ticket" && t.day === "Today"), open = S.chalks.filter(c => c.mine && chalkOpen(c)).sort((a, b) => chalkLeft(a) - chalkLeft(b));
   const rec = S.site ? S.recent.slice(0, 6).map(p => { const r = lookup(p), v = verdict(r); return `<button class="pcard" data-act="plate-chip" data-v="${p}"><div class="top2">${plateChip(p, S.prov, 1)}<span class="small muted">${esc(vehText(r))}</span></div><div class="sub"><b>${esc(v.t)}</b> · ${esc(v.s)}</div></button>`; }).join("") : "";
   return { side: 1, hdr: `<div class="hd tabhd"><h2 class="lg">Activity</h2></div>`, body: `<div class="pad"><div class="tiles"><div class="tile"><b>${todayT.length}</b><span>Tickets today</span></div><div class="tile"><b>${open.length}</b><span>Open chalks</span></div><div class="tile"><b>${qn()}</b><span>Waiting to upload</span></div></div>
-    <div class="sec-h"><span>Recent checks</span></div>${rec || `<div class="card center muted">Plates you check show up here. Tap one to open it again.</div>`}
+    <div class="sec-h"><span>Recent checks</span></div>${rec || `${emptyHTML("search", "No checks yet", "Plates you check show up here. Tap one to open it again.")}`}
     ${open.length ? `<div class="sec-h"><span>Chalks, soonest first</span></div>${open.slice(0, 3).map(c => `<button class="pcard" data-act="goto" data-v="chalks"><div class="top2">${plateChip(c.plate, c.prov, 1)}<span class="cnt ${chalkLeft(c) <= 0 ? "bad" : chalkLeft(c) < 10 ? "warn" : "good"}">${chalkLeft(c) > 0 ? chalkLeft(c) + " min left" : -chalkLeft(c) + " min over"}</span></div><div class="sub">${esc(c.zone)} · started ${fmt(c.start)}</div></button>`).join("")}` : ""}
     ${todayT.length ? `<div class="sec-h"><span>Latest tickets</span></div>${todayT.slice(0, 3).map(t => `<button class="pcard" data-act="open" data-v="${t.id}"><div class="top2">${plateChip(t.plate, t.prov, 1)}${statusPill(t)}</div><div class="sub">${t.type} · $${t.amt} · ${fmt(t.at)}</div></button>`).join("")}` : ""}</div>` };
 }
@@ -95,7 +110,7 @@ function phoneHTML() {
   const scr = root || (S.boot === "splash" ? SCR.splash() : null);
   const cur = scr || SCR[S.screen]();
   const full = root || FULLSCR[S.screen] || S.boot === "splash";
-  const sb = `<div class="sb${cur.dark && S.boot === "splash" ? " dark" : ""}${cur.noStatus ? " hidden" : ""}"><span>${NOW()}</span><span class="r">${off ? ic("wifiOff") : ic("signal")}${platOf() === "ios" ? `<svg class="i" viewBox="0 0 28 14" style="width:26px;height:13px"><rect x="1" y="1" width="22" height="12" rx="4" fill="none" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="18" height="8" rx="2.5" fill="currentColor" stroke="none"/></svg>` : "<span>100%</span>"}</span></div>`;
+  const sb = `<div class="sb${cur.dark && S.boot === "splash" ? " dark" : ""}${cur.noStatus ? " hidden" : ""}${S.scanOn && S.screen === "check" && !S.cam ? " onscan" : ""}"><span>${NOW()}</span><span class="r">${off ? ic("wifiOff") : ic("signal")}${platOf() === "ios" ? `<svg class="i" viewBox="0 0 28 14" style="width:26px;height:13px"><rect x="1" y="1" width="22" height="12" rx="4" fill="none" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="18" height="8" rx="2.5" fill="currentColor" stroke="none"/></svg>` : "<span>100%</span>"}</span></div>`;
   const ban = !cur.noBanner && !full ? (off ? `<div class="banner off" role="status">${ic("wifiOff")}Offline. Tickets are saved on this phone.${qn() ? ` ${qn()} waiting.` : ""}</div>` : weak ? `<div class="banner weak" role="status">${ic("signal")}Weak signal. Sending may be slow.</div>` : "") : "";
   let panes;
   if (tablet && !full) {
@@ -116,15 +131,25 @@ function measure() {
 function fit() {
   const ph = $("phone"), pw = document.querySelector(".pw");
   if (real()) { ph.style.zoom = 1; return; }
-  const W = isTablet() ? 1100 : 410, H = isTablet() ? 770 : 820, z = Math.min(1, (pw.clientWidth - 24) / W, (pw.clientHeight - 24) / H);
+  const dv = devInfo(), W = isTablet() ? 1100 : dv[1] + 40, H = isTablet() ? 770 : dv[2] + 40, z = Math.min(1, (pw.clientWidth - 24) / W, (pw.clientHeight - 24) / H);
   ph.style.zoom = z > 0 ? z : 1;
 }
 function render(keep) {
   if (!keep && S.toast) { clearTimeout(toast.t); S.toast = null; }
   const ph = $("phone"), vs = [...ph.querySelectorAll(".view")].map(v => v.scrollTop), a = document.activeElement, bind = a && a.dataset && a.dataset.bind, pos = a && a.selectionStart;
   const dk = S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  ph.className = `phone ${platOf()}${isTablet() ? " tablet" : ""}${dk ? " dk" : ""}${S.hc ? " hc" : ""}`; ph.style.setProperty("--fs", S.fs);
-  ph.innerHTML = phoneHTML();
+  const dv = devInfo(), key = [S.screen, S.tab, S.boot, S.locked ? 1 : 0, S.expired ? 1 : 0].join("|");
+  let go = "";
+  if (lastKey !== null && key !== lastKey) {
+    const wasRoot = !!TABROOTS[lastScreen], isRoot = !!TABROOTS[S.screen];
+    if (wasRoot && isRoot) go = TABIDX[S.screen] > TABIDX[lastScreen] ? "go-r" : "go-l";
+    else if (isRoot) go = "go-l"; else if (wasRoot) go = "go-r"; else go = S.stack.length >= lastDepth ? "go-r" : "go-l";
+  }
+  ph.className = `phone ${platOf()}${isTablet() ? " tablet" : ""}${dv[3] === "notch" && !isTablet() ? " notch" : ""}${dk ? " dk" : ""}${S.hc ? " hc" : ""}`; ph.style.setProperty("--fs", S.fs);
+  if (isTablet()) { ph.style.removeProperty("--pw"); ph.style.removeProperty("--ph"); } else { ph.style.setProperty("--pw", dv[1] + 20 + "px"); ph.style.setProperty("--ph", dv[2] + 20 + "px"); }
+  ph.innerHTML = phoneHTML(); if ($("dev") && $("dev").value !== S.dev) $("dev").value = S.dev;
+  if (go) ph.querySelectorAll(".view").forEach(v => v.classList.add(go));
+  lastKey = key; lastScreen = S.screen; lastTab = S.tab; lastDepth = S.stack.length;
   measure();
   if (keep) ph.querySelectorAll(".view").forEach((v, i) => { if (vs[i] != null) v.scrollTop = vs[i]; });
   if (bind) { const el = ph.querySelector(`[data-bind="${bind}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
@@ -151,8 +176,8 @@ function toast(msg, undo) { clearTimeout(toast.t); S.toast = { msg, undo }; rend
 function go(screen) { if (S.screen !== screen) S.stack.push(S.screen); S.screen = screen; S.sheet = null; S.dlg = null; render(); }
 function back() { const p = S.stack.pop(); S.screen = p || S.tab; S.sheet = null; S.dlg = null; render(); }
 const needSite = () => { if (!S.site) { S.sheet = { k: "site" }; render(true); return true; } };
-function stopScan() { S.scanOn = false; clearInterval(scanTimer); scanTimer = null; }
-function startScan() { S.scanOn = true; clearInterval(scanTimer); scanTimer = setInterval(scanTick, 1700); }
+function stopScan() { S.scanOn = false; S.scanHit = null; clearInterval(scanTimer); clearTimeout(scanLock); scanTimer = null; scanLock = null; }
+function startScan() { S.scanOn = true; S.scanHit = null; S.scanFresh = true; clearInterval(scanTimer); clearTimeout(scanLock); scanTimer = setInterval(scanTick, 1700); }
 /* the result of a scan: a compact sheet. A plate with look-alikes goes to the vehicle card, which asks which one is right. */
 function openScanRes(plate) {
   stopScan(); S.plate = norm(plate); const r = lookup(S.plate);
@@ -247,6 +272,9 @@ const A = {
   provsheet() { S.sheet = { k: "prov" }; render(true); }, setprov(el) { S.prov = el.dataset.v; S.sheet = null; render(true); },
   zonepick() { S.zoneBack = S.sheet && S.sheet.k === "scanres" ? S.sheet.plate : ""; S.sheet = { k: "zone" }; render(true); }, setzone(el) { S.zone = el.dataset.v; S.sheet = S.zoneBack ? { k: "scanres", plate: S.zoneBack } : null; S.zoneBack = ""; render(true); },
   go() { const p = norm(S.typed); if (!p) { S.err = { typed: "Enter a plate number." }; return render(true); } if (/[^A-Z0-9]/.test(p)) { S.err = { typed: "Plate can only contain letters, numbers and hyphens." }; return render(true); } lookupPlate(p, { sheet: true }); },
+  torch() { S.torch = !S.torch; render(true); },
+  scantype() { stopScan(); render(true); setTimeout(() => { const i = document.querySelector('#phone [data-bind="typed"]'); if (i) i.focus(); }, 80); },
+  poke(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 650); },
   "plate-chip"(el) { lookupPlate(el.dataset.v); }, demoplate(el) { if (!S.user) return; if (!S.site) S.site = SITES[0]; S.screen = TABROOTS[S.screen] ? S.screen : "check"; S.tab = S.tab || "check"; lookupPlate(el.dataset.v); },
   dochalk(plate) { if (needSite()) return; const c = makeChalk(plate, S.zone); if (!c) return; render(true); const id = c.id; S.toast = { msg: `Chalked ${plate} · expires ${fmt(c.start + c.limit)}`, undo: "chalk" }; S.undoId = id; clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(true); }, 4200); render(true); },
   confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.status = scanStatus(p); S.scanHl = p; } openScanRes(p); render(true); } else lookupPlate(p); },
@@ -332,15 +360,19 @@ const A = {
   officerelease() { const r = S.records.find(x => x.status !== "Released"); if (!r) return toast("No open record to release"); r.status = "Released"; r.log.push(["Released", NOW()]); render(true); toast(r.id + " released by the office"); },
 };
 function scanTick() {
-  if (!S.scanOn || S.sheet || S.dlg || S.cam || S.screen !== "check") return;
+  if (!S.scanOn || S.scanHit || S.sheet || S.dlg || S.cam || S.screen !== "check") return;
   const c = curCar(); S.viewI++;
   let row = S.scan.find(r => r.plate === c[0]);
   if (!row) { row = { plate: c[0], prov: S.prov, conf: c[1], status: scanStatus(c[0]) }; S.scan.push(row); }
-  S.scanHl = c[0];
-  /* one vehicle: the camera closes on the first read and the result opens */
-  stopScan(); S.scanSel = c[0];
-  if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
-  render(true);
+  S.scanHl = c[0]; S.scanSel = c[0];
+  /* one vehicle: the frame locks on the plate, then the camera closes and the result opens */
+  clearInterval(scanTimer); scanTimer = null; S.scanHit = { plate: c[0], conf: row.conf }; render(true);
+  scanLock = setTimeout(() => {
+    if (!S.scanOn || !S.scanHit) return;
+    stopScan();
+    if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
+    render(true);
+  }, 850);
 }
 function openCam(purpose) { if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } S.cam = { purpose }; render(true); }
 /* ---------------- jump (screen list in the review panel) ---------------- */

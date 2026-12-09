@@ -9,6 +9,7 @@ const tgl = (path, on, label, sub) => `<div class="sw"><div class="t">${label}${
 const chips = (path, vals, cur, sm) => `<div class="chips">${vals.map(v => `<button class="chip${sm ? " sm" : ""}${cur === v ? " on" : ""}" data-set="${path}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
 const sel = (path, cur, vals, ph) => `<select data-bind="${path}"><option value="">${ph}</option>${vals.map(v => `<option${v === cur ? " selected" : ""}>${v}</option>`).join("")}</select>`;
 const wait = () => `<div class="wavy" role="status" aria-label="Working"></div>`;
+const emptyHTML = (icon, title, hint) => `<div class="empty"><button class="eico" data-act="poke" aria-label="${esc(title)}">${ic(icon, 30)}</button><b>${title}</b><span>${hint}</span></div>`;
 const siteChip = () => S.site ? `<button class="sitechip" data-act="sitesheet">${ic("pin", 16)}<b>${esc(S.site.name)}</b>${ic("chevD", 16)}</button>` : `<button class="sitechip warn" data-act="sitesheet">${ic("pin", 16)}<b>Choose your lot</b>${ic("chevD", 16)}</button>`;
 const statusPill = t => ({ Paid: pill("ok", "Paid", "check"), "In review": pill("info", "In review"), Queued: pill("info", "Queued", "sync"), "Needs attention": pill("stop", "Needs attention"), Pending: pill("neu", "Submitted"), "No violation": pill("neu", "Checked") }[t.status] || "");
 const attn = () => S.tickets.filter(t => t.status === "In review" || t.status === "Needs attention").length;
@@ -53,7 +54,6 @@ SCR.check = () => {
   if (S.perms.loc === "deny") return stateScr("pinOff", "Location is off", "Location is needed to find your lot and stamp your tickets. Turn it on in Settings. Picking a site and issuing stay blocked until it is on.", `<button class="btn block" data-act="opensettings" data-v="loc">Open Settings</button>`, 0, 1);
   const c = curCar(), camOff = S.perms.cam === "deny", f = S.form, due = dueN(), w = qn(), fl = flaggedAtSite(), on = S.scanOn && !camOff;
   const view = camOff ? `<div class="cam-v off"><div class="cam-off">${ic("camera", 30)}<b>Camera is off</b><span>Type the plate below, or turn the camera on.</span><button class="chip sm" data-act="opensettings" data-v="cam">Open Settings</button></div></div>`
-    : on ? `<div class="cam-v" id="viewfinder">${sceneSVG(c[0], CAR_COLOURS[c[0]])}<div class="ret"></div><div class="lbl">${pill("dark", "Looking for a plate", "scan")}</div><button class="shut wide" data-act="scantoggle">${ic("x", 22)} Stop</button></div>`
     : `<div class="cam-ph"><button class="btn" data-act="scantoggle">${ic("scan", 22)} Scan plate</button></div>`;
   return { tabs: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="pad checkpad">
     ${f ? `<div class="strip amber"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)} · saved ${NOW()}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
@@ -66,7 +66,7 @@ SCR.check = () => {
 };
 function scanList() {
   const head = n => `<div class="sec-h"><span>This visit</span><span>${n ? n + " plate" + (n > 1 ? "s" : "") : ""}</span></div>`;
-  if (!S.scan.length) return head(0) + `<div class="card center muted small">Plates you scan or type show here with their status.</div>`;
+  if (!S.scan.length) return head(0) + `${emptyHTML("scan", "No plates checked yet", "Plates you scan or type show here with their status.")}`;
   S.scan.forEach(r => { r.status = scanStatus(r.plate); });
   const rows = S.scan.sort((a, b) => SCAN_ORDER.indexOf(a.status) - SCAN_ORDER.indexOf(b.status));
   const pc = s => ({ "No session": "stop", VIP: "vip", Staff: "staff", Flagged: "dark", Chalked: "warn", Ticketed: "neu", "In grace": "warn", Valid: "ok" }[s]);
@@ -245,19 +245,19 @@ SCR.today = () => {
     <div class="search">${ic("search")}<input data-bind="q" value="${esc(S.q)}" placeholder="Plate or ticket number" aria-label="Search"></div>
     <div class="chips scrollx">${["All", "In review", "Checked"].map(c => `<button class="chip sm${F === c ? " on" : ""}" data-set="filter" data-v="${c}">${c}</button>`).join("")}</div>
     ${list.length ? list.map(t => `<button class="pcard${S.hl === t.id ? " hlrow" : ""}" data-act="${t.kind === "record" ? "openrec" : "open"}" data-v="${t.id}"><div class="top2">${plateChip(t.plate, t.prov, 1)}${listTag(t.tag)}${t.kind === "record" ? pill("stop", t.status, t.r.kind === "lock" ? "lock" : "tow") : statusPill(t)}</div>
-      <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("") : `<div class="card center"><b>${F === "All" && !q ? "No tickets yet." : "Nothing here."}</b><div class="muted small">${F === "All" && !q ? "Tickets you issue show up here." : "Try another filter."}</div></div>`}`;
+      <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("") : `${emptyHTML(F === "All" && !q ? "list" : "search", F === "All" && !q ? "No tickets yet" : "Nothing here", F === "All" && !q ? "Tickets you issue show up here." : "Try another filter.")}`}`;
   } else if (seg === "Chalks") {
     const mine = S.chalks.filter(c => c.mine).sort((a, b) => chalkLeft(a) - chalkLeft(b)), others = S.chalks.filter(c => !c.mine);
     const pc = st => ({ Active: "ok", "Due soon": "warn", Expired: "stop", Ticketed: "neu", Closed: "neu" }[st]);
     const row = (c, mineRow) => { const st = chalkState(c), L = chalkLeft(c); return `<div class="card"><div class="row2">${plateChip(c.plate, c.prov, 1)}<span class="gr"></span>${pill(pc(st), st)}</div><div class="small muted" style="margin-top:6px">${c.veh} · ${c.zone}${c.by ? " · by " + c.by : ""}${c.session ? " · session present" : ""}</div><div class="small muted">Started ${fmt(c.start)} · ${L > 0 ? "expires" : "expired"} ${fmt(c.start + c.limit)}</div>
       ${st === "Closed" || st === "Ticketed" ? "" : `<div class="cnt ${L <= 0 ? "bad" : L < 10 ? "warn" : "good"}">${L > 0 ? L + " min left" : -L + " min over the limit"}</div>`}
       ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px">${L <= 0 ? `<button class="btn sm" data-act="chalkticket" data-v="${c.id}">Issue ticket</button>` : ""}<button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng" data-act="chalkcancel" data-v="${c.id}">Cancel</button>` : ""}</div>` : ""}</div>`; };
-    inner = `${mine.length ? mine.map(c => row(c, true)).join("") : `<div class="card center muted">No chalks yet. Use Chalk on the Check tab.</div>`}
+    inner = `${mine.length ? mine.map(c => row(c, true)).join("") : `${emptyHTML("clock", "No chalks yet", "Use Chalk on the Check tab.")}`}
       ${others.length ? `<div class="sec-h"><span>Others at this lot (read only)</span></div>${others.map(c => row(c, false)).join("")}` : ""}`;
   } else {
     const off = S.net === "offline", items = S.queue, pc = s => ({ Queued: "info", Sending: "info", Submitted: "ok", "Failed (will retry)": "warn", "Needs attention": "stop", "Held for review": "info" }[s]);
     inner = `<div class="tiles"><div class="tile"><b>${w}</b><span>Waiting</span></div><div class="tile"><b>${items.filter(i => i.state === "Needs attention").length}</b><span>Need attention</span></div><div class="tile"><b>${items.filter(i => i.state === "Submitted").length}</b><span>Sent</span></div></div>
-    ${items.length ? `<div class="card list tight">${items.map(i => `<div class="qi"><div class="gr"><b>${i.what} · ${i.id}</b><div class="small muted">${i.note}</div></div>${pill(pc(i.state), i.state)}</div>`).join("")}</div>` : `<div class="card center"><b>Nothing waiting.</b><div class="muted small">Everything has been sent.</div></div>`}
+    ${items.length ? `<div class="card list tight">${items.map(i => `<div class="qi"><div class="gr"><b>${i.what} · ${i.id}</b><div class="small muted">${i.note}</div></div>${pill(pc(i.state), i.state)}</div>`).join("")}</div>` : `${emptyHTML("check", "Nothing waiting", "Everything has been sent.")}`}
     <button class="btn block${off || !w ? " dis" : ""}" ${off || !w ? "disabled" : ""} data-act="syncnow">${ic("sync", 20)} Sync now</button>${off ? `<div class="small muted center" style="margin-top:6px">You are offline. Items send by themselves when you are back online.</div>` : `<div class="small muted center" style="margin-top:6px">Sends by itself every 10 minutes.</div>`}`;
   }
   return { tabs: 1, hdr: `<div class="hd tabhd"><h2 class="lg">Today</h2></div>`, body: `<div class="pad"><div class="seg three">${[["Tickets", ""], ["Chalks", open.length || ""], ["Waiting", w || ""]].map(([n, c]) => `<button class="${seg === n ? "on" : ""}" data-set="seg" data-v="${n}">${n}${c ? ` <i>${c}</i>` : ""}</button>`).join("")}</div>${inner}</div>` };

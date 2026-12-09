@@ -76,7 +76,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 /* =====================================================================
    PHONE: structure shared by Android and iPhone/iPad. Every pane has a top overlay, a scrolling view and a bottom overlay.
    ===================================================================== */
-.phone { position: relative; width: 390px; height: 800px; border-radius: 52px; border: 10px solid #101820; overflow: hidden; box-shadow: var(--sh-2); display: flex; flex-direction: column; font-family: var(--font); font-size: calc(14px * var(--fs)); background: var(--bg); color: var(--ink); }
+.phone { position: relative; width: var(--pw, 390px); height: var(--ph, 800px); border-radius: 52px; border: 10px solid #101820; overflow: hidden; box-shadow: var(--sh-2); display: flex; flex-direction: column; font-family: var(--font); font-size: calc(14px * var(--fs)); background: var(--bg); color: var(--ink); }
 .phone.tablet { width: 1100px; height: 770px; border-radius: 34px; border-width: 12px; }
 .phone .cam { position: absolute; z-index: 60; background: #000; left: 50%; transform: translateX(-50%); }
 .panes { flex: 1; min-height: 0; position: relative; }
@@ -476,6 +476,79 @@ small, .fld label em { font-size: 12px; }
 .chk .provchip { height: 56px; border: 2px solid var(--grey); } .chk .btn.go { width: 56px; min-width: 56px; height: 56px; }
 .chk .search svg { display: none; } .chk .search { padding: 0 16px; } .chk .search input::placeholder { font-size: 17px; }
 
-/* Check tab: the whole work area is centred, across and down, between the lot bar and the tab bar */
-.checkpad { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: 0 auto; padding-top: 8px; padding-bottom: 8px; }
+/* Check tab: content sits at the top, centred across */
+.checkpad { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; max-width: 420px; margin: 0 auto; padding-top: 8px; padding-bottom: 8px; }
 .checkpad .chk { margin-bottom: 18px; }
+
+
+/* ===== Phone sizes: notch iPhones (11 to 14) have a notch and a shorter status bar ===== */
+.phone.ios.notch { border-radius: 46px; }
+.ios.notch .cam { top: 0; width: 156px; height: 30px; border-radius: 0 0 18px 18px; }
+.ios.notch .sb { height: 44px; padding: 14px 28px 0 30px; font-size: 15px; }
+
+/* ===== Motion ===== */
+@keyframes viewInR { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
+@keyframes viewInL { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.view.go-r { animation: viewInR .34s cubic-bezier(.2,.8,.2,1) both; } .view.go-l { animation: viewInL .34s cubic-bezier(.2,.8,.2,1) both; }
+.view.go-r .pad > *, .view.go-l .pad > * { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.view[class*="go-"] .pad > :nth-child(1) { animation-delay: .04s; } .view[class*="go-"] .pad > :nth-child(2) { animation-delay: .09s; } .view[class*="go-"] .pad > :nth-child(3) { animation-delay: .14s; }
+.view[class*="go-"] .pad > :nth-child(4) { animation-delay: .19s; } .view[class*="go-"] .pad > :nth-child(5) { animation-delay: .24s; } .view[class*="go-"] .pad > :nth-child(n+6) { animation-delay: .29s; }
+.view[class*="go-"] .checkpad > * { animation-name: rise; }
+
+/* tab bar: one pill slides to the chosen tab and its icon pops */
+.tabwrap .tabbar { position: relative; }
+.tabwrap .tabbar::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 999px; background: var(--tab-on); box-shadow: inset 0 1px 0 rgba(255,255,255,.7); transform: translateX(calc(var(--i) * 100%)); }
+.tabwrap .tabbar.slide::before { animation: pillslide .42s cubic-bezier(.3,1.25,.5,1); }
+@keyframes pillslide { from { transform: translateX(calc(var(--from) * 100%)); } to { transform: translateX(calc(var(--i) * 100%)); } }
+.tabwrap .tabbar button { z-index: 1; } .tabwrap .tabbar button.on { background: none; box-shadow: none; }
+.tabbar button .in { display: inline-flex; transition: transform .2s; } .tabbar button:active .in { transform: scale(.88); }
+.tabbar.slide button.on .in { animation: tabpop .5s cubic-bezier(.3,1.7,.5,1); }
+@keyframes tabpop { 0% { transform: scale(.7) translateY(4px); } 60% { transform: scale(1.18) translateY(-2px); } 100% { transform: none; } }
+
+/* press feedback */
+.phone .btn, .phone .pcard, .phone .lrow, .phone .chip, .phone .sitechip, .phone .strip, .phone .ib { transition: transform .14s ease, background-color .2s, box-shadow .2s; }
+.phone .btn:active, .phone .pcard:active, .phone .lrow:active, .phone .chip:active, .phone .sitechip:active, .phone .strip:active { transform: scale(.97); }
+.phone .ib:active { transform: scale(.9); }
+
+/* empty states: the icon floats, a ring pulses, and a tap makes it jump */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 26px 20px 18px; }
+.empty .eico { position: relative; width: 68px; height: 68px; border-radius: 50%; border: 0; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; background: var(--navy-soft); color: var(--navy-t); cursor: pointer; animation: efloat 3.4s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.empty .eico::before, .empty .eico::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--navy-t); opacity: 0; animation: ering 3.4s ease-out infinite; }
+.empty .eico::after { animation-delay: 1.1s; }
+.empty .eico.pop { animation: epop .6s cubic-bezier(.3,1.6,.5,1); }
+.empty b { font: 600 16px/22px var(--font); color: var(--ink); } .empty span { font: 400 13px/19px var(--font); color: var(--ink-3); max-width: 250px; }
+@keyframes efloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes ering { 0% { transform: scale(.85); opacity: .4; } 70%, 100% { transform: scale(1.65); opacity: 0; } }
+@keyframes epop { 0% { transform: scale(1); } 30% { transform: scale(1.22) rotate(-10deg) translateY(-8px); } 60% { transform: scale(.94) rotate(6deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .phone *, .phone *::before, .phone *::after { animation: none !important; transition: none !important; } }
+
+
+/* ===== Full-screen plate scanner ===== */
+.sb.onscan { position: relative; z-index: 50; background: transparent; color: #fff; }
+.camov.scanfs { background: radial-gradient(120% 80% at 50% 45%, #2b353c, #0a0f12); z-index: 44; }
+.camov.scanfs svg.scene { left: -25%; width: 150%; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent); }
+.camov.scanfs.in { animation: scanin .35s cubic-bezier(.2,.8,.2,1) both; } .camov.scanfs.in svg.scene { animation: approach 1.4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes scanin { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes approach { from { transform: translateY(-58%) scale(.86); } to { transform: translateY(-58%) scale(1); } }
+.scanfs.torch svg.scene { filter: brightness(1.3) contrast(.95); }
+.scanfs .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 42% at 50% 52%, transparent 45%, rgba(0,0,0,.6)), linear-gradient(rgba(0,0,0,.55), transparent 22%, transparent 68%, rgba(0,0,0,.72)); }
+.scanfs .ret { left: 9%; right: 9%; top: calc(50% - 30px); height: 88px; border-color: rgba(255,255,255,.92); transition: border-color .2s, box-shadow .2s; animation: retpulse 1.6s ease-in-out infinite; }
+@keyframes retpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+.scanfs .sline { position: absolute; left: 8px; right: 8px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #5ee0c0, transparent); box-shadow: 0 0 12px #5ee0c0; animation: sweep 1.3s ease-in-out infinite alternate; }
+@keyframes sweep { from { top: 8%; } to { top: 90%; } }
+.scanfs.hit .ret { border-color: #3ddc97; box-shadow: 0 0 0 4px rgba(61,220,151,.28), 0 0 30px rgba(61,220,151,.5); animation: none; }
+.scanfs.hit .ret::before, .scanfs.hit .ret::after { border-color: #3ddc97; }
+.scanfs.weak .ret { border-color: #f4b73f; box-shadow: 0 0 0 4px rgba(244,183,63,.28), 0 0 30px rgba(244,183,63,.45); animation: none; }
+.scanfs.weak .ret::before, .scanfs.weak .ret::after { border-color: #f4b73f; }
+.scanfs.hit .sline, .scanfs.weak .sline { display: none; }
+.scanfs .camtop { top: 52px; padding-top: 8px; } .android .scanfs .camtop { top: 36px; } .ios.notch .scanfs .camtop { top: 44px; } .tablet .scanfs .camtop { top: 30px; }
+.scanfs .camtop .ib { width: 48px; height: 48px; background: rgba(30,40,46,.6); border: 0; box-shadow: none; backdrop-filter: none; color: #fff; } .scanfs .camtop .ib.on { background: #f5c542; color: #1b2126; }
+.scanfs.hit .camtop .pill { background: #1f9d6b; } .scanfs.weak .camtop .pill { background: #b87a10; }
+.scanhint { position: absolute; left: 0; right: 0; top: calc(50% + 132px); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 24px; text-align: center; color: #fff; }
+.scanhint b { font: 700 19px/24px var(--font); } .scanhint span { font: 400 14px/20px var(--font); opacity: .8; }
+.scanhint .found { display: inline-flex; align-items: baseline; gap: 8px; background: #fff; color: #0f2230; border: 2px solid #0f2230; border-radius: 12px; padding: 8px 16px; animation: foundpop .4s cubic-bezier(.3,1.6,.5,1); }
+.scanhint .found b { font: 800 28px/32px var(--font); letter-spacing: 2px; } .scanhint .found span { font: 700 13px var(--font); opacity: .6; }
+@keyframes foundpop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.scanbot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 20px 36px; z-index: 3; }
+.scanbot .chip { min-height: 48px; padding: 0 20px; background: rgba(30,40,46,.72); border: 1px solid rgba(255,255,255,.3); box-shadow: none; backdrop-filter: none; color: #fff; display: inline-flex; align-items: center; gap: 8px; }

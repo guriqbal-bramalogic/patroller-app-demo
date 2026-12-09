@@ -136,6 +136,17 @@ const init = () => ({
 const reinit = () => { const k = { net: S.net, dev: S.dev, notes: S.notes, theme: S.theme }; S = init(); Object.assign(S, k); S.boot = "ready"; };
 const isTablet = () => S.dev.startsWith("tab");
 const platOf = () => (S.dev.includes("ios") ? "ios" : "android");
+/* Phone screens: [name, width, height] in CSS points, plus the cut-out ("notch", "island" or "punch"). Sizes are the usual logical sizes. */
+const DEVICES = {
+  "ios-11pro": ["iPhone 11 Pro / XS", 375, 812, "notch"], "ios-12mini": ["iPhone 12 mini / 13 mini", 375, 812, "notch"], "ios-11": ["iPhone 11 / XR", 414, 896, "notch"],
+  "ios-13": ["iPhone 13 / 14", 390, 844, "notch"], "ios-12pm": ["iPhone 12 / 13 Pro Max, 14 Plus", 428, 926, "notch"],
+  "ios": ["iPhone 15 / 16", 393, 852, "island"], "ios-15pm": ["iPhone 15 / 16 Plus, Pro Max", 430, 932, "island"],
+  "ios-17": ["iPhone 16 Pro / 17", 402, 874, "island"], "ios-air": ["iPhone Air", 420, 912, "island"], "ios-17pm": ["iPhone 16 / 17 Pro Max", 440, 956, "island"],
+  "and-small": ["Small budget phone", 360, 640, "punch"], "and-s24": ["Galaxy S24", 360, 780, "punch"], "and-a54": ["Galaxy A54", 384, 854, "punch"],
+  "and-pix5": ["Pixel 5", 393, 851, "punch"], "and-redmi": ["Redmi Note 13", 393, 873, "punch"], "and-moto": ["Moto G Power", 412, 892, "punch"],
+  "android": ["Pixel 8", 412, 915, "punch"], "and-op12": ["OnePlus 12", 412, 919, "punch"], "and-s23u": ["Galaxy S23 Ultra", 384, 824, "punch"], "and-pix8pro": ["Pixel 8 Pro", 448, 998, "punch"]
+};
+const devInfo = () => DEVICES[S.dev] || DEVICES[platOf() === "ios" ? "ios" : "android"];
 const norm = s => String(s || "").replace(/[\s-]/g, "").toUpperCase();
 const canon = s => s.replace(/O/g, "0").replace(/I/g, "1").replace(/S/g, "5").replace(/B/g, "8");
 const get = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
