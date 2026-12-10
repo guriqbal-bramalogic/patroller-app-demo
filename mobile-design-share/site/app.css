@@ -218,7 +218,6 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .seg button i { font-style: normal; background: var(--navy); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; }
 .pcard { display: block; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: var(--r-card); padding: 12px; margin-bottom: 10px; }
 .pcard .top2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .pcard .sub { margin-top: 6px; color: var(--ink-3); font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.hlrow { outline: 3px solid var(--amber); }
 .search { display: flex; align-items: center; gap: 8px; min-height: var(--tap); background: var(--field); border: 1.5px solid var(--grey); border-radius: var(--r-search); padding: 0 14px; color: var(--ink-3); }
 .search input { flex: 1; border: 0; outline: 0; font: 500 16px var(--font); min-width: 0; background: none; color: var(--ink); }
 .typed { display: flex; gap: 8px; align-items: center; margin-top: 12px; } .typed .search { flex: 1; min-width: 0; } .typed .search input { width: 100%; }
@@ -587,7 +586,7 @@ small, .fld label em { font-size: 12px; }
 .vpl { display: block; font: 800 21px/24px "Red Hat Display", var(--font); letter-spacing: .07em; }
 .vpl small { font: 700 11px var(--font); letter-spacing: 0; color: var(--ink-3); margin-left: 6px; }
 .vveh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; font: 500 13px/18px var(--font); color: var(--ink-3); }
-.vrow.hlrow { outline-offset: -3px; }
+
 .hero .sec-h { margin-top: 18px; }
 .checkpad { padding-top: 14px; }
 .dk .herob .btn:not(.sec):not(.dng):not(.gr):not(.dngf):not(.soft):not([disabled]):not(.dis) { background: var(--act); border-color: var(--act); }
