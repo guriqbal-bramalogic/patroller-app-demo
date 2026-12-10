@@ -313,7 +313,7 @@ const A = {
     else if (p === "tow") { const lock = lookup(S.plate).tow && lookup(S.plate).tow.kind === "lock"; S.tw.photos.push(shot(CAMP.tow(S.tw.photos.length, lock))); render(true); }
     else { S.cam = null; if (p === "chalk") S.cs.photo = true; if (p === "windshield") { S.issue.wind = true; S.issue.stage = "done"; } if (p === "detail") { const t = S.tickets.find(x => x.id === S.detail); t.extra = (t.extra || 0) + 1; t.photos++; toast("Photo added, labelled 'Added later'"); return; } render(true); } },
   camclose() { S.cam = null; render(true); },
-  submit() { const f = S.form; if (!f.noPlate && norm(S.typedPlate) !== norm(f.plate)) return render(true);
+  submit() { const f = S.form;
     if (S.net === "offline") return finish(true);
     S.issuing = true; render(true); setTimeout(() => { if (!S.issuing) return; if (f.plate === "LATE99" && typeOf(f).pay) { S.issuing = false; S.lateReason = ""; S.sheet = { k: "late" }; render(true); } else finish(false); }, 1000); },
   latego() { S.form.reason = S.lateReason; S.sheet = null; finish(false); },
@@ -322,7 +322,7 @@ const A = {
   retryprint() { S.sheet = null; if (["Out of paper", "Cover open", "Not connected"].includes(S.printer.state) || S.perms.bt === "deny") { render(true); return toast("Still not ready. Fix it or choose another printer."); } doPrint(); },
   printlater() { S.sheet = null; S.issue.stage = "later"; render(true); },
   chooseprinter() { S.sheet = null; go("printer"); },
-  windshield() { openCam("windshield"); }, skipwind() { S.sheet = { k: "skip" }; render(true); }, skipgo() { S.issue.wind = true; S.issue.stage = "done"; S.sheet = null; render(true); toast("Skip logged"); },
+  windshield() { openCam("windshield"); }, skipwind() { S.sheet = { k: "skip" }; render(true); }, skipgo() { S.issue.wind = true; S.issue.skipped = true; S.issue.stage = "done"; S.sheet = null; render(true); toast("Skip logged"); },
   second() { const lf = S.lastForm; S.plate = lf.plate; S.form = blankForm(lf.plate, lf.prov); S.form.photos = lf.photos.map(p => ({ ...p })); S.form.level = lf.level; S.form.stall = lf.stall; S.form.type = null; S.form.dup = false; S.err = {}; S.stack = ["check"]; S.screen = "ticket"; render(); toast("Second ticket: vehicle, place and photos copied"); },
   /* today */
   goto(el) { const v = el.dataset.v; S.sheet = null; S.dlg = null; if (v === "chalks" || v === "waiting") { S.tab = "today"; S.seg = v === "chalks" ? "Chalks" : "Waiting"; S.screen = "today"; S.stack = []; render(); } else go(v); },

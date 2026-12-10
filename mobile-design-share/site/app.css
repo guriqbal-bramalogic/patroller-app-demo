@@ -678,3 +678,70 @@ small, .fld label em { font-size: 12px; }
 .phone.dk .cfm-plate { border-color: #2F6E96; }
 .cfm-row { display: flex; align-items: center; justify-content: center; gap: 10px; } .cfm-row .i { flex: none; color: var(--navy-t); opacity: .8; }
 .cfm-row input { width: auto; min-width: 0; flex: 0 1 auto; field-sizing: content; }
+
+/* =====================================================================
+   Field readability pass (2026-12-10): patrollers outdoors, in sunlight,
+   in dark parkades, often with gloves. Larger text, darker supporting grey,
+   bigger targets, visible secondary buttons, grouped sections.
+   ===================================================================== */
+.phone:not(.dk) { --ink-3: #4B5759; }
+.phone.dk { --ink-3: #B7C3CA; }
+.phone .small { font-size: calc(15px * var(--fs)); line-height: 1.4; }
+.phone .cardtop .small, .phone .sres-top .small, .phone .tc-row .small { font-size: calc(14px * var(--fs)); line-height: 1.35; }
+.phone .pill { height: 28px; font-size: calc(13.5px * var(--fs)); }
+.phone .panel .pb { font-size: calc(15px * var(--fs)); }
+.phone .panel > .ph { font-size: calc(15.5px * var(--fs)); }
+.phone .pcard .sub, .phone .vveh { font-size: calc(15px * var(--fs)); }
+.phone .tabbar button { font-size: 12.5px; line-height: 15px; font-weight: 700; }
+/* targets: 52 px buttons, 48 px chips and segments */
+.phone .btn { min-height: 52px; }
+.phone .btn.sm { min-height: 48px; font-size: 16px; font-weight: 700; }
+.phone .chip, .phone .chip.sm { min-height: 48px; font-size: 15px; }
+.phone .seg button { min-height: 48px; font-size: 15px; }
+.phone .link { min-height: 44px; }
+/* secondary buttons: visible navy outline instead of white-on-white */
+.phone .btn.sec { background: var(--field); background-image: none; color: var(--navy); border: 2px solid var(--navy); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; }
+.phone .btn.sec:not([disabled]):not(.dis):active { background: var(--navy-soft); }
+.phone .btn.dng { background: var(--field); background-image: none; color: var(--stop); border: 2px solid var(--stop); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; }
+.phone.dk .btn.sec { background: transparent; color: #8CCDF2; border-color: #5FA8D3; }
+.phone.dk .btn.dng { background: transparent; color: #FFA9A0; border-color: #E0645C; }
+.phone .btn.sec[disabled], .phone .btn.sec.dis { border-color: var(--neutral-soft); color: #6b7578; }
+/* teal buttons: white text stays large and bold (4.4:1 passes only for large text) */
+.phone .btn:not(.sec):not(.dng) { font-weight: 700; }
+/* busy state: clearly working, not disabled */
+.phone .btn.busy, .phone .btn.busy[disabled] { background: var(--navy-soft); border-color: var(--navy-soft); color: var(--navy); cursor: progress; gap: 10px; }
+.phone.dk .btn.busy, .phone.dk .btn.busy[disabled] { background: #1D3646; border-color: #1D3646; color: #8CCDF2; }
+.spin { width: 20px; height: 20px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; flex: none; animation: spinr .9s linear infinite; opacity: .85; }
+@keyframes spinr { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.5s; } }
+/* Ticket issued: step list */
+.isteps { padding: 4px 16px; }
+.istep { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+.istep + .istep { border-top: 1px solid var(--edge); }
+.istep .isi { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: var(--neutral-soft); color: var(--ink-2); }
+.istep.ok .isi { background: var(--green-soft); color: var(--green-2); }
+.istep.run .isi, .istep.now .isi { background: var(--navy-soft); color: var(--navy); }
+.istep.warn .isi { background: var(--caution-soft); color: var(--caution); }
+.istep b { display: block; font: 700 calc(16px * var(--fs))/1.3 var(--font); color: var(--ink); }
+.istep .gr span { display: block; font: 500 calc(14px * var(--fs))/1.35 var(--font); color: var(--ink-3); }
+.istep .btn.sm { flex: none; min-width: 92px; padding: 0 14px; }
+.phone.dk .istep.ok .isi { background: #143A32; color: #7FD9C3; } .phone.dk .istep.run .isi, .phone.dk .istep.now .isi { background: #1D3646; color: #8CCDF2; }
+/* one card with separators instead of stacked boxes */
+.sepcard { padding: 0; overflow: hidden; }
+.sepcard > .sp { padding: 14px 16px; } .sepcard > .sp + .sp { border-top: 1px solid var(--edge); }
+.sepcard h3 { font: 700 12px/16px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pgroup { background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.05); margin: 0 0 12px; overflow: hidden; }
+.phone .pgroup > .panel { background: transparent; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+.pgroup > * + * { border-top: 1px solid var(--edge) !important; }
+.pgroup > .towrow { border: 0; border-radius: 0; margin: 0; background: transparent; padding: 14px; }
+/* high contrast (sunlight): near-black text, thick borders on every button */
+.phone.hc:not(.dk) { --ink: #000; --ink-2: #111; --ink-3: #1d1d1d; --edge: #8a9396; }
+.phone.hc.dk { --ink: #fff; --ink-2: #f2f5f7; --ink-3: #e3e9ec; --edge: #6f7f88; }
+.phone.hc .btn.sec, .phone.hc .btn.dng, .phone.hc .btn.sec[data-act="chalkhere"], .phone.hc .btn.sec[data-act="chalksheet"], .phone.hc .btn.sec[data-act="rescan"] { border-width: 3px; }
+.phone.hc .btn.sec:not([data-act="chalkhere"]):not([data-act="chalksheet"]):not([data-act="rescan"]) { border-color: var(--ink); color: var(--ink); }
+.phone.hc .towrow, .phone.hc .towrow.dis { opacity: 1; color: var(--ink-2); }
+.phone.hc .pill { font-weight: 800; }
+/* Issue ticket stays filled teal even where it is a secondary action (beats the .btn.sec outline above) */
+.phone .btn.sec[data-act="issue"], .phone .btn.sec[data-act="vipask"], .phone.dk .btn.sec[data-act="issue"], .phone.dk .btn.sec[data-act="vipask"], .phone.hc .btn.sec[data-act="issue"], .phone.hc .btn.sec[data-act="vipask"] { background: var(--act); color: #fff; border: 2px solid var(--act); }
+.phone .btn.sec[data-act="issue"]:active, .phone .btn.sec[data-act="vipask"]:active { background: var(--act-2); border-color: var(--act-2); }
+.phone .btn.sm { white-space: nowrap; font-size: 15px; padding: 0 12px; gap: 6px; }

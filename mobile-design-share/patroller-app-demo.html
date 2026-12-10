@@ -692,6 +692,73 @@ small, .fld label em { font-size: 12px; }
 .cfm-row { display: flex; align-items: center; justify-content: center; gap: 10px; } .cfm-row .i { flex: none; color: var(--navy-t); opacity: .8; }
 .cfm-row input { width: auto; min-width: 0; flex: 0 1 auto; field-sizing: content; }
 
+/* =====================================================================
+   Field readability pass (2026-12-10): patrollers outdoors, in sunlight,
+   in dark parkades, often with gloves. Larger text, darker supporting grey,
+   bigger targets, visible secondary buttons, grouped sections.
+   ===================================================================== */
+.phone:not(.dk) { --ink-3: #4B5759; }
+.phone.dk { --ink-3: #B7C3CA; }
+.phone .small { font-size: calc(15px * var(--fs)); line-height: 1.4; }
+.phone .cardtop .small, .phone .sres-top .small, .phone .tc-row .small { font-size: calc(14px * var(--fs)); line-height: 1.35; }
+.phone .pill { height: 28px; font-size: calc(13.5px * var(--fs)); }
+.phone .panel .pb { font-size: calc(15px * var(--fs)); }
+.phone .panel > .ph { font-size: calc(15.5px * var(--fs)); }
+.phone .pcard .sub, .phone .vveh { font-size: calc(15px * var(--fs)); }
+.phone .tabbar button { font-size: 12.5px; line-height: 15px; font-weight: 700; }
+/* targets: 52 px buttons, 48 px chips and segments */
+.phone .btn { min-height: 52px; }
+.phone .btn.sm { min-height: 48px; font-size: 16px; font-weight: 700; }
+.phone .chip, .phone .chip.sm { min-height: 48px; font-size: 15px; }
+.phone .seg button { min-height: 48px; font-size: 15px; }
+.phone .link { min-height: 44px; }
+/* secondary buttons: visible navy outline instead of white-on-white */
+.phone .btn.sec { background: var(--field); background-image: none; color: var(--navy); border: 2px solid var(--navy); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; }
+.phone .btn.sec:not([disabled]):not(.dis):active { background: var(--navy-soft); }
+.phone .btn.dng { background: var(--field); background-image: none; color: var(--stop); border: 2px solid var(--stop); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; }
+.phone.dk .btn.sec { background: transparent; color: #8CCDF2; border-color: #5FA8D3; }
+.phone.dk .btn.dng { background: transparent; color: #FFA9A0; border-color: #E0645C; }
+.phone .btn.sec[disabled], .phone .btn.sec.dis { border-color: var(--neutral-soft); color: #6b7578; }
+/* teal buttons: white text stays large and bold (4.4:1 passes only for large text) */
+.phone .btn:not(.sec):not(.dng) { font-weight: 700; }
+/* busy state: clearly working, not disabled */
+.phone .btn.busy, .phone .btn.busy[disabled] { background: var(--navy-soft); border-color: var(--navy-soft); color: var(--navy); cursor: progress; gap: 10px; }
+.phone.dk .btn.busy, .phone.dk .btn.busy[disabled] { background: #1D3646; border-color: #1D3646; color: #8CCDF2; }
+.spin { width: 20px; height: 20px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; flex: none; animation: spinr .9s linear infinite; opacity: .85; }
+@keyframes spinr { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.5s; } }
+/* Ticket issued: step list */
+.isteps { padding: 4px 16px; }
+.istep { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+.istep + .istep { border-top: 1px solid var(--edge); }
+.istep .isi { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: var(--neutral-soft); color: var(--ink-2); }
+.istep.ok .isi { background: var(--green-soft); color: var(--green-2); }
+.istep.run .isi, .istep.now .isi { background: var(--navy-soft); color: var(--navy); }
+.istep.warn .isi { background: var(--caution-soft); color: var(--caution); }
+.istep b { display: block; font: 700 calc(16px * var(--fs))/1.3 var(--font); color: var(--ink); }
+.istep .gr span { display: block; font: 500 calc(14px * var(--fs))/1.35 var(--font); color: var(--ink-3); }
+.istep .btn.sm { flex: none; min-width: 92px; padding: 0 14px; }
+.phone.dk .istep.ok .isi { background: #143A32; color: #7FD9C3; } .phone.dk .istep.run .isi, .phone.dk .istep.now .isi { background: #1D3646; color: #8CCDF2; }
+/* one card with separators instead of stacked boxes */
+.sepcard { padding: 0; overflow: hidden; }
+.sepcard > .sp { padding: 14px 16px; } .sepcard > .sp + .sp { border-top: 1px solid var(--edge); }
+.sepcard h3 { font: 700 12px/16px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pgroup { background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.05); margin: 0 0 12px; overflow: hidden; }
+.phone .pgroup > .panel { background: transparent; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+.pgroup > * + * { border-top: 1px solid var(--edge) !important; }
+.pgroup > .towrow { border: 0; border-radius: 0; margin: 0; background: transparent; padding: 14px; }
+/* high contrast (sunlight): near-black text, thick borders on every button */
+.phone.hc:not(.dk) { --ink: #000; --ink-2: #111; --ink-3: #1d1d1d; --edge: #8a9396; }
+.phone.hc.dk { --ink: #fff; --ink-2: #f2f5f7; --ink-3: #e3e9ec; --edge: #6f7f88; }
+.phone.hc .btn.sec, .phone.hc .btn.dng, .phone.hc .btn.sec[data-act="chalkhere"], .phone.hc .btn.sec[data-act="chalksheet"], .phone.hc .btn.sec[data-act="rescan"] { border-width: 3px; }
+.phone.hc .btn.sec:not([data-act="chalkhere"]):not([data-act="chalksheet"]):not([data-act="rescan"]) { border-color: var(--ink); color: var(--ink); }
+.phone.hc .towrow, .phone.hc .towrow.dis { opacity: 1; color: var(--ink-2); }
+.phone.hc .pill { font-weight: 800; }
+/* Issue ticket stays filled teal even where it is a secondary action (beats the .btn.sec outline above) */
+.phone .btn.sec[data-act="issue"], .phone .btn.sec[data-act="vipask"], .phone.dk .btn.sec[data-act="issue"], .phone.dk .btn.sec[data-act="vipask"], .phone.hc .btn.sec[data-act="issue"], .phone.hc .btn.sec[data-act="vipask"] { background: var(--act); color: #fff; border: 2px solid var(--act); }
+.phone .btn.sec[data-act="issue"]:active, .phone .btn.sec[data-act="vipask"]:active { background: var(--act-2); border-color: var(--act-2); }
+.phone .btn.sm { white-space: nowrap; font-size: 15px; padding: 0 12px; gap: 6px; }
+
 </style>
 </head>
 <body>
@@ -1056,7 +1123,8 @@ SCR.card = () => {
   if (rec) secs.push(`<button class="panel k-stop linkpanel" data-act="openrec" data-v="${rec.id}"><div class="ph"><span>${rec.kind === "lock" ? "Wheel-lock record" : "Tow record"}</span><span class="pill p-stop">${rec.status}</span></div><div class="pb"><div class="small muted">${rec.id} · ${fmt(rec.at)}${rec.company ? " · " + rec.company : ""}</div></div></button>`);
   if (!rec && !tw && !dnt) { const n = (r.viol || []).length, need = 3; const why = r.unknown ? "Vehicle not on record, so it cannot be eligible" : dnt ? "Do not ticket vehicle" : (r.alerts || []).some(a => a.t === "hotel") ? "Hotel guest: the office decides first" : n + " of " + need + " outstanding. Tow or wheel-lock starts at " + need + "."; (r.alerts || []).some(a => a.t === "hotel") && secs.push(`<button class="btn sec block" data-act="contactoffice" style="margin-bottom:10px">${ic("flag", 20)} Contact office</button>`); secs.push(`<button class="towrow dis" data-act="towblocked" data-v="${esc(why)}" aria-disabled="true">${ic("tow", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Not available: ${esc(why)}</span></div></button>`); }
   if (tw && off) secs.push(`<div class="towrow dis">${ic("wifiOff", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Needs a live check. Go online first.</span></div></div>`);
-  const secHtml = secs.length ? secs.join("") : `<div class="quiet">No sessions, permits, chalks or tickets on record.</div>`;
+  const isAlert = h => h.includes("alerts") || h.includes("linkpanel"), isGroup = h => !isAlert(h) && (h.startsWith(`<div class="panel`) || h.includes(`class="towrow`));
+  const grp = secs.filter(isGroup), secHtml = secs.length ? secs.filter(isAlert).join("") + (grp.length ? `<div class="pgroup">${grp.join("")}</div>` : "") + secs.filter(h => !isAlert(h) && !isGroup(h)).join("") : `<div class="quiet">No sessions, permits, chalks or tickets on record.</div>`;
   const { primary, second } = cardActs(r, { next: ["nextveh", "Next vehicle"], chalk: `<button class="btn sec" data-act="chalksheet">${ic("chalk", 20)} Chalk</button>` });
   return { hdr: hd("Vehicle", { right: `<button class="ib" data-act="provsheet" aria-label="Change plate or province">${ic("edit", 20)}</button>` }),
     foot: `<div class="col">${primary}${second.length ? `<div class="row2">${second.join("")}</div>` : ""}${tw && off ? `<div class="small muted center">Cannot confirm this vehicle's status offline. Do not tow or lock until you are online.</div>` : ""}</div>`,
@@ -1132,20 +1200,19 @@ const ticketPaper = f => { const t = typeOf(f) || TYPES[0]; return `<div class="
   <div class="r big"><span>Amount due</span><span>$${t.fee}.00</span></div><div class="r"><span>Pay $${t.early}.00 by</span><span>day 7</span></div><div class="r"><span>After 30 days</span><span>$175.00</span></div><hr>
   <div>Pay online, by phone, email or mail. QR code and payment details print here.</div></div>`; };
 SCR.review = () => {
-  const f = S.form, m = missing(f), typedOK = f.noPlate || norm(S.typedPlate) === norm(f.plate), busy = S.issuing;
+  const f = S.form, m = missing(f), typedOK = true, busy = S.issuing;
   return { hdr: stepHdr("Review", { back: "backticket", help: "review" }), foot: `<div class="col"><button class="btn gr${typedOK && !busy ? "" : " dis"}" ${typedOK && !busy ? "" : "disabled"} data-act="submit">${busy ? "Checking payment…" : `${ic("printer", 20)} Issue and print`}</button></div>`, body: `<div class="pad">
     ${S.net === "offline" ? `<div class="note n-warn">${ic("wifiOff")}<span>Offline. The ticket is saved on this phone and sent later. The last payment check cannot run, so the office will review it.</span></div>` : ""}
     ${f.dntNeed && f.dnt ? `<div class="note n-${(f.dntKind || "VIP").toLowerCase()}">${ic("star")}<span><b>${f.dntKind || "VIP"} plate</b>. Reason: ${esc(f.dnt)}.<br><small>When you issue, collections and your supervisor are alerted at once.</small></span></div>` : ""}
     ${ticketPaper(f)}
     <div class="chips" style="margin:12px 0"><button class="chip sm" data-act="backticket">${ic("edit", 14)} Edit ticket</button></div>
-    ${f.noPlate ? "" : `<button class="chkrow${typedOK ? " on" : ""}" data-act="matchplate" aria-pressed="${typedOK}"><span class="bx">${typedOK ? ic("check", 18) : ""}</span><span>The plate on the vehicle is <b>${esc(f.plate)}</b></span></button>`}
     <p class="small muted">After you issue, the patroller cannot edit the ticket. Use 'Report an error' in Today.</p></div>` };
 };
 /* ----- issued (print, windshield photo, next) ----- */
 SCR.issued = () => {
   const t = S.last, is = S.issue, off = t.sync.startsWith("Queued"), ps = S.printer.state, bad = ["Out of paper", "Cover open", "Not connected"].includes(ps) || S.perms.bt === "deny";
   const stage = is.stage;
-  const btn = stage === "print" ? `<button class="btn" data-act="print">${ic("printer", 20)} Print ticket</button>` : stage === "printing" ? `<button class="btn dis" disabled>Printing…</button>`
+  const btn = stage === "print" ? `<button class="btn" data-act="print">${ic("printer", 20)} Print ticket</button>` : stage === "printing" ? `<button class="btn busy" disabled aria-busy="true"><span class="spin" aria-hidden="true"></span> Printing ticket…</button>`
     : stage === "photo" ? `<button class="btn" data-act="windshield">${ic("camera", 20)} Take windshield photo</button>` : `<button class="btn" data-act="nextveh">Next vehicle</button>`;
   return { noBack: 1, hdr: hd("Ticket issued", { back: false }), foot: `<div class="col">${btn}${stage === "photo" ? `<button class="btn sec" data-act="skipwind">Skip, with a reason</button>` : stage === "done" || stage === "later" ? `<div class="row2"><button class="btn sec" data-act="second">Second ticket</button>${stage === "later" ? `<button class="btn sec" data-act="print">Print now</button>` : `<button class="btn sec" data-act="print">Reprint</button>`}</div>` : stage === "print" ? `<button class="btn sec" data-act="printlater">Print later</button>` : ""}</div>`,
     body: `<div class="pad center"><div class="okc">${ic("check")}</div><div class="muted small">Violation number</div><div class="bignum">${t.id}</div>
@@ -1153,9 +1220,12 @@ SCR.issued = () => {
     ${t.tag ? `<div class="note n-${t.tag.toLowerCase()} left">${ic("bell")}<span><b>${off ? "Collections will be alerted when this sends" : "Collections and your supervisor were alerted"}</b><br><small>${t.tag} plate ticketed. Reason: ${esc(t.dntReason || "")}</small></span></div>` : ""}
     ${off ? `<div class="note n-info left">${ic("wifiOff")}<span>Saved on this phone. It sends by itself when you are back online.${t.unverified ? " The office checks for a payment before any fees apply." : ""}</span></div>` : ""}
     ${stage === "later" ? `<div class="note n-warn left">${ic("clock")}<span>Not printed yet. Print within 30 minutes; after that your supervisor is told.</span></div>` : ""}
-    <div class="card left"><div class="stepline">${[["Saved", 1], ["Printed", ["photo", "done"].includes(stage) || stage === "later" && false], ["Windshield photo", stage === "done"]].map(([n, d]) => `<span class="${d ? "d" : ""}">${d ? ic("check", 14) : ""}${n}</span>`).join("")}</div>
-      <div class="small muted" style="margin-top:8px">${ic("printer", 14)} ${esc(S.printer.name)} · ${esc(ps)}${S.perms.bt === "deny" ? " · Bluetooth is off" : ""} · <button class="link" data-act="goto" data-v="printer" style="min-height:0;padding:0;font-size:12px">Change</button></div>
-      ${stage === "printing" ? wait() : ""}${bad && stage === "print" ? `<div class="note n-warn" style="margin:10px 0 0">${ic("alert")}<span>Printer problem found. You can still save and print later.</span></div>` : ""}</div></div>` };
+    ${(() => { const printed = ["photo", "done"].includes(stage), photoDone = stage === "done" && !is.skipped, photoSkip = stage === "done" && is.skipped;
+      const step = (st, icn, title, sub, extra = "") => `<div class="istep ${st}"><div class="isi">${st === "run" ? `<span class="spin"></span>` : ic(st === "ok" ? "check" : icn, 20)}</div><div class="gr"><b>${title}</b><span>${sub}</span></div>${extra}</div>`;
+      const chg = `<button class="btn sm sec" data-act="goto" data-v="printer">Change</button>`;
+      const pSub = `${esc(S.printer.name)} · ${esc(ps)}${S.perms.bt === "deny" ? " · Bluetooth is off" : ""}`;
+      return `<div class="card left isteps">${step("ok", "check", off ? "Saved on this phone" : "Saved", off ? "Sends by itself when you are back online" : "Sent to the office " + fmt(t.at))}${printed ? step("ok", "printer", "Printed", pSub) : stage === "printing" ? step("run", "printer", "Printing", pSub, chg) : stage === "later" ? step("warn", "clock", "Not printed yet", "Print within 30 minutes", chg) : step("todo", "printer", "Print the ticket", pSub, chg)}${photoDone ? step("ok", "camera", "Windshield photo", "Taken") : photoSkip ? step("warn", "camera", "Windshield photo skipped", "Reason logged") : step(stage === "photo" ? "now" : "todo", "camera", "Windshield photo", "After the slip is on the car")}
+      ${bad && stage === "print" ? `<div class="note n-warn" style="margin:10px 0 0">${ic("alert")}<span>Printer problem found. You can still save and print later.</span></div>` : ""}</div>`; })()}</div>` };
 };
 /* ----- today ----- */
 SCR.today = () => {
@@ -1166,7 +1236,7 @@ SCR.today = () => {
     let list = [...S.tickets, ...rec].filter(t => (F === "Checked" ? t.kind === "check" : t.kind !== "check") && (F === "All" || F === "Checked" || (F === "In review" ? t.status === "In review" || t.status === "Needs attention" : F === "Tow / lock" ? t.kind === "record" || (t.alerts || []).includes("tow") : t.status === F)) && (q.length < 2 || t.plate.includes(q) || t.id.toUpperCase().includes(q))).sort((a, b) => (a.day === b.day ? b.at - a.at : a.day === "Today" ? -1 : 1));
     const f = S.form;
     inner = `${f ? `<div class="strip amber" style="margin-bottom:10px"><span class="gr"><b>Unfinished ticket</b><small>${esc(f.noPlate ? "No plate" : f.plate)}</small></span><button class="chip sm on" data-act="resume">Resume</button><button class="chip sm" data-act="discard">Discard</button></div>` : ""}
-    <div class="search">${ic("search")}<input data-bind="q" value="${esc(S.q)}" placeholder="Plate or ticket number" aria-label="Search"></div>
+    <div class="search">${ic("search")}<input data-bind="q" value="${esc(S.q)}" placeholder="LPR number" aria-label="Search by LPR or ticket number"></div>
     <div class="chips scrollx">${["All", "In review", "Checked"].map(c => `<button class="chip sm${F === c ? " on" : ""}" data-set="filter" data-v="${c}">${c}</button>`).join("")}</div>
     ${list.length ? `<div class="vlist">${list.map(t => `<button class="pcard${S.hl === t.id ? " hlrow" : ""}" data-act="${t.kind === "record" ? "openrec" : "open"}" data-v="${t.id}"><div class="top2">${plateChip(t.plate, t.prov, 1)}${listTag(t.tag)}${t.kind === "record" ? pill("stop", t.status, t.r.kind === "lock" ? "lock" : "tow") : statusPill(t)}</div>
       <div class="sub">${t.kind === "ticket" ? `${t.type} · $${t.amt}` : t.kind === "record" ? `${t.r.kind === "lock" ? "Wheel-lock" : "Tow"} record · ${t.id}` : "Checked, not ticketed"} · ${t.day === "Today" ? fmt(t.at) : t.day}</div></button>`).join("")}</div>` : `${emptyHTML(F === "All" && !q ? "list" : "search", F === "All" && !q ? "No tickets yet" : "Nothing here", F === "All" && !q ? "Tickets you issue show up here." : "Try another filter.")}`}`;
@@ -1197,9 +1267,9 @@ SCR.detail = () => {
       <div class="tc-grp"><h4>Parking</h4><dl class="kv"><dt>Lot</dt><dd>${t.site}</dd><dt>Time</dt><dd>${t.day === "Today" ? "Today " + fmt(t.at) : t.day + " " + fmt(t.at)}</dd><dt>Level / stall</dt><dd>${t.level || "–"} / ${t.stall || "–"}</dd></dl></div>
       <div class="tc-grp"><h4>Payment</h4><dl class="kv"><dt>Violation</dt><dd>${t.type}</dd><dt>Amount</dt><dd>$${t.amt}</dd>${t.dntReason ? `<dt>${t.tag} reason</dt><dd>${esc(t.dntReason)}</dd>` : ""}<dt>Sync</dt><dd>${t.sync}</dd></dl></div></div>`
     : `<div class="card"><dl class="kv"><dt>Vehicle</dt><dd>${t.veh}</dd><dt>Lot</dt><dd>${t.site}</dd><dt>Time</dt><dd>${t.day === "Today" ? "Today " + fmt(t.at) : t.day + " " + fmt(t.at)}</dd></dl></div>`}
-    ${tk ? `<div class="card"><h3>Photos <span class="small muted">${t.photos}</span></h3><div class="ph-grid">${Array.from({ length: Math.min(t.photos, 3) + (t.extra || 0) }, (_, i) => `<div class="photo p${i % 3}">${i === 0 ? "<b>Plate</b>" : ""}<span>${i < 3 ? PHOTO_LABELS[i] : "Added later"}<br>${fmt(t.at)}</span></div>`).join("")}</div></div>
-    <div class="card"><h3>Print log</h3>${(t.printed || []).length ? t.printed.map((p, i) => `<div class="small">${i ? "Reprint" : "Printed"} · ${p}</div>`).join("") : `<div class="small muted">Not printed yet.</div>`}</div>
-    <div class="card"><h3>Notes</h3>${(t.notes || []).length ? t.notes.map(n => `<div class="li"><div class="small muted">${n.by} · ${n.at}</div>${esc(n.text)}</div>`).join("") : `<div class="small muted">None yet. New notes can be added; earlier ones cannot be edited.</div>`}</div>
+    ${tk ? `<div class="card sepcard"><div class="sp"><h3>Photos <span class="small muted">${t.photos}</span></h3><div class="ph-grid">${Array.from({ length: Math.min(t.photos, 3) + (t.extra || 0) }, (_, i) => `<div class="photo p${i % 3}">${i === 0 ? "<b>Plate</b>" : ""}<span>${i < 3 ? PHOTO_LABELS[i] : "Added later"}<br>${fmt(t.at)}</span></div>`).join("")}</div></div>
+    <div class="sp"><h3>Print log</h3>${(t.printed || []).length ? t.printed.map((p, i) => `<div class="small">${i ? "Reprint" : "Printed"} · ${p}</div>`).join("") : `<div class="small muted">Not printed yet.</div>`}</div>
+    <div class="sp"><h3>Notes</h3>${(t.notes || []).length ? t.notes.map(n => `<div class="li"><div class="small muted">${n.by} · ${n.at}</div>${esc(n.text)}</div>`).join("") : `<div class="small muted">None yet. New notes can be added; earlier ones cannot be edited.</div>`}</div></div>
     <div class="g2"><button class="btn sec" data-act="reprint">${ic("printer", 20)} Reprint</button><button class="btn sec" data-act="addph">${ic("camera", 20)} Add photo</button><button class="btn sec" data-act="addnote">${ic("edit", 20)} Add note</button><button class="btn dng" data-act="report">${ic("flag", 20)} Report error</button></div>
     <p class="small muted" style="margin-top:8px">Photos can be added for 24 hours after issue.</p>`
       : `<div class="card"><p class="muted small">Looked up ${fmt(t.at)}. No ticket was issued.</p><button class="btn block" data-act="recheck" data-v="${t.plate}">Check again</button></div>`}</div>` };
@@ -1563,7 +1633,7 @@ const A = {
     else if (p === "tow") { const lock = lookup(S.plate).tow && lookup(S.plate).tow.kind === "lock"; S.tw.photos.push(shot(CAMP.tow(S.tw.photos.length, lock))); render(true); }
     else { S.cam = null; if (p === "chalk") S.cs.photo = true; if (p === "windshield") { S.issue.wind = true; S.issue.stage = "done"; } if (p === "detail") { const t = S.tickets.find(x => x.id === S.detail); t.extra = (t.extra || 0) + 1; t.photos++; toast("Photo added, labelled 'Added later'"); return; } render(true); } },
   camclose() { S.cam = null; render(true); },
-  submit() { const f = S.form; if (!f.noPlate && norm(S.typedPlate) !== norm(f.plate)) return render(true);
+  submit() { const f = S.form;
     if (S.net === "offline") return finish(true);
     S.issuing = true; render(true); setTimeout(() => { if (!S.issuing) return; if (f.plate === "LATE99" && typeOf(f).pay) { S.issuing = false; S.lateReason = ""; S.sheet = { k: "late" }; render(true); } else finish(false); }, 1000); },
   latego() { S.form.reason = S.lateReason; S.sheet = null; finish(false); },
@@ -1572,7 +1642,7 @@ const A = {
   retryprint() { S.sheet = null; if (["Out of paper", "Cover open", "Not connected"].includes(S.printer.state) || S.perms.bt === "deny") { render(true); return toast("Still not ready. Fix it or choose another printer."); } doPrint(); },
   printlater() { S.sheet = null; S.issue.stage = "later"; render(true); },
   chooseprinter() { S.sheet = null; go("printer"); },
-  windshield() { openCam("windshield"); }, skipwind() { S.sheet = { k: "skip" }; render(true); }, skipgo() { S.issue.wind = true; S.issue.stage = "done"; S.sheet = null; render(true); toast("Skip logged"); },
+  windshield() { openCam("windshield"); }, skipwind() { S.sheet = { k: "skip" }; render(true); }, skipgo() { S.issue.wind = true; S.issue.skipped = true; S.issue.stage = "done"; S.sheet = null; render(true); toast("Skip logged"); },
   second() { const lf = S.lastForm; S.plate = lf.plate; S.form = blankForm(lf.plate, lf.prov); S.form.photos = lf.photos.map(p => ({ ...p })); S.form.level = lf.level; S.form.stall = lf.stall; S.form.type = null; S.form.dup = false; S.err = {}; S.stack = ["check"]; S.screen = "ticket"; render(); toast("Second ticket: vehicle, place and photos copied"); },
   /* today */
   goto(el) { const v = el.dataset.v; S.sheet = null; S.dlg = null; if (v === "chalks" || v === "waiting") { S.tab = "today"; S.seg = v === "chalks" ? "Chalks" : "Waiting"; S.screen = "today"; S.stack = []; render(); } else go(v); },
