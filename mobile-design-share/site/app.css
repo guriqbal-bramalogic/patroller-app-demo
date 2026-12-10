@@ -659,3 +659,14 @@ small, .fld label em { font-size: 12px; }
 
 /* teal 1D8773 (brand guide) is 4.4:1 with white: primary labels are bold and 19px so they count as large text (3:1 minimum) */
 .phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not(.sm):not(.go):not([disabled]):not(.dis) { font-size: 19px; font-weight: 700; }
+
+/* Chalk and Issue ticket: visible actions (2026-12-10). Chalk = tonal teal outline, Issue ticket = filled teal. */
+.phone .btn.sec[data-act="chalkhere"], .phone .btn.sec[data-act="chalksheet"] { background: var(--green-soft); background-image: none; color: var(--green-2); border: 2px solid var(--green); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; gap: 8px; }
+.phone .btn.sec[data-act="chalkhere"]:active, .phone .btn.sec[data-act="chalksheet"]:active { background: var(--green-line); }
+.phone .btn[data-act="issue"], .phone .btn[data-act="chalkticket"], .phone .btn[data-act="vipask"] { background: var(--act); background-image: none; color: #fff; border: 2px solid var(--act); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; gap: 8px; }
+.phone .btn[data-act="issue"]:active, .phone .btn[data-act="chalkticket"]:active, .phone .btn[data-act="vipask"]:active { background: var(--act-2); border-color: var(--act-2); }
+.phone .btn[data-act="chalkhere"] .i, .phone .btn[data-act="chalksheet"] .i, .phone .btn[data-act="issue"] .i, .phone .btn[data-act="chalkticket"] .i, .phone .btn[data-act="vipask"] .i { flex: none; }
+.phone.dk .btn.sec[data-act="chalkhere"], .phone.dk .btn.sec[data-act="chalksheet"] { background: #1D3646; color: #7FD9C3; border-color: #2E8B76; }
+/* Fix: the iOS gradient on the red tow button was removed above, leaving it transparent. Use a solid red. */
+.phone .btn.dngf:not([disabled]):not(.dis) { background-color: var(--stop); background-image: none; border-color: var(--stop); color: #fff; }
+.phone.dk .btn.dngf:not([disabled]):not(.dis) { background-color: #8C1D18; border-color: #8C1D18; }

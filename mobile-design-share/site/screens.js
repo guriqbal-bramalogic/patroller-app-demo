@@ -83,11 +83,11 @@ function cardActs(r, ctx) {
   let primary, second = [];
   const issueLbl = ch && chalkLeft(ch) <= 0 ? "Issue ticket (overstay)" : "Issue ticket";
   if (rec) { primary = `<button class="btn" data-act="openrec" data-v="${rec.id}">Open record</button>`; second.push(nx(" sec")); }
-  else if (tw) { primary = `<button class="btn dngf${off ? " dis" : ""}" ${off ? "disabled" : ""} data-act="tow">${ic(r.tow.kind === "lock" ? "lock" : "tow", 20)} ${r.tow.kind === "lock" ? "Record wheel-lock" : "Request tow"}</button>`; second.push(`<button class="btn sec" data-act="issue">Issue ticket</button>`); }
-  else if (v.c === "ticket") { primary = `<button class="btn" data-act="issue">${issueLbl}</button>`; }
-  else if (v.c === "dnt") { primary = nx(""); second.push(`<button class="btn sec" data-act="vipask">Issue with a reason</button>`); }
+  else if (tw) { primary = `<button class="btn dngf${off ? " dis" : ""}" ${off ? "disabled" : ""} data-act="tow">${ic(r.tow.kind === "lock" ? "lock" : "tow", 20)} ${r.tow.kind === "lock" ? "Record wheel-lock" : "Request tow"}</button>`; second.push(`<button class="btn sec" data-act="issue">${ic("ticket", 20)} Issue ticket</button>`); }
+  else if (v.c === "ticket") { primary = `<button class="btn" data-act="issue">${ic("ticket", 20)} ${issueLbl}</button>`; }
+  else if (v.c === "dnt") { primary = nx(""); second.push(`<button class="btn sec" data-act="vipask">${ic("ticket", 20)} Issue ticket</button>`); }
   else if (v.c === "info") { primary = nx(""); }
-  else { primary = nx(""); second.push(`<button class="btn sec" data-act="issue">Issue ticket anyway</button>`); }
+  else { primary = nx(""); second.push(`<button class="btn sec" data-act="issue">${ic("ticket", 20)} Issue ticket</button>`); }
   if (ch && chalkOpen(ch) && ch.mine) second.push(`<button class="btn sec" data-act="chalkleft" data-v="${ch.id}">Vehicle left</button>`);
   else if (!ch && !rec) second.unshift(ctx.chalk);
   if (tw && !second.includes(ctx.chalk)) second.push(ctx.chalk);
@@ -95,7 +95,7 @@ function cardActs(r, ctx) {
 }
 /* the compact result after a scan: status, then Chalk or Issue ticket */
 function scanResHtml(plate) {
-  const r = lookup(plate), key = r.key, { primary, second, tw, off, v, rec } = cardActs(r, { next: ["scannext", "Scan next"], chalk: `<button class="btn sec" data-act="chalkhere">Chalk</button>` });
+  const r = lookup(plate), key = r.key, { primary, second, tw, off, v, rec } = cardActs(r, { next: ["scannext", "Scan next"], chalk: `<button class="btn sec" data-act="chalkhere">${ic("chalk", 20)} Chalk</button>` });
   const canChalk = second.some(x => x.includes('data-act="chalkhere"')), nV = (r.viol || []).length;
   return `<div class="sres"><div class="sres-top">${plateChip(key, S.prov)}${listTag(listKind(r))}<span class="small muted gr">${esc(vehText(r))}<br>${esc(S.site.name)} · checked ${NOW()}</span></div>
     <div class="verdict v-${v.c}${v.c === "dnt" && listKind(r) ? " k-" + listKind(r).toLowerCase() : ""}">${ic(v.i)}<div><b>${v.t}</b><span>${esc(v.s)}</span></div></div>
@@ -137,7 +137,7 @@ SCR.card = () => {
   if (!rec && !tw && !dnt) { const n = (r.viol || []).length, need = 3; const why = r.unknown ? "Vehicle not on record, so it cannot be eligible" : dnt ? "Do not ticket vehicle" : (r.alerts || []).some(a => a.t === "hotel") ? "Hotel guest: the office decides first" : n + " of " + need + " outstanding. Tow or wheel-lock starts at " + need + "."; (r.alerts || []).some(a => a.t === "hotel") && secs.push(`<button class="btn sec block" data-act="contactoffice" style="margin-bottom:10px">${ic("flag", 20)} Contact office</button>`); secs.push(`<button class="towrow dis" data-act="towblocked" data-v="${esc(why)}" aria-disabled="true">${ic("tow", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Not available: ${esc(why)}</span></div></button>`); }
   if (tw && off) secs.push(`<div class="towrow dis">${ic("wifiOff", 22)}<div class="gr"><b>Tow or wheel-lock</b><span class="small">Needs a live check. Go online first.</span></div></div>`);
   const secHtml = secs.length ? secs.join("") : `<div class="quiet">No sessions, permits, chalks or tickets on record.</div>`;
-  const { primary, second } = cardActs(r, { next: ["nextveh", "Next vehicle"], chalk: `<button class="btn sec" data-act="chalksheet">Chalk</button>` });
+  const { primary, second } = cardActs(r, { next: ["nextveh", "Next vehicle"], chalk: `<button class="btn sec" data-act="chalksheet">${ic("chalk", 20)} Chalk</button>` });
   return { hdr: hd("Vehicle", { right: `<button class="ib" data-act="provsheet" aria-label="Change plate or province">${ic("edit", 20)}</button>` }),
     foot: `<div class="col">${primary}${second.length ? `<div class="row2">${second.join("")}</div>` : ""}${tw && off ? `<div class="small muted center">Cannot confirm this vehicle's status offline. Do not tow or lock until you are online.</div>` : ""}</div>`,
     body: `<div class="cardtop">${plateChip(key, S.prov)}${listTag(listKind(r))}<span class="small muted gr">${esc(vehText(r))}<br>${esc(S.site.name)} · checked ${NOW()}</span></div>
@@ -255,7 +255,7 @@ SCR.today = () => {
     const pc = st => ({ Active: "ok", "Due soon": "warn", Expired: "stop", Ticketed: "neu", Closed: "neu" }[st]);
     const row = (c, mineRow) => { const st = chalkState(c), L = chalkLeft(c); return `<div class="card"><div class="row2">${plateChip(c.plate, c.prov, 1)}<span class="gr"></span>${pill(pc(st), st)}</div><div class="small muted" style="margin-top:6px">${c.veh} · ${c.zone}${c.by ? " · by " + c.by : ""}${c.session ? " · session present" : ""}</div><div class="small muted">Started ${fmt(c.start)} · ${L > 0 ? "expires" : "expired"} ${fmt(c.start + c.limit)}</div>
       ${st === "Closed" || st === "Ticketed" ? "" : `<div class="cnt ${L <= 0 ? "bad" : L < 10 ? "warn" : "good"}">${L > 0 ? L + " min left" : -L + " min over the limit"}</div>`}
-      ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px">${L <= 0 ? `<button class="btn sm" data-act="chalkticket" data-v="${c.id}">Issue ticket</button>` : ""}<button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng" data-act="chalkcancel" data-v="${c.id}">Cancel</button>` : ""}</div>` : ""}</div>`; };
+      ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px">${L <= 0 ? `<button class="btn sm" data-act="chalkticket" data-v="${c.id}">${ic("ticket", 18)} Issue ticket</button>` : ""}<button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng" data-act="chalkcancel" data-v="${c.id}">Cancel</button>` : ""}</div>` : ""}</div>`; };
     inner = `${mine.length ? mine.map(c => row(c, true)).join("") : `${emptyHTML("clock", "No chalks yet", "Use Chalk on the Check tab.")}`}
       ${others.length ? `<div class="sec-h"><span>Others at this lot (read only)</span></div>${others.map(c => row(c, false)).join("")}` : ""}`;
   } else {
