@@ -674,15 +674,23 @@ small, .fld label em { font-size: 12px; }
 .phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not(.sm):not(.go):not([disabled]):not(.dis) { font-size: 19px; font-weight: 700; }
 
 /* Chalk and Issue ticket: visible actions (2026-12-10). Chalk = tonal teal outline, Issue ticket = filled teal. */
-.phone .btn.sec[data-act="chalkhere"], .phone .btn.sec[data-act="chalksheet"] { background: var(--green-soft); background-image: none; color: var(--green-2); border: 2px solid var(--green); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; gap: 8px; }
+.phone .btn.sec[data-act="chalkhere"], .phone .btn.sec[data-act="chalksheet"], .phone .btn.sec[data-act="rescan"] { background: var(--green-soft); background-image: none; color: var(--green-2); border: 2px solid var(--green); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; gap: 8px; }
 .phone .btn.sec[data-act="chalkhere"]:active, .phone .btn.sec[data-act="chalksheet"]:active { background: var(--green-line); }
 .phone .btn[data-act="issue"], .phone .btn[data-act="chalkticket"], .phone .btn[data-act="vipask"] { background: var(--act); background-image: none; color: #fff; border: 2px solid var(--act); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 700; gap: 8px; }
 .phone .btn[data-act="issue"]:active, .phone .btn[data-act="chalkticket"]:active, .phone .btn[data-act="vipask"]:active { background: var(--act-2); border-color: var(--act-2); }
 .phone .btn[data-act="chalkhere"] .i, .phone .btn[data-act="chalksheet"] .i, .phone .btn[data-act="issue"] .i, .phone .btn[data-act="chalkticket"] .i, .phone .btn[data-act="vipask"] .i { flex: none; }
-.phone.dk .btn.sec[data-act="chalkhere"], .phone.dk .btn.sec[data-act="chalksheet"] { background: #1D3646; color: #7FD9C3; border-color: #2E8B76; }
+.phone.dk .btn.sec[data-act="chalkhere"], .phone.dk .btn.sec[data-act="chalksheet"], .phone.dk .btn.sec[data-act="rescan"] { background: #1D3646; color: #7FD9C3; border-color: #2E8B76; }
 /* Fix: the iOS gradient on the red tow button was removed above, leaving it transparent. Use a solid red. */
 .phone .btn.dngf:not([disabled]):not(.dis) { background-color: var(--stop); background-image: none; border-color: var(--stop); color: #fff; }
 .phone.dk .btn.dngf:not([disabled]):not(.dis) { background-color: #8C1D18; border-color: #8C1D18; }
+
+/* Confirm LPR number step (every scan) */
+.cfm-plate { margin: 4px 0 14px; padding: 12px 14px 14px; border: 2px solid var(--navy); border-radius: 16px; background: var(--field); text-align: center; }
+.cfm-plate .cfm-l { display: block; font: 700 12px/16px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.cfm-plate input { width: 100%; border: 0; background: transparent; text-align: center; font: 800 34px/44px "Red Hat Display", var(--font); letter-spacing: .12em; color: var(--ink); outline: none; text-transform: uppercase; padding: 0; }
+.phone.dk .cfm-plate { border-color: #2F6E96; }
+.cfm-row { display: flex; align-items: center; justify-content: center; gap: 10px; } .cfm-row .i { flex: none; color: var(--navy-t); opacity: .8; }
+.cfm-row input { width: auto; min-width: 0; flex: 0 1 auto; field-sizing: content; }
 
 </style>
 </head>
@@ -972,7 +980,7 @@ SCR.check = () => {
   return { tabs: 1, hero: 1, hdr: `<div class="hd tabhd"><span class="gr">${siteChip()}</span><span class="hr">${bellBtn()}${S.net !== "online" ? pill(S.net === "offline" ? "neu" : "warn", S.net === "offline" ? "Offline" : "Weak signal", S.net === "offline" ? "wifiOff" : "signal") : ""}</span></div>`, body: `<div class="herob"><div class="hb-in">
     <h2>Check a plate</h2><p>${sub}</p>
     <div class="chk">
-    <div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="Plate number" maxlength="10" autocapitalize="characters" enterkeyhint="done" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}
+    <div class="typed"><div class="search">${ic("search")}<input data-bind="typed" value="${esc(S.typed)}" placeholder="LPR number" maxlength="10" autocapitalize="characters" enterkeyhint="done" autocomplete="off" aria-label="Plate"></div><button class="provchip" data-act="provsheet" aria-label="Province">${esc(S.prov)}</button><button class="btn go" data-act="go" aria-label="Go">${ic("chevR", 22)}</button></div>${S.err.typed ? `<div class="ferr">${ic("alert", 16)}${S.err.typed}</div>` : ""}
     <div class="orline"><span>or</span></div>
     ${view}</div></div></div>
     <div class="pad checkpad">
@@ -1274,7 +1282,8 @@ function overlay() {
     if (sh.k === "note") h = wrapS(`<h3>Add a note</h3><div class="muted small" style="margin-bottom:8px">Saved with your name and time. Earlier notes cannot be edited.</div>${fld("Note", `<textarea data-bind="notetext" placeholder="What should the office know?">${esc(S.notetext || "")}</textarea>`)}<button class="btn block${(S.notetext || "").trim() ? "" : " dis"}" ${(S.notetext || "").trim() ? "" : "disabled"} data-act="savenote">Save note</button>`);
     if (sh.k === "printfail") h = wrapS(`<h3>Could not print</h3><div class="note n-stop">${ic("printer")}<span>The printer says: <b>${S.perms.bt === "deny" ? "bluetooth is off" : S.printer.state.toLowerCase()}</b>. Your ticket is saved. Nothing was printed, so a partly printed ticket is never left.</span></div><button class="btn block" data-act="retryprint">Retry</button><button class="btn sec block" data-act="chooseprinter" style="margin-top:8px">Choose another printer</button><button class="btn sec block" data-act="printlater" style="margin-top:8px">Print later</button>`);
     if (sh.k === "late") h = wrapS(`<h3>Payment found</h3><div class="note n-warn">${ic("alert")}<span>This vehicle now has a session until 14:30. Choose what to do.</span></div>${fld("Continue only with a reason", sel("lateReason", S.lateReason, ["Parked outside the paid stall", "Blocking access", "Other"], "Choose a reason"))}<button class="btn block${S.lateReason ? "" : " dis"}" ${S.lateReason ? "" : "disabled"} data-act="latego">Continue and issue</button><button class="btn sec block" data-act="cancelgo" data-v="Parker arrived and paid" style="margin-top:8px">Cancel ticket</button>`);
-    if (sh.k === "confirmplate") h = wrapS(`<h3>Confirm the plate</h3><div class="note n-warn">${ic("edit")}<span>The read was ${sh.conf}% sure. Check the plate on the vehicle, correct it if needed.</span></div>${fld("Plate", `<input data-bind="fixplate" value="${esc(S.fixplate || "")}" autocapitalize="characters" autocomplete="off">`)}<button class="btn block" data-act="confirmplate">Confirm plate</button>`);
+    if (sh.k === "confirmplate") { const scanStep = sh.then === "scan";
+      h = wrapS(`<div class="cfm-plate"><span class="cfm-l">LPR number${S.prov ? ` · ${esc(S.prov)}` : ""}</span><div class="cfm-row"><input data-bind="fixplate" value="${esc(S.fixplate || "")}" autocapitalize="characters" autocomplete="off" maxlength="10" aria-label="LPR number, tap to edit">${ic("edit", 20)}</div></div><button class="btn block" data-act="confirmplate">${ic("check", 20)} Confirm</button>${scanStep ? `<button class="btn sec block" data-act="rescan" style="margin-top:8px">${ic("camera", 20)} Rescan</button>` : ""}`); }
     if (sh.k === "settings") h = wrapS(`<h3>Precise Parklink</h3><div class="muted small" style="margin-bottom:8px">Phone settings for this app (simulated). Turn a permission on or off.</div><div class="card list tight">${Object.keys(PERM).map(k => `<div class="it"><span class="ico">${ic(PERM[k].i, 22)}</span><div class="gr"><b>${PERM[k].t}</b></div><button class="tgl" data-act="toggleperm" data-v="${k}" aria-pressed="${S.perms[k] === "allow"}" aria-label="${PERM[k].t}"></button></div>`).join("")}</div><button class="btn block" data-act="closeov">Done</button>`);
     if (sh.k === "help") h = wrapS(`<h3>${ic("help")} How this works</h3><p style="margin:6px 0 14px">${HELP[sh.v] || ""}</p><button class="btn block" data-act="closeov">OK</button>`);
     if (sh.k === "bio") h = wrapS(`<div class="center"><div class="big-ic sm">${ic("fingerprint")}</div><h3>Unlock with fingerprint or face?</h3><p class="muted">Use your phone's own lock to open the app after it locks. You can change this in Profile.</p></div><button class="btn block" data-act="biochoice" data-v="1">Turn on</button><button class="btn sec block" data-act="biochoice" data-v="0" style="margin-top:8px">Not now</button>`);
@@ -1521,9 +1530,10 @@ const A = {
   poke(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 650); },
   "plate-chip"(el) { lookupPlate(el.dataset.v); }, demoplate(el) { if (!S.user) return; if (!S.site) S.site = SITES[0]; S.screen = TABROOTS[S.screen] ? S.screen : "check"; S.tab = S.tab || "check"; lookupPlate(el.dataset.v); },
   dochalk(plate) { if (needSite()) return; const c = makeChalk(plate, S.zone); if (!c) return; render(true); const id = c.id; S.toast = { msg: `Chalked ${plate} · expires ${fmt(c.start + c.limit)}`, undo: "chalk" }; S.undoId = id; clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast = null; render(true); }, 4200); render(true); },
-  confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.status = scanStatus(p); S.scanHl = p; } openScanRes(p); render(true); } else lookupPlate(p); },
+  confirmplate() { const p = norm(S.fixplate), then = S.sheet.then; S.sheet = null; if (!p) return render(true); if (then === "chalk") A.dochalk(p); else if (then === "scan") { const r = S.scan.find(x => x.plate === S.scanSel); if (r) { r.plate = p; r.conf = 100; r.confirmed = true; r.status = scanStatus(p); S.scanHl = p; } openScanRes(p); render(true); } else lookupPlate(p); },
   scantoggle() { if (S.scanOn) { stopScan(); return render(true); } if (needSite()) return; if (S.perms.cam === "deny") { S.sheet = { k: "camdeny" }; return render(true); } startScan(); render(true); },
-  scanrow(el) { const r = S.scan.find(x => x.plate === el.dataset.v); S.scanSel = el.dataset.v; stopScan(); if (r.conf < 80) { S.fixplate = r.plate; S.sheet = { k: "confirmplate", conf: r.conf, then: "scan" }; return render(true); } openScanRes(r.plate); render(true); },
+  scanrow(el) { const r = S.scan.find(x => x.plate === el.dataset.v); S.scanSel = el.dataset.v; stopScan(); if (!r.confirmed && !r.typed) { S.fixplate = r.plate; S.sheet = { k: "confirmplate", conf: r.conf, then: "scan" }; return render(true); } openScanRes(r.plate); render(true); },
+  rescan() { const r = S.scan.find(x => x.plate === S.scanSel); if (r && r.conf < 100) S.scan = S.scan.filter(x => x !== r); S.sheet = null; S.plate = ""; if (S.perms.cam !== "deny") startScan(); render(true); },
   scannext() { S.sheet = null; S.plate = ""; if (S.perms.cam !== "deny") startScan(); render(true); },
   chalkhere() { const p = S.sheet && S.sheet.plate || S.plate; S.sheet = null; A.dochalk(p); },
   matchplate() { const f = S.form; S.typedPlate = norm(S.typedPlate) === norm(f.plate) ? "" : f.plate; render(true); },
@@ -1614,7 +1624,8 @@ function scanTick() {
   scanLock = setTimeout(() => {
     if (!S.scanOn || !S.scanHit) return;
     stopScan();
-    if (row.conf < 80) { S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" }; } else openScanRes(c[0]);
+    /* every scan is confirmed by the patroller before the check runs */
+    S.fixplate = c[0]; S.sheet = { k: "confirmplate", conf: row.conf, then: "scan" };
     render(true);
   }, 850);
 }
