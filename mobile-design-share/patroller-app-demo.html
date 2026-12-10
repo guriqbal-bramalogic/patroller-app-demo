@@ -1073,7 +1073,7 @@ function cardActs(r, ctx) {
   else if (tw) { primary = `<button class="btn dngf${off ? " dis" : ""}" ${off ? "disabled" : ""} data-act="tow">${ic(r.tow.kind === "lock" ? "lock" : "tow", 20)} ${r.tow.kind === "lock" ? "Record wheel-lock" : "Request tow"}</button>`; second.push(`<button class="btn sec" data-act="issue">${ic("ticket", 20)} Issue ticket</button>`); }
   else if (v.c === "ticket") { primary = `<button class="btn" data-act="issue">${ic("ticket", 20)} ${issueLbl}</button>`; }
   else if (v.c === "dnt") { primary = nx(""); second.push(`<button class="btn sec" data-act="vipask">${ic("ticket", 20)} Issue ticket</button>`); }
-  else if (v.c === "info") { primary = nx(""); }
+  else if (v.c === "info") { primary = nx(""); second.push(`<button class="btn sec" data-act="issue">${ic("ticket", 20)} Issue ticket</button>`); }
   else { primary = nx(""); second.push(`<button class="btn sec" data-act="issue">${ic("ticket", 20)} Issue ticket</button>`); }
   if (ch && chalkOpen(ch) && ch.mine) second.push(`<button class="btn sec" data-act="chalkleft" data-v="${ch.id}">Vehicle left</button>`);
   else if (!ch && !rec) second.unshift(ctx.chalk);
@@ -1186,7 +1186,7 @@ SCR.ticket = () => {
   return { hdr: stepHdr("Ticket"), foot: `<div class="col"><button class="btn${m.length ? " soft" : ""}" data-act="review">Review${m.length ? ` <span class="cnt">${m.length} needed</span>` : ""}</button></div>`, body: `<div class="pad">
     <div class="cardtop tight">${plateChip(f.noPlate ? "NO PLATE" : f.plate, f.prov, 1)}${listTag(f.dntKind)}<span class="small muted gr">${esc(f.site.name)} · ${ic("lock", 13)} plate and place locked</span></div>
     ${f.dup ? `<div class="note n-warn">${ic("alert")}<span>This plate was ticketed here today (${esc(f.dup)}). Issue another?</span></div>` : ""}
-    ${f.chalk ? `<div class="note n-info">${ic("clock")}<span>Chalked ${fmt(f.chalk.start)}. The chalk time and photo go on the ticket.</span></div>` : ""}
+    ${f.chalk ? `<div class="note n-info">${ic("clock")}<span>${chalkLeft(f.chalk) <= 0 ? `Chalked ${fmt(f.chalk.start)}. The chalk time and photo go on the ticket.` : `Chalked ${fmt(f.chalk.start)}, still active (${chalkLeft(f.chalk)} min left). Choose the violation. The chalk photo goes on the ticket and the chalk closes when you issue.`}</span></div>` : ""}
     ${f.sessionActive ? `<div class="note n-warn">${ic("alert")}<span>This vehicle has a session until ${f.sessionEnd || "14:30"}. Payment types are blocked. Other types need a reason.</span></div>` : ""}
     ${grp("Required", required, { req: 1, right: m.length ? `${m.length} to do` : "All done" })}
     ${grp("Place", place)}
@@ -1245,7 +1245,7 @@ SCR.today = () => {
     const pc = st => ({ Active: "ok", "Due soon": "warn", Expired: "stop", Ticketed: "neu", Closed: "neu" }[st]);
     const row = (c, mineRow) => { const st = chalkState(c), L = chalkLeft(c); return `<div class="card"><div class="row2">${plateChip(c.plate, c.prov, 1)}<span class="gr"></span>${pill(pc(st), st)}</div><div class="small muted" style="margin-top:6px">${c.veh} · ${c.zone}${c.by ? " · by " + c.by : ""}${c.session ? " · session present" : ""}</div><div class="small muted">Started ${fmt(c.start)} · ${L > 0 ? "expires" : "expired"} ${fmt(c.start + c.limit)}</div>
       ${st === "Closed" || st === "Ticketed" ? "" : `<div class="cnt ${L <= 0 ? "bad" : L < 10 ? "warn" : "good"}">${L > 0 ? L + " min left" : -L + " min over the limit"}</div>`}
-      ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px">${L <= 0 ? `<button class="btn sm" data-act="chalkticket" data-v="${c.id}">${ic("ticket", 18)} Issue ticket</button>` : ""}<button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng" data-act="chalkcancel" data-v="${c.id}">Cancel</button>` : ""}</div>` : ""}</div>`; };
+      ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px"><button class="btn sm" data-act="chalkticket" data-v="${c.id}">${ic("ticket", 18)} Issue ticket</button><button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng" data-act="chalkcancel" data-v="${c.id}">Cancel</button>` : ""}</div>` : ""}</div>`; };
     inner = `${mine.length ? mine.map(c => row(c, true)).join("") : `${emptyHTML("clock", "No chalks yet", "Use Chalk on the Check tab.")}`}
       ${others.length ? `<div class="sec-h"><span>Others at this lot (read only)</span></div>${others.map(c => row(c, false)).join("")}` : ""}`;
   } else {
@@ -1512,7 +1512,8 @@ function blankForm(plate, prov, chalk) {
   const f = { plate: key, prov, site: S.site, noPlate: false, mismatch: false, mnote: "", make: v ? v[0] : "", model: v ? v[1] : "", colour: v ? v[2] : "", vin: "", level: S.lastLevel || "", area: "", stall: "", landmark: "",
     type: null, reason: "", dnt: "", dntNeed: !!(r.alerts || []).find(a => a.t === "dnt"), dntKind: listKind(r), comment: "", note: "", aggr: false, photos: [], more: false, chalk: chalk || null,
     sessionActive: !!(s && s.st === "valid"), sessionEnd: s ? s.end : "", dup: (S.tickets.find(t => t.kind === "ticket" && t.plate === key && t.day === "Today" && t.site === S.site.name) || {}).id || "" };
-  if (chalk) { f.type = "OT"; f.photos.push({ label: "Chalk photo (attached)", t: fmt(chalk.start) }); }
+  /* expired chalk: over the time limit. Active chalk: another violation, patroller picks it; the chalk closes on issue */
+  if (chalk) { if (chalkLeft(chalk) <= 0) f.type = "OT"; f.photos.push({ label: "Chalk photo (attached)", t: fmt(chalk.start) }); }
   else if (!f.sessionActive && !f.dntNeed) f.type = "NP";
   return f;
 }
@@ -1618,7 +1619,7 @@ const A = {
   chalkcancel(el) { S.chalks = S.chalks.filter(c => c.id !== el.dataset.v); render(true); toast("Chalk cancelled (entered by mistake). Logged."); },
   chalkticket(el) { const c = S.chalks.find(x => x.id === el.dataset.v); S.plate = c.plate; startTicket(c); },
   /* ticket */
-  issue() { startTicket(); },
+  issue() { startTicket(openChalk(norm(S.plate)) || null); },
   review() { const f = S.form, e = validate(f); S.err = e; const m = missing(f); if (m.length) { render(true); const el = document.getElementById("f-" + m[0][0]) || document.getElementById("f-" + ({ vin: "vin" })[m[0][0]]); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; } S.typedPlate = ""; S.screen = "review"; render(); },
   cancelq() { S.sheet = { k: "cancel" }; render(true); },
   cancelgo(el) { stopScan(); S.form = null; S.sheet = null; S.dlg = null; S.issuing = false; S.tab = "check"; S.screen = "check"; S.stack = []; render(); toast("Ticket cancelled (" + el.dataset.v + "). Logged for supervisors."); },

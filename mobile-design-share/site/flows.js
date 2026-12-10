@@ -192,7 +192,8 @@ function blankForm(plate, prov, chalk) {
   const f = { plate: key, prov, site: S.site, noPlate: false, mismatch: false, mnote: "", make: v ? v[0] : "", model: v ? v[1] : "", colour: v ? v[2] : "", vin: "", level: S.lastLevel || "", area: "", stall: "", landmark: "",
     type: null, reason: "", dnt: "", dntNeed: !!(r.alerts || []).find(a => a.t === "dnt"), dntKind: listKind(r), comment: "", note: "", aggr: false, photos: [], more: false, chalk: chalk || null,
     sessionActive: !!(s && s.st === "valid"), sessionEnd: s ? s.end : "", dup: (S.tickets.find(t => t.kind === "ticket" && t.plate === key && t.day === "Today" && t.site === S.site.name) || {}).id || "" };
-  if (chalk) { f.type = "OT"; f.photos.push({ label: "Chalk photo (attached)", t: fmt(chalk.start) }); }
+  /* expired chalk: over the time limit. Active chalk: another violation, patroller picks it; the chalk closes on issue */
+  if (chalk) { if (chalkLeft(chalk) <= 0) f.type = "OT"; f.photos.push({ label: "Chalk photo (attached)", t: fmt(chalk.start) }); }
   else if (!f.sessionActive && !f.dntNeed) f.type = "NP";
   return f;
 }
@@ -298,7 +299,7 @@ const A = {
   chalkcancel(el) { S.chalks = S.chalks.filter(c => c.id !== el.dataset.v); render(true); toast("Chalk cancelled (entered by mistake). Logged."); },
   chalkticket(el) { const c = S.chalks.find(x => x.id === el.dataset.v); S.plate = c.plate; startTicket(c); },
   /* ticket */
-  issue() { startTicket(); },
+  issue() { startTicket(openChalk(norm(S.plate)) || null); },
   review() { const f = S.form, e = validate(f); S.err = e; const m = missing(f); if (m.length) { render(true); const el = document.getElementById("f-" + m[0][0]) || document.getElementById("f-" + ({ vin: "vin" })[m[0][0]]); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; } S.typedPlate = ""; S.screen = "review"; render(); },
   cancelq() { S.sheet = { k: "cancel" }; render(true); },
   cancelgo(el) { stopScan(); S.form = null; S.sheet = null; S.dlg = null; S.issuing = false; S.tab = "check"; S.screen = "check"; S.stack = []; render(); toast("Ticket cancelled (" + el.dataset.v + "). Logged for supervisors."); },
