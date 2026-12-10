@@ -758,6 +758,11 @@ small, .fld label em { font-size: 12px; }
 .phone .btn.sec[data-act="issue"], .phone .btn.sec[data-act="vipask"], .phone.dk .btn.sec[data-act="issue"], .phone.dk .btn.sec[data-act="vipask"], .phone.hc .btn.sec[data-act="issue"], .phone.hc .btn.sec[data-act="vipask"] { background: var(--act); color: #fff; border: 2px solid var(--act); }
 .phone .btn.sec[data-act="issue"]:active, .phone .btn.sec[data-act="vipask"]:active { background: var(--act-2); border-color: var(--act-2); }
 .phone .btn.sm { white-space: nowrap; font-size: 15px; padding: 0 12px; gap: 6px; }
+/* Cancel chalk: quiet undo link (first 5 minutes only) */
+.cxlink { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--stop); font: 600 calc(15px * var(--fs)) var(--font); cursor: pointer; }
+.cxlink small { color: var(--ink-3); font-weight: 500; font-size: calc(14px * var(--fs)); }
+.cxlink .i { flex: none; }
+.phone.dk .cxlink { color: #FFA9A0; }
 
 </style>
 </head>
@@ -811,6 +816,7 @@ const IC = {
   gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   fingerprint: "M2 12a10 10 0 0 1 18-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M12 10a2 2 0 0 0-2 2c0 4-1 6-2 8M9 6.5a6 6 0 0 1 9 5.5c0 1.5-.2 3-.6 4.4M14 13.1c0 2-.3 3.9-1 5.9M17.3 20c.4-1 .7-2.2.9-3.4",
   ticket: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 5v2M13 11v2M13 17v2", chalk: "M14.5 4.5l5 5L9 20l-5 1 1-5zM12 7l5 5",
+  undo: "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
 };
 const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s ? ` style="width:${s}px;height:${s}px"` : ""}><path d="${IC[n] || IC.info}"/></svg>`;
 
@@ -1245,7 +1251,7 @@ SCR.today = () => {
     const pc = st => ({ Active: "ok", "Due soon": "warn", Expired: "stop", Ticketed: "neu", Closed: "neu" }[st]);
     const row = (c, mineRow) => { const st = chalkState(c), L = chalkLeft(c); return `<div class="card"><div class="row2">${plateChip(c.plate, c.prov, 1)}<span class="gr"></span>${pill(pc(st), st)}</div><div class="small muted" style="margin-top:6px">${c.veh} · ${c.zone}${c.by ? " · by " + c.by : ""}${c.session ? " · session present" : ""}</div><div class="small muted">Started ${fmt(c.start)} · ${L > 0 ? "expires" : "expired"} ${fmt(c.start + c.limit)}</div>
       ${st === "Closed" || st === "Ticketed" ? "" : `<div class="cnt ${L <= 0 ? "bad" : L < 10 ? "warn" : "good"}">${L > 0 ? L + " min left" : -L + " min over the limit"}</div>`}
-      ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px"><button class="btn sm" data-act="chalkticket" data-v="${c.id}">${ic("ticket", 18)} Issue ticket</button><button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button></div>${c.fresh && nowMin() - c.start <= 5 ? `<button class="btn sm dng block" data-act="chalkcancel" data-v="${c.id}" style="margin-top:8px">Cancel chalk (entered by mistake)</button>` : ""}` : ""}</div>`; };
+      ${mineRow && st !== "Closed" && st !== "Ticketed" ? `<div class="row2" style="margin-top:10px"><button class="btn sm" data-act="chalkticket" data-v="${c.id}">${ic("ticket", 18)} Issue ticket</button><button class="btn sm sec" data-act="chalkleft" data-v="${c.id}">Vehicle left</button></div>${c.fresh && nowMin() - c.start <= 5 ? `<button class="cxlink" data-act="chalkcancel" data-v="${c.id}">${ic("undo", 16)} Cancel chalk <small>· entered by mistake</small></button>` : ""}` : ""}</div>`; };
     inner = `${mine.length ? mine.map(c => row(c, true)).join("") : `${emptyHTML("clock", "No chalks yet", "Use Chalk on the Check tab.")}`}
       ${others.length ? `<div class="sec-h"><span>Others at this lot (read only)</span></div>${others.map(c => row(c, false)).join("")}` : ""}`;
   } else {

@@ -745,3 +745,8 @@ small, .fld label em { font-size: 12px; }
 .phone .btn.sec[data-act="issue"], .phone .btn.sec[data-act="vipask"], .phone.dk .btn.sec[data-act="issue"], .phone.dk .btn.sec[data-act="vipask"], .phone.hc .btn.sec[data-act="issue"], .phone.hc .btn.sec[data-act="vipask"] { background: var(--act); color: #fff; border: 2px solid var(--act); }
 .phone .btn.sec[data-act="issue"]:active, .phone .btn.sec[data-act="vipask"]:active { background: var(--act-2); border-color: var(--act-2); }
 .phone .btn.sm { white-space: nowrap; font-size: 15px; padding: 0 12px; gap: 6px; }
+/* Cancel chalk: quiet undo link (first 5 minutes only) */
+.cxlink { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--stop); font: 600 calc(15px * var(--fs)) var(--font); cursor: pointer; }
+.cxlink small { color: var(--ink-3); font-weight: 500; font-size: calc(14px * var(--fs)); }
+.cxlink .i { flex: none; }
+.phone.dk .cxlink { color: #FFA9A0; }
