@@ -823,3 +823,6 @@ body .phone.dk .tabbar button.on { color: #fff; } body .phone.dk .tabbar button.
 body .phone.dk .empty .eico { background: rgba(0,181,226,.2); color: #6BDDF7; box-shadow: 0 0 0 6px rgba(0,181,226,.1); }
 body .phone.dk .lrow .ico { background: rgba(92,205,179,.2); color: var(--m1); }
 body .phone.dk .sec-h > span:first-child::before { background: var(--m1); }
+
+/* printed ticket: one-colour black logo (thermal paper is black on white), 34px tall, centred, clear space above the title */
+.paper .plogo { display: block; height: 34px; width: auto; margin: 2px auto 10px; }

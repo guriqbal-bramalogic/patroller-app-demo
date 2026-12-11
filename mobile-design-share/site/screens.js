@@ -206,7 +206,7 @@ SCR.ticket = () => {
     ${more}</div>` };
 };
 /* ----- review ----- */
-const ticketPaper = f => { const t = typeOf(f) || TYPES[0]; return `<div class="paper"><h4>PARKING INVOICE</h4><div class="r"><span>No.</span><b>PL-${S.seq}</b></div><div class="r"><span>Issued</span><span>${NOW()}</span></div>${f.chalk ? `<div class="r"><span>Chalked</span><span>${fmt(f.chalk.start)}</span></div>` : ""}<hr>
+const ticketPaper = f => { const t = typeOf(f) || TYPES[0]; return `<div class="paper"><img class="plogo" src="brand/logo-horizontal-black.svg" alt="Precise Parklink"><h4>PARKING INVOICE</h4><div class="r"><span>No.</span><b>PL-${S.seq}</b></div><div class="r"><span>Issued</span><span>${NOW()}</span></div>${f.chalk ? `<div class="r"><span>Chalked</span><span>${fmt(f.chalk.start)}</span></div>` : ""}<hr>
   <div>${esc(f.site.name)}<br>${esc(f.site.addr)}${f.level ? "<br>Level " + esc(f.level) : ""}${f.area ? " · " + esc(f.area) : ""}${f.stall ? " · stall " + esc(f.stall) : ""}${f.landmark ? "<br>" + esc(f.landmark) : ""}</div><hr>
   <div class="r"><span>Plate</span><b>${esc(f.noPlate ? "NO PLATE" : f.plate)} (${esc(f.prov)})</b></div><div class="r"><span>Vehicle</span><span>${[f.colour, f.make, f.model].filter(Boolean).join(" ") || "Not recorded"}</span></div>${f.vin ? `<div class="r"><span>VIN</span><span>${esc(f.vin)}</span></div>` : ""}<hr>
   <div><b>${t.code} · ${t.name}</b></div>${f.comment ? `<div>${esc(f.comment)}</div>` : ""}<hr>
