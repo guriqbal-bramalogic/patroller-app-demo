@@ -763,6 +763,80 @@ small, .fld label em { font-size: 12px; }
 .cxlink .i { flex: none; }
 .phone.dk .cxlink { color: #FFA9A0; }
 
+
+/* =====================================================================
+   BRAND TEAL THEME (2026-12-11). Deep brand teal actions, navy/white foundation, small cyan + teal accents.
+   One action colour in two styles: FILLED (main action) and OUTLINE (second action). Red keeps its own meaning.
+   Status meanings unchanged: teal = ok, amber = warning, red = stop. Colour is never the only signal (pill glyphs).
+   Kept last on purpose so it wins over the platform layers above. Backup of the previous file: .backup/
+   ===================================================================== */
+/* PREVIEW v2 (throwaway): brand-led. Deep brand teal actions, navy/white foundation, small cyan+teal accents.
+   Status meanings untouched: teal ok, amber warning, red #B3261E stop. Scoped to body.pop. Layout untouched. */
+body {
+  --t1: #1A7B68; --t2: #146452; --tedge: #0E4A3D;      /* deep teal fill (white label >= 5.1:1) */
+  --m1: #5CCDB3; --m2: #3DB69B; --mink: #00263C;       /* mint teal for dark surfaces (navy label >= 6:1) */
+  --tsoft: #E4F2EE; --cyan: #00B5E2; --cyan-soft: #D9F3FB; --navy-ink: #003B5D;
+}
+/* ---------- action buttons: ONE colour, two styles ---------- */
+/* FILLED = main action */
+body .phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) {
+  background: linear-gradient(180deg, var(--t1), var(--t2)); background-image: linear-gradient(180deg, var(--t1), var(--t2));
+  border: 0; color: #fff; font-weight: 800; border-radius: 999px; text-shadow: none;
+  box-shadow: 0 3px 0 var(--tedge), 0 8px 14px rgba(0,59,93,.20), inset 0 1px 0 rgba(255,255,255,.28); }
+body .phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):active { box-shadow: 0 1px 0 var(--tedge); transform: translateY(2px); }
+/* on the navy hero the teal would vanish (1.7:1), so the same button goes mint with a navy label */
+body .phone.phone.phone .herob .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):not(.zz):not(.yy) {
+  background: linear-gradient(180deg, var(--m1), var(--m2)); background-image: linear-gradient(180deg, var(--m1), var(--m2));
+  color: var(--mink); box-shadow: 0 3px 0 #1F7F6B, 0 8px 14px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.5); }
+/* OUTLINE = second action */
+body .phone.phone.phone .btn.sec, body .phone.phone.phone .btn.sec[data-act] {
+  background: #fff; background-image: none; border: 2px solid var(--t2); color: var(--t2); font-weight: 800; border-radius: 999px;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.92); }
+body .phone.phone.phone .btn.sec:active { background: var(--tsoft); }
+/* DANGER: red, same two styles, flat (no raised edge so it never bleeds into the row below) */
+body .phone.phone.phone .btn.dngf { border-radius: 999px; box-shadow: none; font-weight: 800; }
+body .phone.phone.phone .btn.dng { border: 2px solid var(--stop); color: var(--stop); background: #fff; box-shadow: none; font-weight: 800; border-radius: 999px; }
+/* dark screens */
+body .phone.phone.phone.dk .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) {
+  background: linear-gradient(180deg, var(--m1), var(--m2)); background-image: linear-gradient(180deg, var(--m1), var(--m2)); color: var(--mink);
+  box-shadow: 0 3px 0 #1F7F6B, 0 8px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); }
+body .phone.phone.phone.dk .btn.sec, body .phone.phone.phone.dk .btn.sec[data-act] { background: #0B1A22; border-color: var(--m1); color: var(--m1); box-shadow: 0 0 0 4px rgba(11,26,34,.92); }
+body .phone.phone.phone.dk .btn.dng { background: #0B1A22; border-color: #FFB4AB; color: #FFB4AB; }
+body .phone.phone.phone.dk .btn.dngf { box-shadow: 0 0 0 2px #FFB4AB; }
+
+/* ---------- the fun pop: only where it is calm (hero, empty states, small marks) ---------- */
+body .herob:not(.signhero) { position: relative; overflow: hidden; background:
+  radial-gradient(circle at 94% 0, rgba(0,181,226,.95) 0 34px, transparent 35px),
+  radial-gradient(circle at 79% 0, rgba(92,205,179,.9) 0 13px, transparent 14px),
+  radial-gradient(circle at 0 100%, rgba(29,135,115,.95) 0 28px, transparent 29px),
+  radial-gradient(circle at 15% 100%, rgba(0,181,226,.55) 0 12px, transparent 13px),
+  var(--hero-bg); }
+body .empty .eico { background: var(--cyan-soft); color: var(--navy-ink); box-shadow: 0 0 0 6px #EEF9FD; }
+body .empty .eico::before, body .empty .eico::after { border-color: var(--cyan); }
+body .sec-h > span:first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--t1); margin-right: 8px; transform: rotate(45deg); }
+/* tab bar: calm. one teal active indicator, no rainbow */
+body .tabbar button svg { color: #40484D; }
+body .tabwrap { --tab-on: var(--tsoft); }
+body .tabbar button.on { color: var(--navy-ink); }
+body .tabbar button.on svg { color: var(--t2); stroke-width: 2.6; }
+/* list icon chips: one tint, same for every row */
+body .lrow .ico { border-radius: 14px; background: var(--tsoft); color: var(--t2); }
+/* never colour alone: status pills without an icon get a glyph */
+body .pill:not(:has(svg))::before { font-weight: 800; margin-right: 2px; }
+body .p-ok:not(:has(svg))::before { content: "\2713"; }
+body .p-warn:not(:has(svg))::before { content: "\25B2"; font-size: 9px; }
+body .p-stop:not(:has(svg))::before { content: "\2715"; }
+body .p-info:not(:has(svg))::before { content: "\25CF"; font-size: 9px; }
+body .pill { border: 1.5px solid currentColor; }
+body .p-neu { border-color: transparent; }
+/* dark pop */
+body .phone.dk .tabbar button { color: #C7D1D7; } body .phone.dk .tabbar button svg { color: #C7D1D7; }
+body .phone.dk .tabwrap { --tab-on: rgba(92,205,179,.24); }
+body .phone.dk .tabbar button.on { color: #fff; } body .phone.dk .tabbar button.on svg { color: var(--m1); }
+body .phone.dk .empty .eico { background: rgba(0,181,226,.2); color: #6BDDF7; box-shadow: 0 0 0 6px rgba(0,181,226,.1); }
+body .phone.dk .lrow .ico { background: rgba(92,205,179,.2); color: var(--m1); }
+body .phone.dk .sec-h > span:first-child::before { background: var(--m1); }
+
 </style>
 </head>
 <body>
