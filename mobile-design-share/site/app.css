@@ -6,12 +6,12 @@
 
 :root {
   --shell: Figtree, Inter, system-ui, sans-serif;
-  --navy: #003B5D; --navy-2: #002b45; --navy-soft: #e5edf2;
-  --green: #1D8773; --green-2: #166b5b; --green-soft: #e4f2ee; --green-line: #a9d5ca;
+  --navy: #003B5C; --navy-2: #002b45; --navy-soft: #e5edf2;
+  --green: #1B806D; --green-2: #166b5b; --green-soft: #e4f2ee; --green-line: #a9d5ca;
   --amber: #F4B400; --caution: #7a5200; --caution-soft: #fff4d6; --caution-line: #f4d27a;
   --stop: #b3261e; --stop-soft: #ffecec; --stop-line: #ffb3b3;
   --info: #00708c; --info-soft: #e5f7fc; --info-line: #99e1f3;
-  --slate: #4B5759; --ink: #0f2230; --ink-2: #4B5759; --ink-3: #5f6a6c; --neutral-soft: #eef0f1;
+  --slate: #505759; --ink: #0f2230; --ink-2: #505759; --ink-3: #5f6a6c; --neutral-soft: #eef0f1;
   --sh-2: 0 16px 40px rgba(16,24,40,.28);
   --focus: 0 0 0 2px #fff, 0 0 0 4px var(--green);
   --navy-t: var(--navy); --hero: var(--navy);
@@ -25,19 +25,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ---------- review shell (not part of the app) ---------- */
-.bar { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: #fff; border-bottom: 1px solid #CFD3D5; }
+.bar { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: #fff; border-bottom: 1px solid #D0D3D4; }
 .bar img { height: 34px; }
 .bar h1 { font: 700 16px/20px var(--shell); margin: 0; color: var(--navy); }
 .bar .sp { flex: 1; }
 .bar label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
-.bar select, .bar .tg { height: 32px; border: 1px solid #CFD3D5; border-radius: 8px; background: #fff; padding: 0 8px; font: 600 13px var(--shell); }
+.bar select, .bar .tg { height: 32px; border: 1px solid #D0D3D4; border-radius: 8px; background: #fff; padding: 0 8px; font: 600 13px var(--shell); }
 .bar .tg[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
 .stage { height: calc(100% - 56px); display: grid; grid-template-columns: 250px 1fr; }
 .stage.nonotes { grid-template-columns: 250px 1fr; }
 .stage.nonotes #notes { display: none; }
 #nav, #notes { overflow: auto; background: #fff; padding: 16px; }
-#nav { border-right: 1px solid #CFD3D5; }
-#notes { border-left: 1px solid #CFD3D5; }
+#nav { border-right: 1px solid #D0D3D4; }
+#notes { border-left: 1px solid #D0D3D4; }
 #nav h3 { font: 700 11px/16px var(--shell); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 14px 0 4px; }
 #nav h3:first-child { margin-top: 0; }
 #nav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 8px; font: 500 13px/18px var(--shell); color: var(--ink); }
@@ -53,8 +53,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .tag { display: inline-block; font: 700 11px/16px var(--shell); padding: 1px 8px; border-radius: 999px; margin: 0 4px 4px 0; }
 .tag.fl { background: var(--green-soft); color: var(--green-2); } .tag.pr { background: var(--caution-soft); color: var(--caution); }
 .tag.pov { background: var(--info-soft); color: var(--info); } .tag.ch { background: var(--navy-soft); color: var(--navy); }
-.plat { border: 1px solid #CFD3D5; border-radius: 10px; padding: 8px 10px; background: #f7f8f9; font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
-.row { border: 1px solid #CFD3D5; border-radius: 10px; padding: 8px 10px; margin: 6px 0; background: #f7f8f9; }
+.plat { border: 1px solid #D0D3D4; border-radius: 10px; padding: 8px 10px; background: #f7f8f9; font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
+.row { border: 1px solid #D0D3D4; border-radius: 10px; padding: 8px 10px; margin: 6px 0; background: #f7f8f9; }
 .row b { color: var(--navy); }
 .row .cm { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
 .row .cm em { font-style: normal; font-weight: 700; color: var(--ink-2); }
@@ -65,8 +65,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 [hidden] { display: none !important; }
 .stage.nonav { grid-template-columns: 1fr; } .stage.nonav #nav { display: none; }
 .demo-c { font-size: 12px; } .demo-c label { display: block; margin: 8px 0 3px; color: var(--ink-3); font-weight: 600; }
-.demo-c select { width: 100%; height: 32px; border: 1px solid #CFD3D5; border-radius: 8px; padding: 0 6px; font: 500 13px var(--shell); }
-#nav .btnrow { display: flex; gap: 4px; flex-wrap: wrap; } #nav .btnrow button { display: inline-block; width: auto; border: 1px solid #CFD3D5; padding: 3px 8px; font-size: 12px; background: #fff; }
+.demo-c select { width: 100%; height: 32px; border: 1px solid #D0D3D4; border-radius: 8px; padding: 0 6px; font: 500 13px var(--shell); }
+#nav .btnrow { display: flex; gap: 4px; flex-wrap: wrap; } #nav .btnrow button { display: inline-block; width: auto; border: 1px solid #D0D3D4; padding: 3px 8px; font-size: 12px; background: #fff; }
 body.clean .bar, body.clean #nav, body.clean #notes { display: none; } body.clean .stage { display: block; height: 100%; } body.clean .pw { height: 100%; }
 body.real .bar, body.real #nav, body.real #notes { display: none; } body.real .stage { display: block; height: 100dvh; } body.real .pw { padding: 0; height: 100%; background: #fff; overflow: hidden; }
 body.real .phone { width: 100vw; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
@@ -81,7 +81,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .phone .cam { position: absolute; z-index: 60; background: #000; left: 50%; transform: translateX(-50%); }
 .panes { flex: 1; min-height: 0; position: relative; }
 .pane { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
-.pane[data-dark="1"] { background: #003B5D; }
+.pane[data-dark="1"] { background: #003B5C; }
 .panes.split { display: flex; } .panes.split .pane { position: relative; inset: auto; height: 100%; }
 .pane.left { width: 360px; flex: none; border-right: 1px solid var(--grey); } .pane.right { flex: 1; min-width: 0; }
 .rail { flex: none; width: 96px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-right: 1px solid var(--grey); }
@@ -92,7 +92,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .view { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .pane.solo .pad, .tablet .pane.right .pad { max-width: 640px; margin: 0 auto; } .tablet .pane.right .foot { max-width: 640px; margin: 0 auto; } .tablet .pane.right .cardtop { max-width: 640px; margin: 0 auto; } .tablet .pane.right .verdict { max-width: 608px; margin-left: auto; margin-right: auto; }
 .sb { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--ink); position: relative; z-index: 3; background: var(--bg); flex: none; }
-.sb.hidden { display: none; } .sb.dark { color: #fff; background: #003B5D; }
+.sb.hidden { display: none; } .sb.dark { color: #fff; background: #003B5C; }
 .sb .r { display: flex; gap: 6px; align-items: center; } .sb .r svg { width: 14px; height: 14px; }
 .gest { height: 20px; display: flex; align-items: center; justify-content: center; } .gest i { width: 120px; height: 5px; border-radius: 5px; background: var(--gest, #101820); opacity: .7; }
 .banner { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font: 600 13px/18px var(--font); flex: none; z-index: 3; position: relative; }
@@ -282,7 +282,7 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 }
 .android .cam { top: 11px; width: 14px; height: 14px; border-radius: 50%; } .android .sb { height: 36px; padding: 6px 22px 0; font-size: 13px; }
 .android .gest i { width: 80px; opacity: .45; } .android .hd h2 { font-size: 22px; font-weight: 500; } .android .hd h2.lg { font-weight: 600; }
-.android .ib:active, .android .ib:hover { background: rgba(0,59,93,.1); }
+.android .ib:active, .android .ib:hover { background: rgba(0,59,92,.1); }
 .android .btn { min-height: 52px; } .android .btn.sec { border-color: var(--grey); }
 .android .btn:not([disabled]):not(.dis):active { transform: scale(.97); border-radius: 18px; transition: all .12s; }
 .android .chip { border-color: var(--grey); } .android .chip.on { background: var(--sec-cont); color: var(--on-pri-cont); border-color: transparent; font-weight: 600; } .android .chip.on::before { content: "\2713"; font-weight: 700; }
@@ -310,7 +310,7 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
   --gest: #101820; --sheetg: rgba(250,250,252,.8); --topfade: 242,242,247; --bg: #F2F2F7; --card: #fff; --opt: #fff; --field: #fff; --grey: #D5D8DB; --nav-ic: #3b4a52;
   --r-btn: 999px; --r-c: 16px; --r-card: 28px; --r-panel: 24px; --r-tile: 24px; --r-chip: 999px; --r-pill: 999px; --r-search: 999px;
   --glass: rgba(255,255,255,.55); --glass-line: rgba(255,255,255,.8); --glass-sh: 0 4px 18px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.04);
-  --blur: blur(22px) saturate(1.9); --tab-on: rgba(0,59,93,.12);
+  --blur: blur(22px) saturate(1.9); --tab-on: rgba(0,59,92,.12);
 }
 .ios .cam { top: 11px; width: 118px; height: 34px; border-radius: 20px; } .tablet.ios .cam, .tablet.android .cam { top: 8px; width: 10px; height: 10px; border-radius: 50%; }
 .ios .sb { height: 52px; padding: 18px 34px 0 36px; font-size: 16px; } .tablet .sb { height: 30px; padding: 8px 26px 0; font-size: 13px; }
@@ -319,7 +319,7 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ios .hd { min-height: 54px; padding: 2px 14px; } .ios .hd.tabhd { padding: 4px 16px; } .ios .hd h2 { text-align: center; font-size: 17px; font-weight: 600; } .ios .hd h2.lg { text-align: left; font-size: 30px; font-weight: 700; letter-spacing: -.3px; }
 .ios .hd .ib { width: 44px; height: 44px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-sh); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ink); } .ios .hd .ib.ghost { visibility: hidden; }
 .ios .hd .hr { gap: 6px; }
-.ios .btn { min-height: 52px; border: 0; color: #fff; background: linear-gradient(180deg, #0d6a9c, var(--navy) 55%, #002f4a); box-shadow: 0 6px 16px rgba(0,59,93,.35), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.2); font-weight: 600; }
+.ios .btn { min-height: 52px; border: 0; color: #fff; background: linear-gradient(180deg, #0d6a9c, var(--navy) 55%, #002f4a); box-shadow: 0 6px 16px rgba(0,59,92,.35), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.2); font-weight: 600; }
 .ios .btn.sec { background: var(--glass); color: var(--navy-t); border: 1px solid var(--glass-line); box-shadow: var(--glass-sh); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
 .ios .btn.gr { background: linear-gradient(180deg, #25a08a, var(--green-2) 60%, #11574b); } .ios .btn.dng { background: var(--glass); color: var(--stop); border: 1px solid var(--glass-line); box-shadow: var(--glass-sh); }
 .ios .btn.dngf { background: linear-gradient(180deg, #d4433a, var(--stop) 60%, #8c1d18); } .ios .btn.soft { background: rgba(120,120,128,.16); box-shadow: none; color: var(--ink); }
@@ -406,7 +406,7 @@ svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .note small { font-weight: 400; opacity: .85; } .note .link { flex: none; align-self: center; min-height: 0; }
 .panel.alerts .al { padding: 6px 0 8px; border-top: 1px solid rgba(0,0,0,.08); } .panel.alerts .al:first-child { border-top: 0; padding-top: 0; }
 .src { display: inline-flex; align-items: center; gap: 4px; font: 700 11px/16px var(--font); letter-spacing: .03em; text-transform: uppercase; padding: 1px 8px; border-radius: 99px; margin-bottom: 3px; }
-.src.off { background: #003B5D; color: #fff; } .src.rule { background: var(--caution-soft); color: var(--caution); } .dk .src.off { background: #2b5f85; }
+.src.off { background: #003B5C; color: #fff; } .src.rule { background: var(--caution-soft); color: var(--caution); } .dk .src.off { background: #2b5f85; }
 .ib.bell { position: relative; } .ib.bell .bdg { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--stop); color: #fff; font: 700 10px/16px var(--font); text-align: center; font-style: normal; padding: 0 4px; }
 
 .nic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--info-soft); color: var(--info); }
@@ -553,7 +553,7 @@ small, .fld label em { font-size: 12px; }
 .scanbot .chip { min-height: 48px; padding: 0 20px; background: rgba(30,40,46,.72); border: 1px solid rgba(255,255,255,.3); box-shadow: none; backdrop-filter: none; color: #fff; display: inline-flex; align-items: center; gap: 8px; }
 
 /* ===== Check tab, home v2: navy hero, teal actions, one grouped list ===== */
-.phone { --hero-bg: #003B5D; --act: var(--green); --act-2: var(--green-2); }
+.phone { --hero-bg: #003B5C; --act: var(--green); --act-2: var(--green-2); }
 .phone.dk { --hero-bg: #0B2A3E; }
 .sb.onhero { background: var(--hero-bg); color: #fff; }
 .pane.hero .top::before { inset: 0; background: var(--hero-bg); backdrop-filter: none; -webkit-backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
@@ -642,14 +642,14 @@ small, .fld label em { font-size: 12px; }
 .phone:not(.dk) .herob .chk .search { border: 0; box-shadow: none; }
 
 /* ===== v4 brand guide (Precise Parklink PROOF01 + colour palette sheet) ===== */
-.phone:not(.dk) { --act: #1D8773; --act-2: #166b5b; --ink: #000005; --ink-2: #4B5759; --grey: #CFD3D5; }
-.splash { background: #003B5D; }
+.phone:not(.dk) { --act: #1B806D; --act-2: #166b5b; --ink: #000005; --ink-2: #505759; --grey: #D0D3D4; }
+.splash { background: #003B5C; }
 .dk .splash { background: linear-gradient(160deg, #0B2A3E, #061a27); }
 .pane[data-dark="1"] .bot::before { display: none; }
 
 /* ===== v5 sweep: no purple (not in the brand palette), white read-only boxes and icon circles ===== */
-.ltag.vip, .pill.p-vip, .verdict.v-dnt.k-vip { background: #003B5D; }
-.note.n-vip { background: #E5EDF2; color: #003B5D; }
+.ltag.vip, .pill.p-vip, .verdict.v-dnt.k-vip { background: #003B5C; }
+.note.n-vip { background: #E5EDF2; color: #003B5C; }
 .dk .note.n-vip { background: #1D3646; color: #8CCDF2; } .dk .ltag.vip, .dk .pill.p-vip, .dk .verdict.v-dnt.k-vip { background: #2F6E96; }
 .phone:not(.dk) .gps { background: var(--field); border: 1.5px dashed var(--grey); }
 .phone:not(.dk) .big-ic, .phone:not(.dk) .empty .eico, .phone:not(.dk) .cam-ph .ci { background: #fff; border: 1px solid var(--edge); box-shadow: var(--shadow-card); }
@@ -683,7 +683,7 @@ small, .fld label em { font-size: 12px; }
    in dark parkades, often with gloves. Larger text, darker supporting grey,
    bigger targets, visible secondary buttons, grouped sections.
    ===================================================================== */
-.phone:not(.dk) { --ink-3: #4B5759; }
+.phone:not(.dk) { --ink-3: #505759; }
 .phone.dk { --ink-3: #B7C3CA; }
 .phone .small { font-size: calc(15px * var(--fs)); line-height: 1.4; }
 .phone .cardtop .small, .phone .sres-top .small, .phone .tc-row .small { font-size: calc(14px * var(--fs)); line-height: 1.35; }
@@ -760,16 +760,16 @@ small, .fld label em { font-size: 12px; }
 /* PREVIEW v2 (throwaway): brand-led. Deep brand teal actions, navy/white foundation, small cyan+teal accents.
    Status meanings untouched: teal ok, amber warning, red #B3261E stop. Scoped to body.pop. Layout untouched. */
 body {
-  --t1: #1A7B68; --t2: #146452; --tedge: #0E4A3D;      /* deep teal fill (white label >= 5.1:1) */
+  --t1: #1B806D; --t2: #176E5D; --tedge: #0E4A3D;      /* deep teal fill (white label >= 5.1:1) */
   --m1: #5CCDB3; --m2: #3DB69B; --mink: #00263C;       /* mint teal for dark surfaces (navy label >= 6:1) */
-  --tsoft: #E4F2EE; --cyan: #00B5E2; --cyan-soft: #D9F3FB; --navy-ink: #003B5D;
+  --tsoft: #E4F2EE; --cyan: #00B5E2; --cyan-soft: #D9F3FB; --navy-ink: #003B5C;
 }
 /* ---------- action buttons: ONE colour, two styles ---------- */
 /* FILLED = main action */
 body .phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) {
   background: linear-gradient(180deg, var(--t1), var(--t2)); background-image: linear-gradient(180deg, var(--t1), var(--t2));
   border: 0; color: #fff; font-weight: 800; border-radius: 999px; text-shadow: none;
-  box-shadow: 0 3px 0 var(--tedge), 0 8px 14px rgba(0,59,93,.20), inset 0 1px 0 rgba(255,255,255,.28); }
+  box-shadow: 0 3px 0 var(--tedge), 0 8px 14px rgba(0,59,92,.20), inset 0 1px 0 rgba(255,255,255,.28); }
 body .phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):active { box-shadow: 0 1px 0 var(--tedge); transform: translateY(2px); }
 /* on the navy hero the teal would vanish (1.7:1), so the same button goes mint with a navy label */
 body .phone.phone.phone .herob .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):not(.zz):not(.yy) {
@@ -795,7 +795,7 @@ body .phone.phone.phone.dk .btn.dngf { box-shadow: 0 0 0 2px #FFB4AB; }
 body .herob:not(.signhero) { position: relative; overflow: hidden; background:
   radial-gradient(circle at 94% 0, rgba(0,181,226,.95) 0 34px, transparent 35px),
   radial-gradient(circle at 79% 0, rgba(92,205,179,.9) 0 13px, transparent 14px),
-  radial-gradient(circle at 0 100%, rgba(29,135,115,.95) 0 28px, transparent 29px),
+  radial-gradient(circle at 0 100%, rgba(27,128,109,.95) 0 28px, transparent 29px),
   radial-gradient(circle at 15% 100%, rgba(0,181,226,.55) 0 12px, transparent 13px),
   var(--hero-bg); }
 body .empty .eico { background: var(--cyan-soft); color: var(--navy-ink); box-shadow: 0 0 0 6px #EEF9FD; }
@@ -826,3 +826,51 @@ body .phone.dk .sec-h > span:first-child::before { background: var(--m1); }
 
 /* printed ticket: one-colour black logo (thermal paper is black on white), 34px tall, centred, clear space above the title */
 .paper .plogo { display: block; height: 34px; width: auto; margin: 2px auto 10px; }
+
+/* ===== CLIENT PALETTE + CYAN AND CORAL (2026-12-14). Palette hex from the Precise Parklink Color Palette PDF. Cyan = info, active sessions, selected tab (green glass). Coral = alerts, flags, tow and wheel-lock; one solid coral per screen (the main tow action). Red stays for errors and destructive actions. ===== */
+body { --coral: #FF6B6B; --coral-soft: #FFF3F3; --coral-tint: rgba(255,107,107,.16); --coral-line: rgba(255,107,107,.55); --cyan: #00B5E2; --cyan-soft: #E6F7FC; --navy-c: #003B5C; --glass-green: rgba(27,128,109,.20); }
+/* cyan: info only, light */
+body .n-info { background: var(--cyan-soft); color: var(--navy-c); box-shadow: inset 3px 0 0 var(--cyan); }
+body .n-info svg { color: #0089AE; }
+body .p-info { background: var(--cyan-soft); color: var(--navy-c); border-color: rgba(0,181,226,.6); }
+body .v-info { background: var(--cyan-soft); color: var(--navy-c); box-shadow: inset 0 0 0 2px var(--cyan); }
+body .panel.k-info { box-shadow: inset 3px 0 0 var(--cyan); }
+/* bottom tab bar: glass, selected = green with opacity */
+body .tabwrap { --tab-on: var(--glass-green); }
+body .tabwrap .tabbar::before { background: var(--glass-green); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 0 0 1px rgba(27,128,109,.28), 0 2px 8px rgba(27,128,109,.12); }
+body .tabbar button.on, body .tabbar button.on svg { color: #0E5C4C; }
+/* coral: calm. Tint + thin edge for status; ONE solid coral = the main tow action */
+body .v-stop { background: var(--coral-tint); color: var(--navy-c); box-shadow: inset 0 0 0 1.5px var(--coral-line); }
+body .v-stop svg { color: #E04B4B; }
+body .panel.alerts, body .panel.k-stop.linkpanel { background: var(--card); box-shadow: inset 3px 0 0 var(--coral); }
+body .panel.k-stop > .ph > span:first-child::before { background: var(--coral); }
+body .panel.alerts .pill.p-stop, body .linkpanel.k-stop .pill.p-stop { background: var(--coral-tint); color: var(--navy-c); border-color: var(--coral-line); }
+body .panel.alerts .pill.p-stop svg { color: #E04B4B; }
+body .strip.stop { background: var(--coral-soft); color: var(--navy-c); box-shadow: inset 3px 0 0 var(--coral); }
+body .strip.stop svg { color: #E04B4B; }
+body .pill.p-dark { background: var(--coral-tint); color: var(--navy-c); border-color: var(--coral-line); }
+body .phone.phone.phone .btn.dngf:not([disabled]) { background: var(--coral); background-image: none; border: 0; color: var(--navy-c); box-shadow: 0 3px 0 #D6403F; }
+body .towrow { border-color: var(--coral-line); }
+
+/* ----- coral text rules: white on the solid coral button; light text on coral tints over dark surfaces ----- */
+body .phone.phone.phone .btn.dngf:not([disabled]) { color: #fff; font-weight: 800; box-shadow: 0 3px 0 #D6403F; text-shadow: 0 1px 0 rgba(0,0,0,.12); }
+body .phone.phone.phone .btn.dngf:not([disabled]) svg { color: #fff; }
+body .phone.dk .v-stop { background: rgba(255,107,107,.20); color: #FFE3E3; box-shadow: inset 0 0 0 1.5px rgba(255,107,107,.65); }
+body .phone.dk .v-stop svg { color: #FF8F8F; }
+body .phone.dk .panel.alerts .pill.p-stop, body .phone.dk .linkpanel.k-stop .pill.p-stop,
+body .phone.dk .pill.p-dark, body .phone.dk .pill.p-stop { background: rgba(255,107,107,.20); color: #FFE3E3; border-color: rgba(255,107,107,.65); }
+body .phone.dk .strip.stop { background: rgba(255,107,107,.14); color: #FFE3E3; box-shadow: inset 3px 0 0 var(--coral); }
+body .phone.dk .strip.stop svg { color: #FF8F8F; }
+body .phone.dk .panel.alerts, body .phone.dk .panel.k-stop.linkpanel { background: var(--card); }
+body .phone.dk .n-info, body .phone.dk .p-info, body .phone.dk .v-info { background: rgba(0,181,226,.16); color: #D6F3FB; }
+body .phone.dk .tabwrap { --tab-on: rgba(92,205,179,.26); }
+body .phone.dk .tabbar button.on, body .phone.dk .tabbar button.on svg { color: #D9F5EE; }
+/* camera screen is always dark, even in light mode: light text on a coral tint */
+body .phone .scanfs:not(.hit):not(.weak) .camtop .pill { background: rgba(255,107,107,.24); color: #FFE9E9; border-color: rgba(255,107,107,.7); }
+body .phone .scanfs .camtop .pill svg { color: inherit; }
+/* every "stop" status pill (Towed, Lock fitted, No session, Needs attention) = soft coral; red stays for error notes and destructive actions */
+body .phone:not(.dk) .pill.p-stop { background: var(--coral-tint); color: var(--navy-c); border-color: var(--coral-line); }
+/* notifications: tow and wheel-lock alerts use coral, like the rest of the app */
+body .nic.stop { background: var(--coral-tint); color: #E04B4B; }
+body .ncard.un::before { background: var(--coral); }
+body .phone.dk .nic.stop { background: rgba(255,107,107,.20); color: #FF8F8F; }
