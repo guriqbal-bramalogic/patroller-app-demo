@@ -37,7 +37,7 @@ SCR.notifsettings = () => {
   S.np = S.np || { tow: true, rule: true, lock: true, chalk: true, reply: true };
   const off = S.perms.notif === "deny";
   return { hdr: hd("Notification settings"), body: `<div class="pad">
-    <div class="card" style="display:flex;gap:12px;align-items:center"><span class="nic ${off ? "warn" : "ok"}">${ic("bell", 20)}</span><div class="gr"><b>Push notifications</b><div class="small muted">${off ? "Off for this app in the phone's settings" : "Allowed on this phone"}</div></div>${off ? `<button class="chip sm" data-act="opensettings" data-v="notif">Turn on</button>` : pill("ok", "On")}</div>
+    <div class="card" style="display:flex;gap:12px;align-items:center"><span class="nic ${off ? "warn" : "info"}">${ic("bell", 20)}</span><div class="gr"><b>Push notifications</b><div class="small muted">${off ? "Off for this app in the phone's settings" : "Allowed on this phone"}</div></div>${off ? `<button class="chip sm" data-act="opensettings" data-v="notif">Turn on</button>` : pill("info", "On", "check")}</div>
     ${grp("Tow and wheel-lock", `${tgl("np.tow", S.np.tow, "Tow flagged by the office", "A plate the site operator or office wants towed")}${tgl("np.rule", S.np.rule, "Site limit reached", "A plate reaches the unpaid limit at your lot")}${tgl("np.lock", S.np.lock, "Wheel-lock removal", "The office cleared a lock you fitted")}`)}
     ${grp("Chalks and replies", `${tgl("np.chalk", S.np.chalk, "Chalk reminders", "10 minutes before a chalk expires")}${tgl("np.reply", S.np.reply, "Office replies", "Answers to corrections you sent")}`)}
     <p class="small muted">Only your own lots and chalks send a push. A push never shows owner details. Turning one off still lists it in Notifications.</p></div>` };

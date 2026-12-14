@@ -143,7 +143,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .card h3 { margin: 0 0 8px; font: 600 15px/20px var(--font); display: flex; align-items: center; gap: 8px; } .card h3 .pill, .card h3 .small { margin-left: auto; }
 .card.list { padding: 4px 14px; } .card.list.tight { padding: 0 14px; }
 .group { background: var(--card); border-radius: var(--r-card); margin: 0 0 12px; overflow: hidden; }
-.lrow { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; min-height: 56px; padding: 8px 14px; background: none; border: 0; border-top: 1px solid var(--neutral-soft); }
+.lrow { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; min-height: 56px; padding: 8px 14px; background: none; border: 0; border-top: 1px solid var(--edge); }
 .group > .lrow:first-child { border-top: 0; } .lrow .gr b { display: block; } .lrow small { display: block; }
 .ico { width: 36px; height: 36px; border-radius: 12px; background: var(--navy-soft); color: var(--navy-t); display: flex; align-items: center; justify-content: center; flex: none; }
 .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 16px var(--font); flex: none; }
@@ -159,8 +159,8 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .bigp { font: 800 22px "Red Hat Display", var(--font); letter-spacing: .08em; display: block; }
 .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 14px; margin: 0; } .kv dt { color: var(--ink-3); } .kv dd { margin: 0; font-weight: 600; }
 .muted { color: var(--ink-3); } .small { font-size: 12px; line-height: 16px; } .center { text-align: center; }
-.list > .it { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--neutral-soft); } .list > .it:first-child { border-top: 0; }
-.it .gr b { display: block; } button.it { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--neutral-soft); }
+.list > .it { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--edge); } .list > .it:first-child { border-top: 0; }
+.it .gr b { display: block; } button.it { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--edge); }
 .cardtop { display: flex; gap: 12px; align-items: center; padding: 8px 16px 12px; } .cardtop.tight { padding: 0 0 12px; flex-wrap: wrap; }
 .verdict { display: flex; gap: 12px; align-items: center; padding: 16px; margin: 0 16px 12px; border-radius: var(--r-card); }
 .verdict svg { width: 34px; height: 34px; flex: none; } .verdict b { display: block; font: 700 19px/24px var(--font); } .verdict span { font-size: 13px; line-height: 18px; display: block; }
@@ -170,7 +170,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .panel > .ph { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; font: 600 14px var(--font); } .panel > .ph > span:first-child::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--grey); }
 .panel.k-ok > .ph > span:first-child::before { background: var(--green); } .panel.k-warn > .ph > span:first-child::before { background: var(--amber); } .panel.k-stop > .ph > span:first-child::before { background: var(--stop); } .panel.k-info > .ph > span:first-child::before { background: #00B5E2; }
 .panel .pb { padding: 0 14px 12px 31px; font-size: 14px; } .linkpanel { display: block; width: 100%; text-align: left; border: 0; }
-.li { padding: 8px 0; border-top: 1px solid var(--neutral-soft); } .pb .li:first-child { border-top: 0; padding-top: 0; }
+.li { padding: 8px 0; border-top: 1px solid var(--edge); } .pb .li:first-child { border-top: 0; padding-top: 0; }
 .quiet { padding: 18px 10px; color: var(--ink-3); text-align: center; }
 .hl { background: var(--amber); border-radius: 3px; padding: 0 2px; color: #2b1d00; }
 .foot { padding: 10px 16px 6px; }
@@ -203,7 +203,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .big-ic.sm { width: 64px; height: 64px; margin: 4px auto 12px; } .big-ic.sm svg { width: 30px; height: 30px; }
 .toast { position: absolute; left: 14px; right: 14px; bottom: 100px; z-index: 50; display: flex; gap: 10px; align-items: center; font: 500 14px/18px var(--font); box-shadow: var(--sh-2); background: #2B3237; color: #fff; border-radius: 14px; padding: 13px 16px; max-width: 520px; margin: 0 auto; }
 .toast button { margin-left: auto; border: 0; background: none; font: 600 14px var(--font); text-decoration: underline; color: #8CCDF2; } .toast svg { color: #7FD9C3; }
-.wavy { height: 10px; margin: 14px 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 -1 12 5 T24 5' fill='none' stroke='%23003B5D' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; animation: wv 1s linear infinite; }
+.wavy { height: 10px; margin: 14px 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 -1 12 5 T24 5' fill='none' stroke='%23003B5C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; animation: wv 1s linear infinite; }
 @keyframes wv { to { background-position-x: -24px; } }
 .bignum { font: 700 28px/34px var(--font); letter-spacing: .04em; color: var(--navy-t); }
 .okc { width: 72px; height: 72px; border-radius: 50%; background: var(--green-soft); color: var(--green-2); display: flex; align-items: center; justify-content: center; margin: 8px auto; } .okc svg { width: 40px; height: 40px; }
@@ -225,7 +225,7 @@ body.real .top { padding-top: env(safe-area-inset-top); } body.real .bot { paddi
 .strips { margin-top: 12px; } .strip { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 48px; padding: 8px 12px; border-radius: var(--r-c); background: var(--card); border: 0; margin-bottom: 8px; color: var(--ink); }
 .strip.amber { background: var(--caution-soft); color: var(--caution); } .strip small { display: block; font-weight: 400; } .strip .chip { flex: none; }
 .cnt { font: 700 13px var(--font); } .cnt.bad { color: var(--stop); } .cnt.warn { color: var(--caution); } .cnt.good { color: var(--green-2); }
-.qi { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--neutral-soft); } .qi:first-child { border-top: 0; }
+.qi { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--edge); } .qi:first-child { border-top: 0; }
 .full { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 100%; padding: 28px; }
 .big-ic { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; background: var(--navy-soft); color: var(--navy-t); } .big-ic svg { width: 40px; height: 40px; }
 .full h1 { font: 700 22px/28px var(--font); margin: 0 0 8px; } .full p { color: var(--ink-2); margin: 0 0 18px; } .full .btn { margin-bottom: 8px; }
@@ -656,7 +656,7 @@ small, .fld label em { font-size: 12px; }
 .phone:not(.dk) .empty .eico { border: 1px solid var(--edge); }
 .phone:not(.dk) .ico { background: #fff; border: 1px solid var(--edge); }
 
-/* teal 1D8773 (brand guide) is 4.4:1 with white: primary labels are bold and 19px so they count as large text (3:1 minimum) */
+/* the brand teal is 4.8:1 with white: primary labels are bold and 19px so they count as large text (3:1 minimum) */
 .phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not(.sm):not(.go):not([disabled]):not(.dis) { font-size: 19px; font-weight: 700; }
 
 /* Chalk and Issue ticket: visible actions (2026-12-10). Chalk = tonal teal outline, Issue ticket = filled teal. */
@@ -893,3 +893,73 @@ body .sec-h > span:first-child::before { background: var(--cyan); }
 body .lrow .ico { background: var(--cyan-soft); color: var(--navy-c); }
 body .phone.dk .sec-h > span:first-child::before { background: var(--cyan); }
 body .phone.dk .lrow .ico { background: rgba(0,181,226,.2); color: #6BDDF7; }
+
+/* ===== DESIGNER RECOMMENDATIONS (2026-12-14, Patroller_App_Color_and_UI_Recommendations.pdf) =====
+   Cyan = information and selected (tabs, filters, toggles, active scan). Coral = urgent and flagged, in three treatments:
+   flag alert = pale coral card, tow record = white card + coral edge, vehicle status (tow / wheel-lock) = white card + coral frame + coral icon tile.
+   Amber = payment due, burnt orange = attention required. Text #505759, lines #D0D3D4, primary green buttons flat #1B806D. */
+body { --coral-soft: #FFF1F0; --cyan-tint: rgba(0,181,226,.18); --cyan-ring: rgba(0,181,226,.75); --cyan-ink: #0089AE; --burnt: #E67E22; --burnt-soft: #FDF0E3; }
+
+/* --- text, lines and primary green, exact palette --- */
+body .phone:not(.dk) { --ink: #505759; --ink-2: #505759; --nav-ic: #505759; }
+body .phone:not(.dk):not(.hc) { --edge: #D0D3D4; }
+body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) { background: #1B806D; background-image: none; }
+body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):active { background: #166B5B; background-image: none; }
+
+/* --- cyan: Login info banner, a clearer cyan component (light background, cyan icon chip and left accent) --- */
+body .note.n-info { background: var(--cyan-soft); color: var(--navy-c); border: 0; border-radius: 12px; padding: 12px 14px 12px 12px; box-shadow: inset 4px 0 0 var(--cyan); font-weight: 500; align-items: center; }
+body .note.n-info svg { box-sizing: content-box; width: 18px; height: 18px; padding: 3px; margin: 0; border-radius: 50%; background: var(--cyan); color: var(--navy-c); }
+
+/* --- cyan: Check a plate (empty-state icon, active scan indicator) --- */
+body .phone .empty .eico { background: var(--cyan-tint); color: var(--cyan-ink); box-shadow: 0 0 0 1.5px var(--cyan-ring); }
+body .phone .empty .eico::before, body .phone .empty .eico::after { border-color: var(--cyan); }
+body .phone.dk .empty .eico { background: rgba(0,181,226,.2); color: #6BDDF7; box-shadow: 0 0 0 1.5px rgba(0,181,226,.6); }
+body .phone .scanfs:not(.hit):not(.weak) .camtop .pill { background: rgba(0,181,226,.30); color: #fff; border-color: var(--cyan); }
+body .scanfs .sline { background: linear-gradient(90deg, transparent, var(--cyan), transparent); box-shadow: 0 0 12px var(--cyan); }
+body .scanfs:not(.hit):not(.weak) .ret::before, body .scanfs:not(.hit):not(.weak) .ret::after { border-color: var(--cyan); }
+
+/* --- cyan: selected tabs (Tickets / Chalks / Waiting), selected filters, enabled toggles --- */
+body .phone .seg button.on { background: var(--cyan-tint); color: var(--navy-c); box-shadow: inset 0 0 0 1.5px var(--cyan-ring); font-weight: 800; }
+body .phone .seg button.on::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--cyan); vertical-align: 1px; }
+body .phone .chips .chip.on { background: var(--cyan-tint); border-color: var(--cyan-ring); color: var(--navy-c); font-weight: 800; box-shadow: none; }
+body .phone.dk .seg button.on, body .phone.dk .chips .chip.on { background: rgba(0,181,226,.26); color: #E6F7FC; }
+body .phone .tgl[aria-pressed="true"] { background: var(--cyan); border-color: var(--cyan); }
+
+/* --- cyan: notifications (informational icons, unread marker, On state) --- */
+body .nic { background: var(--cyan-tint); color: var(--cyan-ink); }
+body .phone.dk .nic:not(.stop):not(.warn):not(.ok) { background: rgba(0,181,226,.2); color: #6BDDF7; }
+body .ncard.un::before { background: var(--cyan); }
+body .ncard.un:has(.nic.stop)::before { background: var(--coral); }
+body .ncard.un:has(.nic.warn)::before { background: var(--amber); }
+
+/* --- coral 1: flagged vehicle alert = pale coral card, coral status icon, coral flag edge --- */
+body .strip.stop { background: var(--coral-soft); box-shadow: inset 4px 0 0 var(--coral), inset 0 0 0 1px var(--coral-line); }
+body .strip.stop svg { color: var(--coral); }
+
+/* --- coral 3: vehicle status (Ready to tow / wheel-lock) = white card, coral frame, coral icon tile; not the pink of the flag alert --- */
+body .phone .verdict.v-stop { background: var(--card); color: var(--ink); box-shadow: none; border: 2px solid var(--coral); }
+body .phone .verdict.v-stop svg { box-sizing: content-box; width: 24px; height: 24px; padding: 8px; border-radius: 50%; background: var(--coral); color: var(--navy-c); }
+body .phone.dk .verdict.v-stop { background: var(--card); color: var(--ink); box-shadow: none; }
+
+/* --- coral 2: tow record = white card with a coral left edge while the tow is open --- */
+body .pane:has(.pill.p-stop) .card:has(> .timeline) { border-left: 4px solid var(--coral); }
+
+/* --- amber = payment due; burnt orange = attention required --- */
+body .panel.k-warn > .ph .pill { background: var(--caution-soft); color: var(--caution); }
+body .p-attn { background: var(--burnt-soft); color: #8A4B08; border-color: var(--burnt); }
+body .p-attn:not(:has(svg))::before { content: "\25C6"; font-size: 9px; }
+body .phone.dk .p-attn { background: rgba(230,126,34,.20); color: #F8C08A; }
+
+/* ===== BUTTONS WITHOUT BORDERS (2026-12-14). Filled buttons lose the white ring and the hard bottom edge (soft shadow only).
+   Secondary (outline) buttons become a flat tonal fill: pale green with dark green text; danger outline = pale coral with dark text. ===== */
+body .phone .btn { border-width: 0 !important; }
+body .phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) { box-shadow: 0 4px 12px rgba(0,59,92,.16) !important; }
+body .phone .btn.dngf:not([disabled]) { box-shadow: 0 4px 12px rgba(255,107,107,.32) !important; }
+body .phone .btn.sec { background: var(--tsoft) !important; background-image: none !important; color: #166B5B !important; box-shadow: none !important; }
+body .phone .btn.dng:not(.dngf) { background: var(--coral-soft) !important; background-image: none !important; color: #A32019 !important; box-shadow: none !important; }
+body .phone.dk .btn.sec { background: rgba(27,128,109,.30) !important; color: #C9F1E7 !important; }
+body .phone.dk .btn.dng:not(.dngf) { background: rgba(255,107,107,.20) !important; color: #FFC9C9 !important; }
+body .phone .btn[disabled], body .phone .btn.dis { box-shadow: none !important; }
+/* dark mode: primary filled buttons are the exact green with a white label */
+body .phone.dk .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) { color: #fff !important; }
+body .phone.dk .panel.k-warn > .ph .pill { background: rgba(244,180,0,.18); color: #F4C95D; }
