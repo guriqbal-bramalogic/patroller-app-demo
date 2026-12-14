@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patroller app: compare versions</title>
+<style>
+  :root { --navy:#003B5C; --line:#d0d3d4; --ink:#0f2230; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 Inter, system-ui, sans-serif; color: var(--ink); background: #eef1f3; height: 100vh; display: flex; flex-direction: column; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .top h1 { font-size: 16px; margin: 0 8px 0 0; color: var(--navy); }
+  .top label { display: inline-flex; gap: 6px; align-items: center; color: #505759; }
+  select, button { font: inherit; padding: 6px 10px; border: 1px solid #9aa3a6; border-radius: 8px; background: #fff; color: var(--ink); }
+  button { cursor: pointer; } button:hover { background: #f3f6f7; }
+  a.back { margin-left: auto; color: var(--navy); font-weight: 600; text-decoration: none; }
+  .panes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; min-height: 0; }
+  .pane { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 0; }
+  .pane h2 { margin: 0; padding: 10px 14px 2px; font-size: 15px; color: var(--navy); }
+  .pane p { margin: 0; padding: 0 14px 8px; font-size: 12.5px; color: #505759; max-height: 4.2em; overflow: auto; }
+  .frame { position: relative; flex: 1; min-height: 0; border-top: 1px solid var(--line); }
+  iframe { width: 100%; height: 100%; border: 0; background: #eef1f3; }
+  .missing { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(238,241,243,.94); color: #505759; font-weight: 600; }
+  @media (max-width: 900px) { .panes { grid-template-columns: 1fr; overflow: auto; } .pane { min-height: 80vh; } }
+</style></head>
+<body>
+<div class="top">
+  <h1>Compare versions</h1>
+  <label>Left <select id="L" aria-label="Left version"></select></label>
+  <label>Right <select id="R" aria-label="Right version"></select></label>
+  <button id="swap" title="Swap sides">Swap</button>
+  <label>Show screen <select id="scr" aria-label="Screen shown on both sides"></select></label>
+  <label>Look <select id="mode" aria-label="Light or dark"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <a class="back" id="back" href="#">Back to the design</a>
+</div>
+<div class="panes">
+  <section class="pane"><h2 id="hL"></h2><p id="nL"></p><div class="frame"><iframe id="fL" title="Left version"></iframe><div class="missing" id="mL"></div></div></section>
+  <section class="pane"><h2 id="hR"></h2><p id="nR"></p><div class="frame"><iframe id="fR" title="Right version"></iframe><div class="missing" id="mR"></div></div></section>
+</div>
+<script src="versions.js"></script>
+<script>
+(function () {
+  var V = window.PL_VERSIONS, q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
+  var byId = function (id) { return V.filter(function (v) { return v.id === id; })[0]; };
+  var url = function (v) { return new URL(v.path + "index.html?embed=1", location.href).href; };
+  [$("L"), $("R")].forEach(function (s) { V.forEach(function (v) { var o = document.createElement("option"); o.value = v.id; o.textContent = v.id + " · " + v.date + " · " + v.label; s.appendChild(o); }); });
+  $("L").value = q.get("left") || V[V.length - 2].id; $("R").value = q.get("right") || V[V.length - 1].id;
+  $("back").href = new URL(V[V.length - 1].path + "index.html", location.href).href;
+  var loaded = { L: false, R: false }, side = { L: $("fL"), R: $("fR") };
+  var keys = function (f) { var out = []; try { f.contentDocument.querySelectorAll("[data-jump]").forEach(function (b) { out.push([b.dataset.jump, b.textContent.trim()]); }); } catch (e) {} return out; };
+  function load(s) {
+    var v = byId($(s).value); loaded[s] = false;
+    $("h" + s).textContent = v.id + " · " + v.date + " · " + v.label; $("n" + s).textContent = v.note;
+    side[s].src = url(v);
+  }
+  function fillScreens() {
+    var cur = $("scr").value, seen = {}, list = [];
+    keys(side.L).concat(keys(side.R)).forEach(function (k) { if (!seen[k[0]]) { seen[k[0]] = 1; list.push(k); } });
+    $("scr").innerHTML = ""; list.forEach(function (k) { var o = document.createElement("option"); o.value = k[0]; o.textContent = k[1]; $("scr").appendChild(o); });
+    if (cur && seen[cur]) $("scr").value = cur;
+  }
+  function apply(s) {
+    var f = side[s], d, m = $("m" + s); try { d = f.contentDocument; f.contentWindow.eval("S.theme='" + $("mode").value + "'; render(true)"); } catch (e) { return; }
+    var b = d.querySelector('[data-jump="' + $("scr").value + '"]');
+    if (b) { b.click(); m.style.display = "none"; } else { m.textContent = "This screen does not exist in " + byId($(s).value).id + "."; m.style.display = "flex"; }
+  }
+  function ready(s) { loaded[s] = true; if (loaded.L && loaded.R) { fillScreens(); } if (loaded.L && loaded.R) { apply("L"); apply("R"); } }
+  side.L.onload = function () { ready("L"); }; side.R.onload = function () { ready("R"); };
+  $("L").onchange = function () { load("L"); }; $("R").onchange = function () { load("R"); };
+  $("scr").onchange = $("mode").onchange = function () { apply("L"); apply("R"); };
+  $("swap").onclick = function () { var l = $("L").value; $("L").value = $("R").value; $("R").value = l; load("L"); load("R"); };
+  load("L"); load("R");
+})();
+</script></body></html>
