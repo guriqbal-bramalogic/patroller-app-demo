@@ -15,16 +15,9 @@ window.PL_VERSIONS = [
  },
  {
   "id": "v3",
-  "label": "Palette, cyan and coral",
+  "label": "Palette, cyan, coral and wording",
   "date": "Dec 14",
-  "note": "Colours matched to the Color Palette PDF: navy #003B5C, green #1B806D, grey #505759, light grey #D0D3D4. Cyan for info, active sessions and the selected tab (green glass pill). Coral for alerts, flags, tow and wheel-lock. Light and dark.",
-  "path": "v3-dec14/"
- },
- {
-  "id": "v4",
-  "label": "Wording",
-  "date": "Dec 14",
-  "note": "Printed ticket heading PARKING INVOICE is now PARKING TICKET. Panels renamed: Outstanding is now Unpaid tickets, Sessions is now Paid parking.",
+  "note": "Colours matched to the Color Palette PDF: navy #003B5C, green #1B806D, grey #505759, light grey #D0D3D4. Cyan for info, active sessions and the selected tab (green glass pill). Coral for alerts, flags, tow and wheel-lock. Light and dark. Wording: PARKING INVOICE is now PARKING TICKET, Outstanding is now Unpaid tickets, Sessions is now Paid parking.",
   "path": "../site/"
  }
 ];
