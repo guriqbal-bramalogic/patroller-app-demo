@@ -996,7 +996,7 @@ body .pane:has(.pill.p-stop) .card:has(> .timeline) { border-left: 1px solid var
 /* filled buttons only: brand green fading to cyan (outline and coral buttons keep their own look) */
 body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis),
 body .phone.phone.phone .herob .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):not(.zz):not(.yy) {
-  background-color: #1B806D !important; background-image: linear-gradient(95deg, #1B806D 0%, #1B806D 50%, #00B5E2 100%) !important; text-shadow: 0 1px 2px rgba(0,43,69,.40) !important; }
+  background-color: #1B806D !important; background-image: linear-gradient(180deg, #1B806D 0%, #1B806D 25%, #00B5E2 100%) !important; text-shadow: 0 1px 2px rgba(0,43,69,.40) !important; }
 body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):active { filter: brightness(.93); }
 /* action chips that are filled (camera Done, Resume) get the same green to cyan gradient; filter chips keep the cyan selected look */
-body .phone .cambot .chip.on, body .phone .strip .chip.on { background-color: #1B806D !important; background-image: linear-gradient(95deg, #1B806D 0%, #1B806D 50%, #00B5E2 100%) !important; border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 2px rgba(0,43,69,.40); box-shadow: none; }
+body .phone .cambot .chip.on, body .phone .strip .chip.on { background-color: #1B806D !important; background-image: linear-gradient(180deg, #1B806D 0%, #1B806D 25%, #00B5E2 100%) !important; border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 2px rgba(0,43,69,.40); box-shadow: none; }
