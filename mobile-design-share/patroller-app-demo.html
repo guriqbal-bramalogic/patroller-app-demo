@@ -1081,7 +1081,7 @@ function verdict(r) {
   const off = S.net === "offline", dnt = (r.alerts || []).find(a => a.t === "dnt"), hotel = (r.alerts || []).find(a => a.t === "hotel"), rec = openRecord(r.key), ch = openChalk(r.key), s = ses(r);
   if (dnt) return { c: "dnt", i: "ban", t: (dnt.kind || "VIP") + " plate: do not ticket", s: dnt.reason + ", set by " + dnt.by + (dnt.until ? ", " + dnt.until : "") };
   if (rec) return rec.kind === "lock" ? { c: "stop", i: "lock", t: rec.status === "Lock fitted" ? "Wheel-lock fitted" : "Wheel-lock " + rec.status.toLowerCase(), s: `Recorded ${fmt(rec.at)} · ${rec.id}` } : { c: "stop", i: "tow", t: rec.status === "Requested" ? "Tow requested" : rec.status === "Towed" ? "Vehicle towed" : "Tow " + rec.status.toLowerCase(), s: `${rec.company || "Tow company"} · ${rec.id}` };
-  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Wheel-lock vehicle" : "Tow vehicle", s: towSummary(r) };
+  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Ready for wheel-lock" : "Ready to tow", s: towSummary(r) };
   if (hotel) return { c: "wait", i: "clock", t: "Pending with hotel", s: hotel.reason };
   if (s && s.st === "valid") return { c: "paid", i: "check", t: "Paid", s: `Until ${s.end} · ${s.src}` };
   if (s) return { c: "grace", i: "clock", t: "In grace period", s: "Expired 2 min ago, within the 5 min grace" };
@@ -1389,7 +1389,7 @@ SCR.today = () => {
 SCR.detail = () => {
   const t = S.tickets.find(x => x.id === S.detail) || S.tickets[0], tk = t.kind === "ticket";
   return { hdr: hd(tk ? "Ticket" : "Plate checked", { right: statusPill(t) }), body: `<div class="pad">
-    <div class="cardtop tight">${plateChip(t.plate, t.prov)}${listTag(t.tag)}${(t.alerts || []).map(a => a === "tow" ? pill("stop", "Tow vehicle", "tow") : t.tag ? "" : pill("dark", "Do not ticket", "ban")).join("")}${t.paid ? pill("ok", "Paid since issue", "check") : ""}</div>
+    <div class="cardtop tight">${plateChip(t.plate, t.prov)}${listTag(t.tag)}${(t.alerts || []).map(a => a === "tow" ? pill("stop", "Ready to tow", "tow") : t.tag ? "" : pill("dark", "Do not ticket", "ban")).join("")}${t.paid ? pill("ok", "Paid since issue", "check") : ""}</div>
     ${t.held ? `<div class="note n-info">${ic("info")}<span><b>In review.</b> ${t.held} The parker can still pay the amount on the ticket.</span></div>` : ""}
     ${t.reported ? `<div class="note n-info">${ic("flag")}<span>Correction requested: ${esc(t.reported)}. The office will reply here.</span></div>` : ""}
     ${t.sincePaid ? `<div class="note n-warn">${ic("alert")}<span>This plate paid at ${t.sincePaid} before the ticket synced. Check it.</span></div>` : ""}

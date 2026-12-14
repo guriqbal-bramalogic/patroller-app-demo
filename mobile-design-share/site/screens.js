@@ -272,7 +272,7 @@ SCR.today = () => {
 SCR.detail = () => {
   const t = S.tickets.find(x => x.id === S.detail) || S.tickets[0], tk = t.kind === "ticket";
   return { hdr: hd(tk ? "Ticket" : "Plate checked", { right: statusPill(t) }), body: `<div class="pad">
-    <div class="cardtop tight">${plateChip(t.plate, t.prov)}${listTag(t.tag)}${(t.alerts || []).map(a => a === "tow" ? pill("stop", "Tow vehicle", "tow") : t.tag ? "" : pill("dark", "Do not ticket", "ban")).join("")}${t.paid ? pill("ok", "Paid since issue", "check") : ""}</div>
+    <div class="cardtop tight">${plateChip(t.plate, t.prov)}${listTag(t.tag)}${(t.alerts || []).map(a => a === "tow" ? pill("stop", "Ready to tow", "tow") : t.tag ? "" : pill("dark", "Do not ticket", "ban")).join("")}${t.paid ? pill("ok", "Paid since issue", "check") : ""}</div>
     ${t.held ? `<div class="note n-info">${ic("info")}<span><b>In review.</b> ${t.held} The parker can still pay the amount on the ticket.</span></div>` : ""}
     ${t.reported ? `<div class="note n-info">${ic("flag")}<span>Correction requested: ${esc(t.reported)}. The office will reply here.</span></div>` : ""}
     ${t.sincePaid ? `<div class="note n-warn">${ic("alert")}<span>This plate paid at ${t.sincePaid} before the ticket synced. Check it.</span></div>` : ""}

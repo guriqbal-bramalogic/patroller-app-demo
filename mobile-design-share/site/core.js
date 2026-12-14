@@ -170,7 +170,7 @@ function verdict(r) {
   const off = S.net === "offline", dnt = (r.alerts || []).find(a => a.t === "dnt"), hotel = (r.alerts || []).find(a => a.t === "hotel"), rec = openRecord(r.key), ch = openChalk(r.key), s = ses(r);
   if (dnt) return { c: "dnt", i: "ban", t: (dnt.kind || "VIP") + " plate: do not ticket", s: dnt.reason + ", set by " + dnt.by + (dnt.until ? ", " + dnt.until : "") };
   if (rec) return rec.kind === "lock" ? { c: "stop", i: "lock", t: rec.status === "Lock fitted" ? "Wheel-lock fitted" : "Wheel-lock " + rec.status.toLowerCase(), s: `Recorded ${fmt(rec.at)} · ${rec.id}` } : { c: "stop", i: "tow", t: rec.status === "Requested" ? "Tow requested" : rec.status === "Towed" ? "Vehicle towed" : "Tow " + rec.status.toLowerCase(), s: `${rec.company || "Tow company"} · ${rec.id}` };
-  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Wheel-lock vehicle" : "Tow vehicle", s: towSummary(r) };
+  if (r.tow) return { c: "stop", i: r.tow.kind === "lock" ? "lock" : "tow", t: r.tow.kind === "lock" ? "Ready for wheel-lock" : "Ready to tow", s: towSummary(r) };
   if (hotel) return { c: "wait", i: "clock", t: "Pending with hotel", s: hotel.reason };
   if (s && s.st === "valid") return { c: "paid", i: "check", t: "Paid", s: `Until ${s.end} · ${s.src}` };
   if (s) return { c: "grace", i: "clock", t: "In grace period", s: "Expired 2 min ago, within the 5 min grace" };
