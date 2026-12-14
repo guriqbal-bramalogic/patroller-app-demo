@@ -94,19 +94,31 @@ const CAMERA_CARS = [["ABC123", 96], ["PAID88", 98], ["GRACE1", 94], ["TOW555", 
 const CAR_COLOURS = { ABC123: "#27405a", PAID88: "#aeb7bd", GRACE1: "#e6e8ea", TOW555: "#1c1f22", CHALK1: "#a33a3a", WM0460: "#3b5f91", VIP777: "#e6e8ea", NEW777: "#6f7d68", LOCK77: "#456b4a", EVCAR1: "#e8eaec", LATE99: "#7a8287", HOTEL9: "#222", OPR404: "#d9dde0", STF204: "#8a9096" };
 const SAMPLE_PLATES = ["ABC123", "PAID88", "GRACE1", "VIP777", "STF204", "TOW555", "LOCK77", "CHALK1", "EVCAR1", "DISP33", "WM0460", "LATE99", "HOTEL9", "OPR404", "NEW777"];
 
-/* Demo rows. A new session starts with none of these. ensureDemo() adds them only for the review-list screens that cannot show without one. */
+/* Demo rows. A new session starts with these so every list looks filled. The one screen that shows the empty lists is "Empty state" (extras.js). ensureDemo() stays as a safety net. */
 const demoTickets = () => [
   { id: "PL-100471", kind: "ticket", plate: "KLM482", prov: "BC", veh: "Grey Mazda 3", site: "Burrard Plaza", at: hm("09:12"), day: "Today", type: "Over the time limit", amt: 100, status: "Pending", alerts: [], photos: 3, printed: ["09:14"], sync: "Submitted 09:15", level: "P1", stall: "12", notes: [] },
   { id: "PL-100466", kind: "ticket", plate: "TOW555", prov: "BC", veh: "Black Chevrolet Malibu", site: "Burrard North", at: hm("08:40"), day: "Today", type: "No valid payment", amt: 100, status: "Pending", alerts: ["tow"], photos: 4, printed: ["08:42"], sync: "Submitted 08:43", level: "P2", stall: "", notes: [] },
   { id: "PL-100449", kind: "ticket", plate: "WXY210", prov: "BC", veh: "Blue Subaru Outback", site: "Burrard Plaza", at: hm("09:58"), day: "Today", type: "No valid payment", amt: 100, status: "In review", alerts: [], photos: 3, printed: ["10:00"], sync: "Held for review", level: "P1", stall: "", held: "A parking session covering the issue time was found when this ticket was uploaded. No overdue fees apply until the office decides.", notes: [] },
   { id: "PL-100432", kind: "ticket", plate: "HJR901", prov: "BC", veh: "White Ford Transit", site: "Burrard Plaza", at: hm("15:20"), day: "Yesterday", type: "Blocking or improperly parked", amt: 100, status: "Paid", alerts: [], photos: 3, printed: ["15:22"], sync: "Submitted 15:23", level: "", stall: "", paid: true, notes: [] },
+  { id: "PL-100478", kind: "ticket", plate: "MNP338", prov: "BC", veh: "Silver Toyota Camry", site: "Burrard Plaza", at: hm("10:21"), day: "Today", type: "Over the time limit", amt: 100, status: "Pending", alerts: [], photos: 3, printed: ["10:23"], sync: "Submitted 10:24", level: "P1", stall: "07", notes: [] },
+  { id: "PL-100474", kind: "ticket", plate: "FGT704", prov: "BC", veh: "White Nissan Leaf", site: "Burrard North", at: hm("10:05"), day: "Today", type: "Blocking or improperly parked", amt: 100, status: "Pending", alerts: [], photos: 4, printed: ["10:07"], sync: "Submitted 10:08", level: "", stall: "", notes: [] },
+  { id: "PL-100463", kind: "ticket", plate: "ZXC119", prov: "BC", veh: "Black Honda CR-V", site: "Burrard North", at: hm("08:55"), day: "Today", type: "No valid payment", amt: 100, status: "Paid", alerts: [], photos: 3, printed: ["08:57"], sync: "Submitted 08:58", level: "P2", stall: "", paid: true, notes: [] },
+  { id: "PL-100458", kind: "ticket", plate: "BNM603", prov: "BC", veh: "Blue Hyundai Kona", site: "Burrard Plaza", at: hm("08:31"), day: "Today", type: "Expired payment", amt: 100, status: "Pending", alerts: [], photos: 3, printed: ["08:33"], sync: "Submitted 08:34", level: "P1", stall: "19", notes: [] },
+  { id: "PL-100421", kind: "ticket", plate: "RTY557", prov: "BC", veh: "Green Subaru Forester", site: "Burrard Plaza", at: hm("13:40"), day: "Yesterday", type: "Over the time limit", amt: 100, status: "Pending", alerts: [], photos: 3, printed: ["13:42"], sync: "Submitted 13:43", level: "P1", stall: "", notes: [] },
 ];
-const demoChalks = () => [
-  { id: "c1", plate: "CHALK1", prov: "BC", veh: "Red Kia Soul", zone: "General", start: hm("08:15"), limit: 120, mine: true },
-  { id: "c2", plate: "QRS445", prov: "BC", veh: "Grey Honda Fit", zone: "Short stay", start: hm("10:30"), limit: 20, mine: true },
-  { id: "c3", plate: "EVCAR1", prov: "BC", veh: "White Tesla Model 3", zone: "EV", start: hm("08:00"), limit: 180, mine: true },
-  { id: "c4", plate: "LMN208", prov: "BC", veh: "Black Toyota RAV4", zone: "General", start: hm("09:05"), limit: 120, mine: false, by: "J. Singh" },
-];
+/* checked, not ticketed: built from the plates on the Check tab so the Checked filter has rows too */
+const SEED_SCAN = ["TOW555", "OPR404", "LOCK77", "VIP777", "CHALK1", "ABC123", "GRACE1", "PAID88"];
+const seedScan = () => SEED_SCAN.map(p => ({ plate: p, prov: "BC", conf: 98, confirmed: true }));
+const seedChecks = () => SEED_SCAN.filter(p => p !== "TOW555").map((p, i) => { const r = lookup(p); return { id: "chk-" + p, kind: "check", plate: p, prov: "BC", veh: vehText(r), site: "Burrard Plaza", at: nowMin() - 6 - i * 7, day: "Today", status: "No violation", alerts: (r.alerts || []).some(a => a.t === "dnt") ? ["dnt"] : [], tag: listKind(r) }; });
+const demoChalks = () => { const n = nowMin(); return [
+  { id: "c1", plate: "CHALK1", prov: "BC", veh: "Red Kia Soul", zone: "General", start: n - 95, limit: 120, mine: true },
+  { id: "c2", plate: "QRS445", prov: "BC", veh: "Grey Honda Fit", zone: "Short stay", start: n - 14, limit: 20, mine: true },
+  { id: "c3", plate: "EVCAR1", prov: "BC", veh: "White Tesla Model 3", zone: "EV", start: n - 60, limit: 180, mine: true },
+  { id: "c5", plate: "MNB731", prov: "BC", veh: "Silver Hyundai Elantra", zone: "General", start: n - 135, limit: 120, mine: true },
+  { id: "c6", plate: "PLM850", prov: "BC", veh: "Blue Toyota Prius", zone: "Short stay", start: n - 6, limit: 20, mine: true },
+  { id: "c4", plate: "LMN208", prov: "BC", veh: "Black Toyota RAV4", zone: "General", start: n - 80, limit: 120, mine: false, by: "J. Singh" },
+  { id: "c7", plate: "TGB562", prov: "BC", veh: "White Ford Escape", zone: "EV", start: n - 25, limit: 180, mine: false, by: "R. Patel" },
+]; };
 const demoRecords = () => [
   { id: "T-2041", kind: "tow", plate: "RSV900", prov: "BC", veh: "Grey Mazda CX-5", site: "Burrard Plaza", status: "Towed", at: hm("09:20"), company: "Metro Towing", slip: "55120", log: [["Requested", "09:05"], ["Towed", "09:20"]] },
   { id: "B-0417", kind: "lock", plate: "LCK404", prov: "BC", veh: "Blue Honda Fit", site: "Burrard North", status: "Lock fitted", at: hm("08:50"), serial: "WL-7781", log: [["Lock fitted", "08:50"]] },
@@ -116,6 +128,8 @@ const seedQueue = () => [
   { id: "CH-0912", what: "Chalk", state: "Queued", note: "Saved on this phone at 10:25." },
   { id: "PL-100450", what: "Photos (3)", state: "Sending", note: "Uploading in the background." },
   { id: "PL-100451", what: "Ticket", state: "Needs attention", note: "This site was put on hold at 10:05, so the office has to decide. You do not need to do anything." },
+  { id: "PL-100478", what: "Ticket", state: "Submitted", note: "Sent at 10:24." },
+  { id: "CH-0907", what: "Chalk", state: "Submitted", note: "Sent at 09:52." },
 ];
 
 const ensureDemo = () => { if (!S.tickets.some(t => t.kind === "ticket")) S.tickets.push(...demoTickets()); if (!S.chalks.length) S.chalks = demoChalks(); if (!S.records.length) S.records = demoRecords(); };
@@ -128,8 +142,8 @@ const init = () => ({
   theme: "light", fs: 1, hc: false, err: {}, showPw: false, u: "a.morgan", p: "demo",
   site: null, siteSheetShown: false, plate: "", prov: "BC", recent: ["ABC123", "TOW555"], useTyped: false, typed: "",
   form: null, sheet: null, dlg: null, toast: null, cam: null, undo: null,
-  tickets: [], chalks: [], records: [], queue: [], seq: 100482, numsLeft: 187,
-  viewI: 0, zone: "General", scanOn: false, scan: [], scanFilter: "All", scanHl: "", zoneBack: "",
+  tickets: [...demoTickets(), ...seedChecks()], chalks: demoChalks(), records: demoRecords(), queue: seedQueue(), seq: 100482, numsLeft: 187,
+  viewI: 0, zone: "General", scanOn: false, scan: seedScan(), scanFilter: "All", scanHl: "", zoneBack: "",
   seg: "Tickets", filter: "All", q: "", detail: null, rec: null, tw: { photos: [] },
   last: null, issue: { stage: "print" }, lastLevel: "", lastCompany: "", cs: { zone: "", photo: false },
   printer: { name: "BT-2041", state: "Connected", batt: 82, dark: "Normal", width: "58 mm" },

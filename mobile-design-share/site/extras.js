@@ -135,7 +135,7 @@ xadd("Lookup and ticket extras", "servererr", "Server error", { base: "check", s
 /* Chalks, Today and Profile */
 xadd("Today and Profile", "shiftend", "End of shift: open chalks", { base: "chalks", setup() { ensureDemo(); xopen("shiftend"); } });
 xadd("Today and Profile", "team", "Crew leader: team view (proposed)", { base: "today", setup() { S.stack = ["today"]; S.screen = "x_team"; } });
-xadd("Today and Profile", "todayempty", "Today: nothing yet", { base: "today", setup() { S.xbak = S.tickets; S.tickets = []; } });
+xadd("Today and Profile", "todayempty", "EMPTY STATE: no tickets, chalks, waiting items or plates", { base: "today", setup() { S.xbak = { tickets: S.tickets, chalks: S.chalks, records: S.records, queue: S.queue, scan: S.scan }; S.tickets = []; S.chalks = []; S.records = []; S.queue = []; S.scan = []; } });
 xadd("Today and Profile", "loaderr", "Today: could not load", { base: "today", screen: () => ({ tabs: 1, hdr: `<div class="hd tabhd"><h2 class="lg">Today</h2></div>`, body: `<div class="full"><div class="big-ic">${ic("wifiOff")}</div><h1>Could not load</h1><p>Tickets from before today could not be loaded. Tickets from today are on this phone.</p><button class="btn block" data-act="xtoast" data-v="Loading…">Try again</button></div>` }), setup() { S.screen = "x_loaderr"; } });
 xadd("Today and Profile", "lang", "Language", { base: "profile", setup() { xopen("lang"); } });
 
@@ -210,7 +210,7 @@ DB.OPR404 = DB.OPR404;
 const _jump = jump, _specKey = specKey;
 const exSig = () => [S.screen, S.sheet && S.sheet.k, S.dlg && S.dlg.k, S.locked, S.expired, S.plate, !!S.push, !!S.xban].join("|");
 jump = function (k) {
-  if (S.xbak) { S.tickets = S.xbak; S.xbak = null; }
+  if (S.xbak) { Object.assign(S, S.xbak); S.xbak = null; }
   S.xban = null; S.push = null;
   if (!XS[k]) { S.ex = null; return _jump(k); }
   S.form = null; _jump(XS[k].base || "check");

@@ -963,3 +963,19 @@ body .phone .btn[disabled], body .phone .btn.dis { box-shadow: none !important; 
 /* dark mode: primary filled buttons are the exact green with a white label */
 body .phone.dk .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis) { color: #fff !important; }
 body .phone.dk .panel.k-warn > .ph .pill { background: rgba(244,180,0,.18); color: #F4C95D; }
+
+/* ===== NO CYAN CIRCLES BEHIND ICONS (2026-12-14). Info banner icon, empty-state icon, informational notification icons and list icons are plain cyan glyphs. ===== */
+body .note.n-info svg { box-sizing: border-box; width: 20px; height: 20px; padding: 0; margin: 0; border-radius: 0; background: none; color: var(--cyan-ink); }
+body .phone .empty .eico { background: none; box-shadow: none; color: var(--cyan-ink); }
+body .phone .empty .eico::before, body .phone .empty .eico::after { display: none; }
+body .phone.dk .empty .eico { background: none; box-shadow: none; color: #6BDDF7; }
+body .nic:not(.stop):not(.warn):not(.ok) { background: none; color: var(--cyan-ink); }
+body .phone.dk .nic:not(.stop):not(.warn):not(.ok) { background: none; color: #6BDDF7; }
+body .lrow .ico { background: none; color: var(--cyan-ink); }
+body .phone.dk .lrow .ico { background: none; color: #6BDDF7; }
+
+/* info icons use the exact cyan #00B5E2 (light and dark) */
+body { --cyan-ink: #00B5E2; }
+body .v-info svg, body .panel.k-info svg, body .note.n-info svg { color: var(--cyan); }
+body .phone.dk .note.n-info svg, body .phone.dk .v-info svg { color: var(--cyan); }
+body .phone.dk .empty .eico, body .phone.dk .lrow .ico, body .phone.dk .nic:not(.stop):not(.warn):not(.ok) { color: var(--cyan); }
