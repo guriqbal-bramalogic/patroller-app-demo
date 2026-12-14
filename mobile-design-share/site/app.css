@@ -983,3 +983,20 @@ body .phone.dk .empty .eico, body .phone.dk .lrow .ico, body .phone.dk .nic:not(
 /* ===== CORAL COUNT BADGES AND TOW NOTIFICATION ICON (2026-12-14). Exact #FF6B6B; badge digits are navy (4.25:1, white would be 2.78:1). ===== */
 body .tabbar .dot, body .ib.bell .bdg { background: var(--coral); color: var(--navy-c); font-weight: 800; }
 body .nic.stop, body .phone.dk .nic.stop { color: var(--coral); }
+
+/* ===== VEHICLE DETAILS LIKE HOME, CAMERA CHIPS, GREEN TO CYAN FILLED BUTTONS (2026-12-14) ===== */
+/* camera screens (photo capture): the zone chip is light on dark glass, not navy on black */
+body .phone .camov:not(.scanfs) .camtop .pill { background: rgba(30,40,46,.82); color: #fff; border-color: rgba(255,255,255,.35); }
+/* Vehicle details: the Ready to tow / wheel-lock banner looks like the flag alert on the home screen; cards have no coral edge */
+body .phone .verdict.v-stop { background: var(--coral-soft); color: var(--navy-c); border: 0; box-shadow: inset 4px 0 0 var(--coral), inset 0 0 0 1px var(--coral-line); }
+body .phone .verdict.v-stop svg { box-sizing: border-box; width: 34px; height: 34px; padding: 0; border-radius: 0; background: none; color: var(--coral); }
+body .phone.dk .verdict.v-stop { background: rgba(255,107,107,.14); color: #FFE3E3; box-shadow: inset 3px 0 0 var(--coral); }
+body .phone .panel.alerts, body .phone .panel.k-stop.linkpanel { box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.05); }
+body .pane:has(.pill.p-stop) .card:has(> .timeline) { border-left: 1px solid var(--edge); }
+/* filled buttons only: brand green fading to cyan (outline and coral buttons keep their own look) */
+body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis),
+body .phone.phone.phone .herob .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):not(.zz):not(.yy) {
+  background-color: #1B806D !important; background-image: linear-gradient(95deg, #1B806D 0%, #1B806D 50%, #00B5E2 100%) !important; text-shadow: 0 1px 2px rgba(0,43,69,.40) !important; }
+body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):active { filter: brightness(.93); }
+/* action chips that are filled (camera Done, Resume) get the same green to cyan gradient; filter chips keep the cyan selected look */
+body .phone .cambot .chip.on, body .phone .strip .chip.on { background-color: #1B806D !important; background-image: linear-gradient(95deg, #1B806D 0%, #1B806D 50%, #00B5E2 100%) !important; border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 2px rgba(0,43,69,.40); box-shadow: none; }
