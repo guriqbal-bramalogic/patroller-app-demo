@@ -874,3 +874,22 @@ body .phone:not(.dk) .pill.p-stop { background: var(--coral-tint); color: var(--
 body .nic.stop { background: var(--coral-tint); color: #E04B4B; }
 body .ncard.un::before { background: var(--coral); }
 body .phone.dk .nic.stop { background: rgba(255,107,107,.20); color: #FF8F8F; }
+
+/* ===== 2026-12-14 (later): cyan selected tab, exact green banner and hero button, more cyan on Check, Today and Profile ===== */
+/* selected tab: cyan glass at the same 20% opacity the green had */
+body { --glass-cyan: rgba(0,181,226,.20); }
+body .tabwrap { --tab-on: var(--glass-cyan); }
+body .tabwrap .tabbar::before { background: var(--glass-cyan); box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 0 0 1px rgba(0,181,226,.38), 0 2px 8px rgba(0,181,226,.16); }
+body .tabbar button.on, body .tabbar button.on svg { color: var(--navy-c); }
+body .phone.dk .tabwrap { --tab-on: rgba(0,181,226,.26); }
+body .phone.dk .tabbar button.on, body .phone.dk .tabbar button.on svg { color: #D6F3FB; }
+/* Paid banner: the exact brand green */
+body .v-paid { background: #1B806D; }
+/* hero action buttons (Scan plate): the exact brand green with a light ring so it reads on navy */
+body .phone.phone.phone .herob .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):not(.zz):not(.yy) {
+  background: #1B806D; background-image: none; color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 3px 0 #0E4A3D, 0 8px 14px rgba(0,0,0,.25); text-shadow: none; }
+/* more cyan where patrollers spend their time */
+body .sec-h > span:first-child::before { background: var(--cyan); }
+body .lrow .ico { background: var(--cyan-soft); color: var(--navy-c); }
+body .phone.dk .sec-h > span:first-child::before { background: var(--cyan); }
+body .phone.dk .lrow .ico { background: rgba(0,181,226,.2); color: #6BDDF7; }
