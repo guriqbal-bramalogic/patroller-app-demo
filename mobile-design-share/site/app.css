@@ -1000,3 +1000,12 @@ body .phone.phone.phone .herob .btn:not(.sec):not(.dng):not(.dngf):not(.soft):no
 body .phone.phone.phone.phone .btn:not(.sec):not(.dng):not(.dngf):not(.soft):not([disabled]):not(.dis):active { filter: brightness(.93); }
 /* action chips that are filled (camera Done, Resume) get the same green to cyan gradient; filter chips keep the cyan selected look */
 body .phone .cambot .chip.on, body .phone .strip .chip.on { background-color: #1B806D !important; background-image: linear-gradient(180deg, #1B806D 0%, #1B806D 25%, #00B5E2 100%) !important; border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 2px rgba(0,43,69,.40); box-shadow: none; }
+
+/* ===== NO LEFT-SIDE CURVE (2026-12-15). The thick coloured stripe on the left edge of the flag alert, the Ready to tow / wheel-lock banner, the cyan info banner and the notification cards followed the rounded corners and curved in. Gone: every box now has the same thin frame on all four sides. ===== */
+body .strip.stop, body .phone .strip.stop { box-shadow: inset 0 0 0 1px var(--coral-line); }
+body .phone.dk .strip.stop { box-shadow: inset 0 0 0 1px rgba(255,107,107,.55); }
+body .phone .verdict.v-stop { box-shadow: inset 0 0 0 1px var(--coral-line); }
+body .phone.dk .verdict.v-stop { box-shadow: inset 0 0 0 1px rgba(255,107,107,.55); }
+body .n-info, body .note.n-info, body .panel.k-info { box-shadow: inset 0 0 0 1px rgba(0,181,226,.45); }
+body .phone.dk .n-info, body .phone.dk .note.n-info, body .phone.dk .panel.k-info { box-shadow: inset 0 0 0 1px rgba(0,181,226,.55); }
+body .ncard.un::before { display: none; }
